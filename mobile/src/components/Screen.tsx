@@ -9,7 +9,7 @@ export function Screen({ children, scroll = true, padTop = true }: { children: R
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const inner = (
-    <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingTop: padTop ? insets.top + 12 : 12, paddingBottom: 40 }}>{children}</View>
+    <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingTop: padTop ? insets.top + 16 : 12, paddingBottom: 48 }}>{children}</View>
   );
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>

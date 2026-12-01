@@ -138,3 +138,15 @@ export const DEMO_PANTRY: [string, string][] = [
   ['Patlıcan', '2 adet'],
   ['Soğan', '3 adet'],
 ];
+
+/** Kart altındaki kısa tür etiketi (eski prototipteki "20 dk · Hafif" biçimi). */
+export function kindLabel(tags: string[]): string {
+  const t = new Set(tags);
+  if (t.has('tatli')) return 'Tatlı';
+  if (t.has('corba')) return 'Çorba';
+  if (t.has('kahvalti')) return 'Kahvaltı';
+  if (t.has('fit')) return 'Hafif';
+  if (t.has('pratik')) return 'Pratik';
+  if (t.has('mevsim')) return 'Mevsimlik';
+  return 'Ana yemek';
+}

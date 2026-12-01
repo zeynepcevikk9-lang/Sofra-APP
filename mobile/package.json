@@ -37,7 +37,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "sync-engine": "node scripts/sync-engine.mjs",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "seo:build": "node scripts/seo-build.mjs",
+    "seo:check": "node scripts/seo-check.mjs",
+    "export:web": "node scripts/sync-engine.mjs && node scripts/seo-build.mjs && expo export --platform web && node scripts/seo-postexport.mjs && node scripts/seo-check.mjs"
   },
   "private": true
 }

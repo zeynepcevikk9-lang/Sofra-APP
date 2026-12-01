@@ -20,4 +20,8 @@ for (const [src, dst] of files) {
   const banner = `// OTOMATİK KOPYA: ${src} — elle düzenleme, \`npm run sync-engine\` ile yenile.\n`;
   writeFileSync(join(out, dst), banner + code);
 }
+// Taslak tarif içeriği (kökteki content/) — uygulamaya JSON olarak kopyalanır.
+import { copyFileSync } from 'node:fs';
+mkdirSync(join(here, '..', 'src', 'content'), { recursive: true });
+copyFileSync(join(root, 'content', 'recipes-draft-batch1.json'), join(here, '..', 'src', 'content', 'recipes-draft-batch1.json'));
 console.log('engine senkronlandı:', files.map((f) => f[1]).join(', '));

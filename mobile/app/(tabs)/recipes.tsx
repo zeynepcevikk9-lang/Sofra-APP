@@ -6,6 +6,7 @@ import { TextInput, View } from 'react-native';
 import { Screen } from '@/src/components/Screen';
 import { Card, Chip, Empty, Photo, T } from '@/src/components/ui';
 import { catalog, heroPhoto, isDraft, matchesRecipeSearch } from '@/src/lib/recipes';
+import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -16,6 +17,10 @@ const FILTERS = [
   { key: 'tatli', label: 'Tatlı' },
   { key: 'pratik', label: 'Pratik' },
 ];
+
+export function generateMetadata() {
+  return appScreenMetadata('Tarifler', 'Sofra tarif listesi: ada, malzemeye ya da süreye göre ara.');
+}
 
 export default function Recipes() {
   const p = usePalette();

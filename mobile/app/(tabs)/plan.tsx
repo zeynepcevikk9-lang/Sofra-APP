@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Screen } from '@/src/components/Screen';
 import { Button, Card, Empty, Photo, Section, T } from '@/src/components/ui';
 import { catalog, heroPhoto, normalize } from '@/src/lib/recipes';
+import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -20,6 +21,10 @@ function weekDays() {
     d.setDate(monday.getDate() + i);
     return d;
   });
+}
+
+export function generateMetadata() {
+  return appScreenMetadata('Planım', 'Haftalık yemek planı ve alışveriş adayları.');
 }
 
 export default function Plan() {

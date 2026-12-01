@@ -6,6 +6,7 @@ import { recommend } from '@/src/engine/algorithm';
 import { Screen } from '@/src/components/Screen';
 import { Card, Chip, Empty, Photo, Section, T } from '@/src/components/ui';
 import { heroPhoto } from '@/src/lib/recipes';
+import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -25,6 +26,10 @@ const GENDERS = [
   { key: 'male', label: 'Erkek' },
   { key: 'unspecified', label: 'Belirtmem' },
 ];
+
+export function generateMetadata() {
+  return appScreenMetadata('Sofra Fit', 'Hedefine uygun tarif fikirleri ve yaklaşık günlük hedef.');
+}
 
 export default function Fit() {
   const p = usePalette();

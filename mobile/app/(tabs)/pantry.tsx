@@ -5,10 +5,15 @@ import { Pressable, TextInput, View } from 'react-native';
 import { Screen } from '@/src/components/Screen';
 import { Button, Card, Chip, Empty, T } from '@/src/components/ui';
 import { StockState } from '@/src/lib/recipes';
+import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
 const STATE_LABEL: Record<StockState, string> = { available: 'Var', low: 'Azaldı', finished: 'Bitti' };
+
+export function generateMetadata() {
+  return appScreenMetadata('Dolabım', 'Evdeki malzemeleri kaydet; öneriler sana göre şekillensin.');
+}
 
 export default function Pantry() {
   const p = usePalette();

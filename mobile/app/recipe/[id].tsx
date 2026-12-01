@@ -1,17 +1,42 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/src/components/Screen';
 import { Button, Card, Chip, Empty, Photo, Section, T } from '@/src/components/ui';
 import { catalog, detailFor, heroPhoto, isDraft, scaleQuantity, stepPhoto } from '@/src/lib/recipes';
+import { canonicalFor, isRecipeIndexable, robots, SITE_NAME } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
 
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Statik dışa aktarma: her tarif kendi adresinde gerçek bir HTML sayfası olur (/recipe/<id>).
+export function generateStaticParams() {
+  return (catalog as { id: string }[]).map((r) => ({ id: r.id }));
+}
+
+// İlk HTML'deki meta etiketleri. Varsayılan noindex; yalnızca beyaz listedeki doğrulanmış tarif indekslenir.
+export function generateMetadata(_request: unknown, params: Record<string, string | string[]>): Metadata {
+  const id = String(params.id ?? '');
+  const r = (catalog as { id: string; title: string; mins: number; ingredients: string[] }[]).find((x) => x.id === id);
+  if (!r) return { title: `Tarif bulunamadı · ${SITE_NAME}`, description: 'Bu tarif bulunamadı.', robots: robots(false) };
+  const title = `${r.title} tarifi · ${SITE_NAME}`;
+  const base = `${r.title}: ${r.mins} dakikalık tarif. Malzemeler: ${r.ingredients.slice(0, 5).join(', ')}.`;
+  const description = isDraft(id) ? `${base} Taslak tarif; henüz pişirilip doğrulanmadı.` : base;
+  const canonical = canonicalFor(`/recipe/${id}`);
+  return {
+    title,
+    description,
+    robots: robots(isRecipeIndexable(id)),
+    alternates: canonical ? { canonical } : undefined,
+    openGraph: { title, description, siteName: SITE_NAME, locale: 'tr_TR', type: 'article', url: canonical },
+  };
 }
 
 export default function RecipeDetail() {

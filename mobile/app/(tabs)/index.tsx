@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { Screen } from '@/src/components/Screen';
 import { Button, Card, Chip, Empty, Photo, Section, T } from '@/src/components/ui';
 import { heroPhoto, isDraft, MODE_LABEL, Mode, REASONS } from '@/src/lib/recipes';
+import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -19,6 +20,10 @@ const TIMES = [
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function generateMetadata() {
+  return appScreenMetadata('Bugün ne pişirsek?', 'Sofra: dolabındaki malzemelere, süreye ve hedefine göre yemek önerisi.');
 }
 
 export default function Today() {

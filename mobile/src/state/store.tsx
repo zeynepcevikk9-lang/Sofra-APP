@@ -5,6 +5,7 @@ import { calculateFitTarget } from '@/src/engine/fit';
 import { recommend } from '@/src/engine/algorithm';
 import { DEMO_PANTRY, Mode, newItem, PantryItem, StockState } from '@/src/lib/recipes';
 
+export type NoteItem = { canonical_name: string; display_name: string; quantity_text: string | null; stock_state: 'available' | 'low' | 'finished' };
 export type FitProfile = { age: string; heightCm: string; weightKg: string; gender: string; activityFactor: number; goal: 'balanced' | 'lose' | 'gain' };
 type Feedback = { recipe_id: string; value: 'helpful' | 'not_helpful' };
 
@@ -16,6 +17,7 @@ type Persisted = {
   feedback: Feedback[];
   recent: string[];
   checked: Record<string, boolean>;
+  saved: string[]; // kaydedilen tarif kimlikleri
   fit: FitProfile;
 };
 
@@ -27,6 +29,7 @@ const initial: Persisted = {
   feedback: [],
   recent: [],
   checked: {},
+  saved: [],
   fit: { age: '', heightCm: '', weightKg: '', gender: 'unspecified', activityFactor: 1.375, goal: 'balanced' },
 };
 
@@ -39,6 +42,7 @@ type Store = Persisted & {
   setMode: (m: Mode) => void;
   setMaxMinutes: (n: number) => void;
   addItem: (name: string, qty?: string, expiry?: string) => void;
+  applyNote: (items: NoteItem[]) => void;
   cycleStock: (id: string) => void;
   removeItem: (id: string) => void;
   loadDemoPantry: () => void;
@@ -47,6 +51,7 @@ type Store = Persisted & {
   seen: (recipeId: string) => void;
   planDay: (dateKey: string, recipeId: string | null) => void;
   toggleChecked: (key: string) => void;
+  toggleSaved: (recipeId: string) => void;
   setFit: (p: Partial<FitProfile>) => void;
 };
 
@@ -106,6 +111,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!name.trim()) return;
       setState((s) => ({ ...s, pantry: [newItem(name, qty, expiry), ...s.pantry] }));
     },
+    // Onaylanmış doğal cümle önizlemesini dolaba uygular: aynı ürün varsa günceller, yoksa ekler.
+    applyNote: (items) =>
+      setState((st) => {
+        let pantry = [...st.pantry];
+        for (const it of items) {
+          const i = pantry.findIndex((p) => p.canonical_name === it.canonical_name.toLocaleLowerCase('tr-TR'));
+          if (i >= 0) pantry[i] = { ...pantry[i], stock_state: it.stock_state, quantity: it.quantity_text ?? pantry[i].quantity };
+          else pantry = [{ ...newItem(it.display_name, it.quantity_text ?? ''), stock_state: it.stock_state }, ...pantry];
+        }
+        return { ...st, pantry };
+      }),
     cycleStock: (id) => setState((s) => ({ ...s, pantry: s.pantry.map((i) => (i.id === id ? { ...i, stock_state: NEXT[i.stock_state] } : i)) })),
     removeItem: (id) => setState((s) => ({ ...s, pantry: s.pantry.filter((i) => i.id !== id) })),
     loadDemoPantry: () => setState((s) => ({ ...s, pantry: DEMO_PANTRY.map(([n, q]) => newItem(n, q)) })),
@@ -119,6 +135,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         else delete plan[dateKey];
         return { ...s, plan };
       }),
+    toggleSaved: (id) => setState((s) => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [id, ...s.saved] })),
     toggleChecked: (key) => setState((s) => ({ ...s, checked: { ...s.checked, [key]: !s.checked[key] } })),
     setFit: (p) => setState((s) => ({ ...s, fit: { ...s.fit, ...p } })),
   };

@@ -15,6 +15,7 @@ const files = [
   ['SOFRA-ALGORITHM-V1.mjs', 'algorithm.js'],
   ['SOFRA-SAFETY-V1.mjs', 'safety.js'],
   ['SOFRA-FIT-V1.mjs', 'fit.js'],
+  ['SOFRA-INGEST-V1.mjs', 'ingest.js'],
 ];
 for (const [src, dst] of files) {
   let code = readFileSync(join(root, src), 'utf8');

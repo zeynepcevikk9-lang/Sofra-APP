@@ -40,7 +40,7 @@ Böylece iş hemen değer üretir: A tamamlanınca tarif "gerçek" olur, B ve C 
 
 Önce pilot, sonra riskin artış sırasıyla:
 
-1. **Pilot (10 tarif, karışık):** üretim hattının gerçek süresini ve takılma noktalarını ölçmek için. Düşük, orta ve yüksek riskten birkaç tarif; bir tanesi paketli ürünlü, bir tanesi fırında, bir tanesi tavuklu. **Burada ölçülen tarif başına süre**, aşağıdaki dalgaların takvimini belirler. Süreyi şimdiden tahmin etmiyorum.
+1. **Pilot (10 tarif, karışık):** üretim hattının gerçek süresini ve takılma noktalarını ölçmek için. Düşük, orta ve yüksek riskten birkaç tarif; bir tanesi paketli ürünlü, bir tanesi fırında, bir tanesi tavuklu. **Burada ölçülen tarif başına süre**, aşağıdaki dalgaların takvimini belirler. Süreyi şimdiden tahmin etmiyorum. Pilot paketi hazır: [`content/pilot/PILOT-1.md`](content/pilot/PILOT-1.md) (toplu alışveriş listesi, iki pişirme seansı, kayıt kartları, etiket kontrol listesi). Pilot tarifleri `content/pilot/pilot-1.json` içinde, takip tablosunda `pilot = P1` ile işaretli.
 2. **Dalga 1 — düşük risk (93):** sebze, çorba, salata, içecek. Hızlı biter, malzemeleri ortak (zeytinyağı, soğan, domates, havuç…), çoğunda paketli ürün yok. En çok "doğrulanmış tarif" sayısı buradan çıkar.
 3. **Dalga 2 — orta risk (48):** dana/kuzu, hamur işleri, kızartmalar, yumurtalı tarifler.
 4. **Dalga 3 — yüksek risk (59):** tavuk/hindi, kıyma, balık, deniz ürünü. Termometre ve katı pişirme güvenliği gerekir.

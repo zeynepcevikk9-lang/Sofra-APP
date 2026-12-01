@@ -1,4 +1,5 @@
 // Motor verisi + görsel/okunabilirlik yardımcıları. Motor tek kaynaktır (src/engine).
+import draftBatch1 from '@/src/content/recipes-draft-batch1.json';
 import { catalog, matchesRecipeSearch, normalize, recipeDetails, recipeStepMedia } from '@/src/engine/algorithm';
 
 export { catalog, matchesRecipeSearch, normalize, recipeDetails, recipeStepMedia };
@@ -31,8 +32,55 @@ export function stepPhoto(recipeId: string, step: number, w = 700): string | nul
   return item ? photoUrl(item.asset_id, w) : null;
 }
 
-export function detailFor(recipeId: string) {
-  return (recipeDetails as unknown as Record<string, { servings: number; ingredients: [string, string][]; instructions: string[] }>)[recipeId];
+type Detail = { servings: number; ingredients: [string, string][]; instructions: string[]; tip?: string };
+const draftDetails: Record<string, Detail> = {};
+const draftIds = new Set<string>();
+
+// Taslak tarifler (content/recipes-draft-batch1.json) motorun kataloguna kaydedilir.
+// Motor dosyası değişmez; katalog dizisine yalnızca bir kez eklenir. Hepsi `verified: false`:
+// alerjen/çölyak profilinde motor bunları göstermez, arayüz "Taslak" olarak işaretler.
+const STAPLES = new Set(['su', 'sıcak su', 'tuz']); // eşleştirme/alışveriş gürültüsü yapmasın
+
+type DraftRecipe = {
+  id: string;
+  title: string;
+  mins: number;
+  servings: number;
+  emoji?: string;
+  tags: string[];
+  fit: boolean;
+  fitGoals?: string[];
+  ingredients: [string, string][];
+  instructions: string[];
+  tip?: string;
+  safety: { allergens: string[] };
+};
+
+function registerDrafts() {
+  const have = new Set((catalog as { id: string }[]).map((r) => r.id));
+  (draftBatch1.recipes as unknown as DraftRecipe[]).forEach((d) => {
+    draftIds.add(d.id);
+    draftDetails[d.id] = { servings: d.servings, ingredients: d.ingredients, instructions: d.instructions, tip: d.tip };
+    if (have.has(d.id)) return;
+    catalog.push({
+      id: d.id,
+      title: d.title,
+      mins: d.mins,
+      emoji: d.emoji ?? '🍽️',
+      ingredients: d.ingredients.map(([, name]) => name).filter((n) => !STAPLES.has(n)),
+      tags: d.fit && !d.tags.includes('fit') ? [...d.tags, 'fit'] : d.tags,
+      fit: d.fit,
+      fitGoals: d.fitGoals,
+      safety: { allergens: d.safety.allergens, verified: false },
+    });
+  });
+}
+registerDrafts();
+
+export const isDraft = (recipeId: string) => draftIds.has(recipeId);
+
+export function detailFor(recipeId: string): Detail | undefined {
+  return draftDetails[recipeId] ?? (recipeDetails as unknown as Record<string, Detail>)[recipeId];
 }
 
 const FRACTIONS: Record<number, string> = { 0.25: '1/4', 0.5: '1/2', 0.75: '3/4' };

@@ -75,7 +75,7 @@ export default function Plan() {
       <View style={{ marginTop: 18 }}>
         {recipe ? (
           <Card style={{ padding: 0, overflow: 'hidden' }}>
-            <Photo uri={heroPhoto(recipe.id, 900)} emoji={recipe.emoji} round={0} style={{ height: 170 }} />
+            <Photo uri={heroPhoto(recipe.id, 900)} emoji={recipe.emoji} emojiSize={80} round={0} style={{ height: 170 }} />
             <View style={{ padding: 16, gap: 8 }}>
               <T v="label" color={p.accent}>
                 Senin planın

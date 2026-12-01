@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { Screen } from '@/src/components/Screen';
 import { Button, Card, Chip, Empty, Photo, Section, T } from '@/src/components/ui';
-import { heroPhoto, MODE_LABEL, Mode, REASONS } from '@/src/lib/recipes';
+import { heroPhoto, isDraft, MODE_LABEL, Mode, REASONS } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -71,10 +71,11 @@ export default function Today() {
         {pick ? (
           <Card style={{ padding: 0, overflow: 'hidden' }}>
             <Pressable onPress={() => { s.seen(pick.id); router.push(`/recipe/${pick.id}`); }}>
-              <Photo uri={heroPhoto(pick.id, 1000)} emoji={pick.emoji} round={0} style={{ height: 230 }} />
+              <Photo uri={heroPhoto(pick.id, 1000)} emoji={pick.emoji} emojiSize={96} round={0} style={{ height: 230 }} />
               <View style={{ position: 'absolute', left: 14, top: 14, flexDirection: 'row', gap: 6 }}>
                 <Chip label={`${pick.mins} dk`} icon="time-outline" />
                 {pick.fit ? <Chip label="Fit uyumlu" tone="ok" icon="leaf-outline" /> : null}
+                {isDraft(pick.id) ? <Chip label="Taslak" tone="warn" /> : null}
               </View>
             </Pressable>
             <View style={{ padding: 18, gap: 10 }}>

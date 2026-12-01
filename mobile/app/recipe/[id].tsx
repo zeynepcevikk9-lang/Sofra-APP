@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/src/components/Screen';
 import { Button, Card, Chip, Empty, Photo, Section, T } from '@/src/components/ui';
-import { catalog, detailFor, heroPhoto, scaleQuantity, stepPhoto } from '@/src/lib/recipes';
+import { catalog, detailFor, heroPhoto, isDraft, scaleQuantity, stepPhoto } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
 
@@ -39,16 +39,27 @@ export default function RecipeDetail() {
 
   return (
     <Screen padTop={false}>
-      <Photo uri={heroPhoto(recipe.id, 1100)} emoji={recipe.emoji} round={0} style={{ height: 300, marginHorizontal: -20 }} />
+      <Photo uri={heroPhoto(recipe.id, 1100)} emoji={recipe.emoji} emojiSize={120} round={0} style={{ height: 300, marginHorizontal: -20 }} />
       <View style={{ marginTop: -28, backgroundColor: p.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 22 }}>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Chip label={`${recipe.mins} dk`} icon="time-outline" />
           {recipe.fit ? <Chip label="Fit uyumlu" tone="ok" icon="leaf-outline" /> : null}
           {recipe.tags.includes('tatli') ? <Chip label="Tatlı" tone="accent" /> : null}
+          {isDraft(recipe.id) ? <Chip label="Taslak" tone="warn" icon="create-outline" /> : null}
         </View>
         <T v="display" style={{ marginTop: 12 }}>
           {recipe.title}
         </T>
+        {isDraft(recipe.id) ? (
+          <Card tone="accent" style={{ marginTop: 14, gap: 4 }}>
+            <T v="small" style={{ fontFamily: font.bold }}>
+              Bu tarif taslak
+            </T>
+            <T v="small" muted>
+              Henüz pişirilip doğrulanmadı; miktar ve süreler değişebilir. Besin değeri ve alerjen bilgisi kaynaklı olarak doğrulanana kadar güvenli sayılmaz.
+            </T>
+          </Card>
+        ) : null}
 
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
           <Button label="Bugüne ekle" icon="calendar-outline" style={{ flex: 1 }} onPress={() => { s.planDay(todayKey(), recipe.id); router.push('/plan'); }} />
@@ -94,6 +105,14 @@ export default function RecipeDetail() {
         </Section>
 
         <Section title="Hazırlanışı">
+          {detail.tip ? (
+            <Card tone="alt" style={{ marginBottom: 14, flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+              <Ionicons name="bulb-outline" size={18} color={p.accent} style={{ marginTop: 2 }} />
+              <T v="small" style={{ flex: 1 }}>
+                {detail.tip}
+              </T>
+            </Card>
+          ) : null}
           <View style={{ gap: 14 }}>
             {detail.instructions.map((text, i) => {
               const photo = stepPhoto(recipe.id, i + 1);

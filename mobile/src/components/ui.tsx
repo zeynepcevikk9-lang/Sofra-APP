@@ -84,7 +84,7 @@ export function Button({ label, onPress, icon, kind = 'primary', style }: { labe
 }
 
 /** Fotoğraf; yüklenemezse emoji yedeği (yalnızca yedek olarak). */
-export function Photo({ uri, emoji, style, round }: { uri?: string | null; emoji?: string; style?: StyleProp<ViewStyle>; round?: number }) {
+export function Photo({ uri, emoji, style, round, emojiSize = 44 }: { uri?: string | null; emoji?: string; style?: StyleProp<ViewStyle>; round?: number; emojiSize?: number }) {
   const p = usePalette();
   const [failed, setFailed] = useState(false);
   return (
@@ -92,7 +92,7 @@ export function Photo({ uri, emoji, style, round }: { uri?: string | null; emoji
       {uri && !failed ? (
         <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
       ) : (
-        <Text style={{ fontSize: 44 }}>{emoji ?? '🍽️'}</Text>
+        <Text style={{ fontSize: emojiSize }}>{emoji ?? '🍽️'}</Text>
       )}
     </View>
   );

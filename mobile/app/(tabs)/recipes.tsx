@@ -5,7 +5,7 @@ import { TextInput, View } from 'react-native';
 
 import { Screen } from '@/src/components/Screen';
 import { Card, Chip, Empty, Photo, T } from '@/src/components/ui';
-import { catalog, heroPhoto, matchesRecipeSearch } from '@/src/lib/recipes';
+import { catalog, heroPhoto, isDraft, matchesRecipeSearch } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -71,6 +71,7 @@ export default function Recipes() {
                   <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
                     <Chip label={`${r.mins} dk`} icon="time-outline" />
                     {r.fit ? <Chip label="Fit" tone="ok" /> : null}
+                    {isDraft(r.id) ? <Chip label="Taslak" tone="warn" /> : null}
                     {inPantry ? <Chip label={`${inPantry} dolapta`} tone="accent" /> : null}
                   </View>
                   <T v="small" muted numberOfLines={1}>

@@ -15,12 +15,12 @@ const files = readdirSync(here).filter((f) => /^recipes-draft-batch\d+\.json$/.t
 // Malzeme anahtar sözcüğü → gerekli alerjen. Sözcük, malzeme adında geçiyorsa beyan zorunlu.
 const HINTS = [
   [/yumurta/, 'egg'],
-  [/süt|yoğurt|peynir|kaşar|tereyağı|krema|kefir/, 'milk'],
-  [/\bun\b|ekmek|makarna|bulgur|şehriye|galeta|yufka|irmik|tarhana|noodle|yulaf|hamur|kuskus/, 'gluten'],
-  [/ceviz|fındık|badem|antep fıstığı|kaju/, 'nuts'],
+  [/süt|yoğurt|peynir|kaşar|tereyağı|krema|kefir|kaymak|labne|salep/, 'milk'],
+  [/\bun\b|ekmek|makarna|bulgur|şehriye|galeta|yufka|irmik|tarhana|noodle|yulaf|hamur|kuskus|erişte|lavaş|tortilla|lazanya|spagetti|penne|kadayıf|mantı|pide|arpa|buğday|çavdar|bisküvi/, 'gluten'],
+  [/ceviz|fındık|badem|antep fıstığı|çam fıstığı|kaju|kestane/, 'nuts'],
   [/yer fıstığı|fıstık ezmesi/, 'peanut'],
-  [/balık|somon|levrek|hamsi|ton |çipura|sardalya/, 'fish'],
-  [/karides|midye|kalamar|yengeç/, 'shellfish'],
+  [/balık|somon|levrek|hamsi|ton |çipura|sardalya|alabalık|palamut|istavrit|uskumru|lüfer|mezgit/, 'fish'],
+  [/karides|midye|kalamar|yengeç|ahtapot|ıstakoz/, 'shellfish'],
   [/soya/, 'soy'],
 ];
 const norm = (s) => s.toLocaleLowerCase('tr-TR');

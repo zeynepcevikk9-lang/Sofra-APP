@@ -1,5 +1,5 @@
 // Motor verisi + görsel/okunabilirlik yardımcıları. Motor tek kaynaktır (src/engine).
-import draftBatch1 from '@/src/content/recipes-draft-batch1.json';
+import draftRecipes from '@/src/content/recipes-draft.json';
 import { catalog, matchesRecipeSearch, normalize, recipeDetails, recipeStepMedia } from '@/src/engine/algorithm';
 
 export { catalog, matchesRecipeSearch, normalize, recipeDetails, recipeStepMedia };
@@ -36,7 +36,7 @@ type Detail = { servings: number; ingredients: [string, string][]; instructions:
 const draftDetails: Record<string, Detail> = {};
 const draftIds = new Set<string>();
 
-// Taslak tarifler (content/recipes-draft-batch1.json) motorun kataloguna kaydedilir.
+// Taslak tarifler (content/recipes-draft-batch*.json) motorun kataloguna kaydedilir.
 // Motor dosyası değişmez; katalog dizisine yalnızca bir kez eklenir. Hepsi `verified: false`:
 // alerjen/çölyak profilinde motor bunları göstermez, arayüz "Taslak" olarak işaretler.
 const STAPLES = new Set(['su', 'sıcak su', 'tuz']); // eşleştirme/alışveriş gürültüsü yapmasın
@@ -58,7 +58,7 @@ type DraftRecipe = {
 
 function registerDrafts() {
   const have = new Set((catalog as { id: string }[]).map((r) => r.id));
-  (draftBatch1.recipes as unknown as DraftRecipe[]).forEach((d) => {
+  (draftRecipes.recipes as unknown as DraftRecipe[]).forEach((d) => {
     draftIds.add(d.id);
     draftDetails[d.id] = { servings: d.servings, ingredients: d.ingredients, instructions: d.instructions, tip: d.tip };
     if (have.has(d.id)) return;

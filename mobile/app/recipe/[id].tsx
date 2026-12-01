@@ -69,14 +69,14 @@ export default function RecipeDetail() {
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Chip label={`${recipe.mins} dk`} icon="time-outline" />
           {recipe.fit ? <Chip label="Fit uyumlu" tone="ok" icon="leaf-outline" /> : null}
-          {recipe.tags.includes('tatli') ? <Chip label="Tatlı" tone="accent" /> : null}
+          {recipe.tags.includes('tatli') ? <Chip label="Tatlı" tone="clay" /> : null}
           {isDraft(recipe.id) ? <Chip label="Taslak" tone="warn" icon="create-outline" /> : null}
         </View>
-        <T v="display" style={{ marginTop: 12 }}>
+        <T v="title" style={{ marginTop: 12 }}>
           {recipe.title}
         </T>
         {isDraft(recipe.id) ? (
-          <Card tone="accent" style={{ marginTop: 14, gap: 4 }}>
+          <Card tone="terra" style={{ marginTop: 14, gap: 4 }}>
             <T v="small" style={{ fontFamily: font.bold }}>
               Bu tarif taslak
             </T>
@@ -88,6 +88,7 @@ export default function RecipeDetail() {
 
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
           <Button label="Bugüne ekle" icon="calendar-outline" style={{ flex: 1 }} onPress={() => { s.planDay(todayKey(), recipe.id); router.push('/plan'); }} />
+          <Button label={s.saved.includes(recipe.id) ? '♥ Kayıtlı' : '♡ Kaydet'} kind="ghost" onPress={() => s.toggleSaved(recipe.id)} />
           <Button label="İşe yaradı" kind="ghost" icon="thumbs-up-outline" onPress={() => s.rate(recipe.id, 'helpful')} />
         </View>
 
@@ -131,7 +132,7 @@ export default function RecipeDetail() {
 
         <Section title="Hazırlanışı">
           {detail.tip ? (
-            <Card tone="alt" style={{ marginBottom: 14, flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <Card tone="soft" style={{ marginBottom: 14, flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
               <Ionicons name="bulb-outline" size={18} color={p.accent} style={{ marginTop: 2 }} />
               <T v="small" style={{ flex: 1 }}>
                 {detail.tip}
@@ -161,7 +162,7 @@ export default function RecipeDetail() {
         </Section>
 
         <Section title="Gıda güvenliği">
-          <Card tone={verified ? 'alt' : 'accent'} style={{ gap: 6 }}>
+          <Card tone={verified ? 'soft' : 'terra'} style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Ionicons name={verified ? 'shield-checkmark' : 'alert-circle-outline'} size={20} color={verified ? p.ok : p.accent} />
               <T v="body" style={{ fontFamily: font.bold }}>

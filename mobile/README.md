@@ -3,7 +3,7 @@
 Sofra'nın yeni mobil uygulaması. Expo Router + React Native; web'de de çalışır.
 
 - Öneri, güvenlik ve Fit hesabı kökteki motordan gelir (`../SOFRA-*.mjs`). Motoru değiştirince `npm run sync-engine` ile `src/engine/` yenilenir; `src/engine/*.d.ts` elle tutulur.
-- Tasarım belirteçleri: `src/theme/tokens.ts` (krem + adaçayı + kil, açık/koyu). Bileşenler: `src/components/ui.tsx`.
+- Tasarım: eski prototipin (`outputs/sofra-motoru-home-v43.html`) görünümü ve ekran yapısı temel alındı (Fraunces + DM Sans, adaçayı/krem/kil). Belirteçler: `src/theme/tokens.ts`; tema tercihi (Sistem/Açık/Koyu) Profil › Tercihlerim. Bileşenler: `src/components/ui.tsx`.
 - Durum cihazda saklanır (AsyncStorage); backend/hesap yok. Yeni kullanıcıda dolap boştur.
 - Tarif fotoğrafları Unsplash önizlemesidir; yayın için lisanslı görsel gerekir (bkz. `../SOFRA-HANDOFF.md` P0).
 

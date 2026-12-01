@@ -1,21 +1,31 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Screen } from '@/src/components/Screen';
-import { Button, Card, Empty, Photo, Section, T } from '@/src/components/ui';
-import { catalog, heroPhoto, normalize } from '@/src/lib/recipes';
+import { Card, Empty, ScreenHead, T, WhiteButton } from '@/src/components/ui';
+import { catalog, isDraft, kindLabel, normalize } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
-import { font, radius, usePalette } from '@/src/theme/tokens';
+import { font, usePalette } from '@/src/theme/tokens';
+
+export function generateMetadata() {
+  return appScreenMetadata('Planım', 'Haftalık yemek planı ve alışveriş adayları.');
+}
+
+type Tab = 'hafta' | 'ay' | 'gecmis';
+type Recipe = { id: string; title: string; mins: number; emoji: string; tags: string[]; ingredients: string[] };
 
 const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fromKey = (k: string) => new Date(`${k}T12:00:00`);
+const weekdayUp = (d: Date) => d.toLocaleDateString('tr-TR', { weekday: 'long' }).toLocaleUpperCase('tr-TR');
+const monthName = (d: Date) => d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
 
-function weekDays() {
+function weekOf(offset: number) {
   const now = new Date();
   const monday = new Date(now);
-  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7) + offset * 7);
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
@@ -23,126 +33,180 @@ function weekDays() {
   });
 }
 
-export function generateMetadata() {
-  return appScreenMetadata('Planım', 'Haftalık yemek planı ve alışveriş adayları.');
-}
-
 export default function Plan() {
   const p = usePalette();
   const router = useRouter();
   const s = useStore();
-  const days = useMemo(() => weekDays(), []);
-  const [sel, setSel] = useState(key(new Date()));
-  const recipeId = s.plan[sel];
-  const recipe = (catalog as any[]).find((r) => r.id === recipeId);
-  const suggestion = s.ranked[0];
+  const [tab, setTab] = useState<Tab>('hafta');
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [monthOffset, setMonthOffset] = useState(0);
 
-  // Alışveriş: plandaki tariflerin, dolapta aktif görünmeyen malzemeleri (miktar uydurulmaz).
+  const byId = useMemo(() => new Map((catalog as Recipe[]).map((r) => [r.id, r])), []);
+  const days = useMemo(() => weekOf(weekOffset), [weekOffset]);
+  const suggestion = (s.ranked as Recipe[])[0];
+  const todayK = key(new Date());
+
+  const periodLabel = `${days[0].getDate()}–${days[6].getDate()} ${days[6].toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}`;
+  const monthRef = useMemo(() => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + monthOffset);
+    return d;
+  }, [monthOffset]);
+
+  const planned = days.filter((d) => s.plan[key(d)]).length;
+
+  // Alışveriş: bugünden itibaren planlanan tariflerin, dolapta aktif görünmeyen malzemeleri (miktar uydurulmaz).
   const shopping = useMemo(() => {
     const have = s.pantry.filter((i) => i.stock_state !== 'finished').map((i) => normalize(i.canonical_name));
-    const set = new Map<string, string[]>();
-    Object.values(s.plan).forEach((id) => {
-      const r = (catalog as any[]).find((x) => x.id === id);
-      r?.ingredients.forEach((ing: string) => {
-        const n = normalize(ing);
-        if (!have.some((h) => h.includes(n) || n.includes(h))) set.set(ing, [...(set.get(ing) ?? []), r.title]);
+    const out = new Map<string, string[]>();
+    Object.entries(s.plan)
+      .filter(([k]) => k >= todayK)
+      .forEach(([, id]) => {
+        const r = byId.get(id);
+        r?.ingredients.forEach((ing) => {
+          const n = normalize(ing);
+          if (!have.some((h) => h.includes(n) || n.includes(h))) out.set(ing, [...(out.get(ing) ?? []), r.title]);
+        });
       });
-    });
-    return [...set.entries()];
-  }, [s.plan, s.pantry]);
+    return [...out.entries()];
+  }, [s.plan, s.pantry, byId, todayK]);
+
+  const menuLine = (id: string) => {
+    const r = byId.get(id);
+    if (!r) return null;
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 9, marginTop: 11 }}>
+        <Text style={{ fontSize: 21, lineHeight: 24 }}>{r.emoji}</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: font.heavy, fontSize: 13, color: p.ink }}>{r.title}{isDraft(r.id) ? ' · Taslak' : ''}</Text>
+          <Text style={{ fontFamily: font.medium, fontSize: 10.5, color: p.inkMuted, marginTop: 2 }}>{r.mins} dk · {kindLabel(r.tags)}</Text>
+        </View>
+      </View>
+    );
+  };
+
+  const dayCard = (d: Date) => {
+    const k = key(d);
+    const id = s.plan[k];
+    if (id) {
+      return (
+        <Card key={k} style={{ borderRadius: 16, padding: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <T v="tiny" color={p.eyebrow} style={{ letterSpacing: 1, fontFamily: font.heavy }}>{weekdayUp(d)} · AKŞAM MENÜSÜ</T>
+            <Pressable onPress={() => router.push(`/recipe/${id}`)} style={{ backgroundColor: p.brandSoft, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 7 }}>
+              <Text style={{ fontFamily: font.heavy, fontSize: 10.5, color: p.brandDark }}>Menüyü aç</Text>
+            </Pressable>
+          </View>
+          {menuLine(id)}
+          <Pressable onPress={() => s.planDay(k, null)} hitSlop={8} style={{ alignSelf: 'flex-start', marginTop: 10 }}>
+            <Text style={{ fontFamily: font.heavy, fontSize: 10.5, color: p.inkMuted }}>Kaldır</Text>
+          </Pressable>
+        </Card>
+      );
+    }
+    return (
+      <Card key={k} tone="dashed" style={{ borderRadius: 16, padding: 14, backgroundColor: p.brandSoft }}>
+        <T v="tiny" color={p.eyebrow} style={{ letterSpacing: 1, fontFamily: font.heavy }}>{weekdayUp(d)}</T>
+        <T v="h3" style={{ marginTop: 6 }}>Bu günün sofrasını sen kur.</T>
+        <T v="small" color={p.subtitle} style={{ marginVertical: 5 }}>Tek tarifle başlayabilir, istersen çorba veya tatlı ekleyebilirsin.</T>
+        {suggestion ? <T v="tiny" color={p.inkMuted} style={{ fontFamily: font.medium, marginBottom: 8 }}>Sistem önerisi: {suggestion.title}</T> : null}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {suggestion ? <WhiteButton label="Öneriyi ekle ↗" onPress={() => s.planDay(k, suggestion.id)} /> : null}
+          <WhiteButton label="Tariflerden seç" onPress={() => router.push('/recipes')} />
+        </View>
+      </Card>
+    );
+  };
+
+  const entries = Object.entries(s.plan).sort((a, b) => a[0].localeCompare(b[0]));
+  const monthKey = `${monthRef.getFullYear()}-${String(monthRef.getMonth() + 1).padStart(2, '0')}`;
+  const monthEntries = entries.filter(([k]) => k.startsWith(monthKey));
+  const pastEntries = entries.filter(([k]) => k < todayK).reverse();
+
+  const listCard = ([k, id]: [string, string]) => (
+    <Card key={k} style={{ borderRadius: 16, padding: 14 }}>
+      <T v="tiny" color={p.eyebrow} style={{ letterSpacing: 1, fontFamily: font.heavy }}>{fromKey(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }).toLocaleUpperCase('tr-TR')} · {weekdayUp(fromKey(k))}</T>
+      {menuLine(id)}
+    </Card>
+  );
 
   return (
     <Screen>
-      <T v="title">Planım</T>
-      <T v="body" muted style={{ marginTop: 4 }}>
-        Bu haftanın sofrasını kur. Öneri yalnızca başlangıç; karar senin.
-      </T>
+      <ScreenHead eyebrow="Biraz plan, bolca keyif" title="Planım" sub="Bugünü, bu haftayı ve daha önce kurduğun sofraları tek yerde gör." />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, marginTop: 18 }}>
-        {days.map((d) => {
-          const k = key(d);
-          const on = k === sel;
-          const has = !!s.plan[k];
-          return (
-            <Pressable key={k} onPress={() => setSel(k)} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ width: 54, paddingVertical: 10, borderRadius: radius.lg, alignItems: 'center', backgroundColor: on ? p.brand : p.surface, borderWidth: 1, borderColor: on ? p.brand : p.line }}>
-              <T v="label" color={on ? p.brandInk : p.inkMuted}>
-                {d.toLocaleDateString('tr-TR', { weekday: 'short' })}
-              </T>
-              <T v="h2" color={on ? p.brandInk : p.ink}>
-                {d.getDate()}
-              </T>
-              <View style={{ width: 6, height: 6, borderRadius: 3, marginTop: 4, backgroundColor: has ? (on ? p.butter : p.accent) : 'transparent' }} />
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      <View style={{ marginTop: 18 }}>
-        {recipe ? (
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
-            <Photo uri={heroPhoto(recipe.id, 900)} emoji={recipe.emoji} emojiSize={80} round={0} style={{ height: 170 }} />
-            <View style={{ padding: 16, gap: 8 }}>
-              <T v="label" color={p.accent}>
-                Senin planın
-              </T>
-              <T v="title">{recipe.title}</T>
-              <T v="small" muted>
-                {recipe.mins} dk · {recipe.ingredients.join(', ')}
-              </T>
-              <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-                <Button label="Tarife bak" style={{ flex: 1 }} onPress={() => router.push(`/recipe/${recipe.id}`)} />
-                <Button label="Kaldır" kind="ghost" icon="trash-outline" onPress={() => s.planDay(sel, null)} />
-              </View>
-            </View>
-          </Card>
-        ) : (
-          <Empty icon="calendar-outline" title="Boş gün" text="Bu gün için henüz bir şey seçmedin.">
-            {suggestion ? (
-              <View style={{ alignItems: 'center', gap: 8, marginTop: 8 }}>
-                <T v="small" muted>
-                  Sistem önerisi: {suggestion.title}
-                </T>
-                <Button label="Bunu ekle" icon="add" kind="accent" onPress={() => s.planDay(sel, suggestion.id)} />
-              </View>
-            ) : null}
-            <Button label="Tariflerden seç" kind="ghost" onPress={() => router.push('/recipes')} style={{ marginTop: 6 }} />
-          </Empty>
-        )}
+      <View style={{ flexDirection: 'row', gap: 6, padding: 4, backgroundColor: p.brandSoft, borderRadius: 13, marginBottom: 12 }}>
+        {([['hafta', 'Hafta'], ['ay', 'Ay'], ['gecmis', 'Geçmiş']] as const).map(([k, label]) => (
+          <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="button" accessibilityState={{ selected: tab === k }} style={{ flex: 1, borderRadius: 10, paddingVertical: 9, alignItems: 'center', backgroundColor: tab === k ? p.surface : 'transparent' }}>
+            <Text style={{ fontFamily: font.heavy, fontSize: 11, color: tab === k ? p.navActive : p.inkMuted }}>{label}</Text>
+          </Pressable>
+        ))}
       </View>
 
-      <Section title="Alışveriş adayları">
+      {tab !== 'gecmis' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 }}>
+          <Pressable onPress={() => (tab === 'hafta' ? setWeekOffset((n) => n - 1) : setMonthOffset((n) => n - 1))} hitSlop={10} accessibilityLabel="Önceki">
+            <Ionicons name="chevron-back" size={20} color={p.chipText} />
+          </Pressable>
+          <T v="small" style={{ fontFamily: font.heavy }}>{tab === 'hafta' ? periodLabel : monthName(monthRef)}</T>
+          <Pressable onPress={() => (tab === 'hafta' ? setWeekOffset((n) => n + 1) : setMonthOffset((n) => n + 1))} hitSlop={10} accessibilityLabel="Sonraki">
+            <Ionicons name="chevron-forward" size={20} color={p.chipText} />
+          </Pressable>
+        </View>
+      ) : null}
+
+      {tab === 'hafta' ? (
+        <>
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 15 }}>
+            <Card style={{ flex: 1, padding: 12, borderRadius: 14 }}>
+              <T v="tiny" color={p.eyebrow}>Bu haftanın planı</T>
+              <T v="small" style={{ fontFamily: font.heavy, marginTop: 4 }}>{planned} sofra · {7 - planned} boş gün</T>
+            </Card>
+            <Card style={{ flex: 1, padding: 12, borderRadius: 14 }}>
+              <T v="tiny" color={p.eyebrow}>Sofra Fit özeti</T>
+              <T v="small" style={{ fontFamily: font.heavy, marginTop: 4 }}>Besin değeri doğrulanınca</T>
+            </Card>
+          </View>
+          <View style={{ gap: 12 }}>{days.map(dayCard)}</View>
+        </>
+      ) : tab === 'ay' ? (
+        monthEntries.length ? (
+          <View style={{ gap: 12 }}>{monthEntries.map(listCard)}</View>
+        ) : (
+          <Empty icon="calendar-outline" title="Bu ay plan yok" text="Hafta sekmesinden günleri doldurunca burada görünür." />
+        )
+      ) : pastEntries.length ? (
+        <View style={{ gap: 12 }}>{pastEntries.map(listCard)}</View>
+      ) : (
+        <Empty icon="time-outline" title="Geçmiş sofra yok" text="Planladığın günler geçtikçe burada birikir." />
+      )}
+
+      <Card tone="soft" style={{ marginTop: 18, borderRadius: 20, padding: 19 }}>
+        <T v="h3" style={{ marginBottom: 6 }}>Alışveriş listem 🧺</T>
         {Object.keys(s.plan).length === 0 ? (
-          <T v="body" muted>
-            Plana tarif ekleyince eksik olabilecek malzemeler burada listelenir.
+          <T v="small" color={p.subtitle} style={{ lineHeight: 19 }}>
+            Planındaki menülere göre eksik malzemeleri burada görebilirsin. Stok durumu bilinmeyen ürünleri otomatik olarak “yok” saymayacağız.
           </T>
         ) : shopping.length === 0 ? (
-          <Card tone="alt">
-            <T v="body">Planındaki tarifler için dolabın yeterli görünüyor. 🎉</T>
-          </Card>
+          <T v="small" color={p.subtitle}>Planındaki tarifler için dolabın yeterli görünüyor. 🎉</T>
         ) : (
-          <Card style={{ gap: 4, paddingVertical: 8 }}>
+          <View style={{ gap: 2 }}>
             {shopping.map(([ing, from]) => {
               const done = !!s.checked[ing];
               return (
-                <Pressable key={ing} onPress={() => s.toggleChecked(ing)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
-                  <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={done ? p.ok : p.inkMuted} />
+                <Pressable key={ing} onPress={() => s.toggleChecked(ing)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 9 }}>
+                  <Ionicons name={done ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={done ? p.ok : p.inkMuted} />
                   <View style={{ flex: 1 }}>
-                    <T v="body" style={{ fontFamily: font.semi, textDecorationLine: done ? 'line-through' : 'none', opacity: done ? 0.5 : 1 }}>
-                      {ing.charAt(0).toLocaleUpperCase('tr-TR') + ing.slice(1)}
-                    </T>
-                    <T v="small" muted>
-                      {[...new Set(from)].join(', ')}
-                    </T>
+                    <Text style={{ fontFamily: font.heavy, fontSize: 13, color: p.ink, textDecorationLine: done ? 'line-through' : 'none', opacity: done ? 0.5 : 1 }}>{ing.charAt(0).toLocaleUpperCase('tr-TR') + ing.slice(1)}</Text>
+                    <Text style={{ fontFamily: font.medium, fontSize: 10.5, color: p.inkMuted }}>{[...new Set(from)].join(', ')}</Text>
                   </View>
                 </Pressable>
               );
             })}
-            <T v="small" muted style={{ marginTop: 6 }}>
-              Miktarlar tarife göre değişir; dolabındaki tam miktarı bilmediğimiz için tahmin yürütmüyoruz.
-            </T>
-          </Card>
+            <T v="tiny" color={p.inkMuted} style={{ fontFamily: font.medium, marginTop: 6 }}>Miktarlar tarife göre değişir; dolabındaki tam miktarı bilmediğimiz için tahmin yürütmüyoruz.</T>
+          </View>
         )}
-      </Section>
+      </Card>
     </Screen>
   );
 }

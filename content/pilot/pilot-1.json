@@ -1,0 +1,7 @@
+{
+  "name": "Pilot 1",
+  "sessions": {
+    "Seans A — hafif, sebze ve tatlı": ["recipe_coban_salata", "recipe_kirmizi_mercimek_corbasi", "recipe_kisir", "recipe_menemen", "recipe_sutlac"],
+    "Seans B — ağır, et/balık/hamur": ["recipe_kuru_fasulye", "recipe_tavuk_sote", "recipe_firinda_somon", "recipe_ev_manti", "recipe_havuclu_kek"]
+  }
+}

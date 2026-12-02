@@ -1,0 +1,207 @@
+{
+  "_note": "TASLAK — pişirilip doğrulanmadı. Alerjen alanları yazarın beyanıdır. Besin değeri yok. Kendi cümlelerimizle yazıldı.",
+  "status": "draft_unverified",
+  "source": { "source_type": "editorial_owned", "attribution": "Sofra Editoryal (taslak)", "recipe_revision_id": "batch5-r0" },
+  "recipes": [
+    {
+      "id": "recipe_cilbir", "title": "Çılbır", "emoji": "🥚",
+      "mins": 15, "servings": 2, "tags": ["sofra", "pratik", "kahvalti", "fit"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "ingredients": [["4 adet", "yumurta"], ["1 su bardağı", "yoğurt"], ["1 diş", "sarımsak"], ["1 yemek kaşığı", "tereyağı"], ["1 çay kaşığı", "pul biber"]],
+      "instructions": ["Sarımsağı ezip yoğurtla karıştır, tabaklara paylaştır.", "Yumurtaları sirkeli kaynar suda ya da tavada pişir.", "Yumurtaları yoğurdun üzerine yerleştir.", "Tereyağında pul biberi yak ve üzerine gezdir."],
+      "tip": "Yoğurdu oda sıcaklığında kullan; sıcak yumurtayla daha uyumlu olur.",
+      "safety": { "allergens": ["egg", "milk"] }
+    },
+    {
+      "id": "recipe_yumurtali_ekmek", "title": "Yumurtalı ekmek", "emoji": "🍞",
+      "mins": 12, "servings": 2, "tags": ["sofra", "pratik", "kahvalti"], "fit": false,
+      "ingredients": [["4 dilim", "ekmek"], ["2 adet", "yumurta"], ["1/2 su bardağı", "süt"], ["1 yemek kaşığı", "tereyağı"]],
+      "instructions": ["Yumurta ve sütü çırp.", "Ekmek dilimlerini karışıma bandır.", "Tereyağında her iki yüzünü altın rengi olana kadar kızart."],
+      "tip": "Bayatlamış ekmek bu tarif için idealdir; karışımı daha iyi emer.",
+      "safety": { "allergens": ["gluten", "egg", "milk"] }
+    },
+    {
+      "id": "recipe_patatesli_yumurta", "title": "Patatesli yumurta", "emoji": "🍳",
+      "mins": 20, "servings": 2, "tags": ["sofra", "pratik", "kahvalti"], "fit": false,
+      "ingredients": [["2 adet", "patates"], ["3 adet", "yumurta"], ["1 adet", "soğan"], ["2 yemek kaşığı", "zeytinyağı"]],
+      "instructions": ["Patatesleri küçük küp doğra, zeytinyağında yumuşayana kadar kızart.", "Soğanı ekleyip birkaç dakika çevir.", "Yumurtaları üzerine kır, tuz ekle ve pişir."],
+      "tip": "Patatesleri önce kapağı kapalı pişirirsen daha çabuk yumuşar.",
+      "safety": { "allergens": ["egg"] }
+    },
+    {
+      "id": "recipe_meyveli_smoothie", "title": "Muzlu çilekli smoothie", "emoji": "🍓",
+      "mins": 5, "servings": 1, "tags": ["pratik", "kahvalti", "fit"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "ingredients": [["1 adet", "muz"], ["1/2 su bardağı", "çilek"], ["1 su bardağı", "süt"], ["1 tatlı kaşığı", "bal"]],
+      "instructions": ["Tüm malzemeyi blendera koy.", "Pürüzsüz olana kadar çek.", "Hemen servis et."],
+      "tip": "Donmuş meyve kullanırsan buz eklemeye gerek kalmaz.",
+      "safety": { "allergens": ["milk"] }
+    },
+    {
+      "id": "recipe_limonata", "title": "Ev yapımı limonata", "emoji": "🍋",
+      "mins": 10, "servings": 4, "tags": ["pratik"], "fit": false,
+      "ingredients": [["4 adet", "limon"], ["1/2 su bardağı", "şeker"], ["4 su bardağı", "su"]],
+      "instructions": ["Limonların suyunu sık.", "Şekerle birlikte suyun bir kısmında eriyene kadar karıştır.", "Kalan suyu ekle, buz ve nane yaprağıyla servis et."],
+      "tip": "Limon kabuğunun beyaz kısmını karıştırma; acılık verir.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_ayran", "title": "Ev yapımı ayran", "emoji": "🥛",
+      "mins": 5, "servings": 2, "tags": ["pratik"], "fit": true, "fitGoals": ["balanced"],
+      "ingredients": [["1 su bardağı", "yoğurt"], ["1 su bardağı", "su"], ["1 tutam", "tuz"]],
+      "instructions": ["Yoğurdu geniş bir kaba al.", "Soğuk suyu ve tuzu ekleyip çırpıcıyla köpürene kadar karıştır.", "Tadına bak, gerekirse su ya da tuz ayarla.", "Buzlu ya da soğuk servis et."],
+      "tip": "Soda eklersen daha hafif ve köpüklü olur.",
+      "safety": { "allergens": ["milk"] }
+    },
+    {
+      "id": "recipe_sebzeli_omlet", "title": "Sebzeli omlet", "emoji": "🍳",
+      "mins": 12, "servings": 1, "tags": ["sofra", "pratik", "kahvalti", "fit"], "fit": true, "fitGoals": ["balanced", "lose", "gain"],
+      "ingredients": [["3 adet", "yumurta"], ["1 adet", "sivri biber"], ["1/2 adet", "domates"], ["1 yemek kaşığı", "zeytinyağı"]],
+      "instructions": ["Biber ve domatesi küçük doğra.", "Zeytinyağında sebzeleri birkaç dakika çevir.", "Çırpılmış yumurtayı üzerine dök.", "Altı tutunca katla ve servis et."],
+      "tip": "Domatesin suyunu sıkarsan omlet sulanmaz.",
+      "safety": { "allergens": ["egg"] }
+    },
+    {
+      "id": "recipe_mantarli_tavuk_sote", "title": "Mantarlı tavuk sote", "emoji": "🍄",
+      "mins": 30, "servings": 3, "tags": ["sofra", "fit"], "fit": true, "fitGoals": ["balanced", "lose", "gain"],
+      "ingredients": [["400 g", "tavuk göğsü"], ["250 g", "mantar"], ["1 adet", "soğan"], ["2 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "kekik"]],
+      "instructions": ["Tavuğu küp doğra, zeytinyağında yüksek ateşte pişene kadar kavur.", "Soğanı ve dilimlenmiş mantarı ekle.", "Mantar suyunu çekene kadar pişir, kekik ve tuzla tatlandır."],
+      "tip": "Tavuğun ortasında pembelik kalmamalı.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_tavuk_but_sebze_tencere", "title": "Tencerede tavuk but ve sebze", "emoji": "🍗",
+      "mins": 60, "servings": 4, "tags": ["sofra"], "fit": false,
+      "ingredients": [["4 adet", "tavuk but"], ["3 adet", "patates"], ["2 adet", "havuç"], ["1 adet", "soğan"], ["2 adet", "domates"], ["2 yemek kaşığı", "sıvı yağ"]],
+      "instructions": ["Tavukları yağda her iki yüzü renk alana kadar kavur.", "Soğan, havuç ve patatesi ekleyip birkaç dakika çevir.", "Rendelenmiş domatesi ve sıcak suyu ilave et.", "Kapağı kapalı kısık ateşte yaklaşık 40 dakika pişir; tavuk iyice pişmiş olmalı."],
+      "tip": "Tavuğun en kalın yerinde suyu berrak akmalı.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_domates_soslu_kofte", "title": "Domates soslu köfte", "emoji": "🍅",
+      "mins": 45, "servings": 4, "tags": ["sofra"], "fit": false,
+      "ingredients": [["300 g", "kıyma"], ["1 adet", "soğan"], ["2 yemek kaşığı", "galeta unu"], ["3 adet", "domates"], ["1 yemek kaşığı", "salça"], ["1 su bardağı", "sıcak su"]],
+      "instructions": ["Kıyma, rendelenmiş soğan, galeta unu ve baharatı yoğurup küçük köfteler şekillendir.", "Köfteleri tavada hafifçe renk alana kadar kızart.", "Domates, salça ve sıcak suyla sosu hazırla, köfteleri ekle.", "Kısık ateşte 20 dakika pişir."],
+      "tip": "Sosu çok koyulaştırmak istemezsen kapağı kapalı pişir.",
+      "safety": { "allergens": ["gluten"] }
+    },
+    {
+      "id": "recipe_et_haslama", "title": "Et haşlama", "emoji": "🍲",
+      "mins": 100, "servings": 4, "tags": ["sofra"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "ingredients": [["400 g", "dana kuşbaşı"], ["2 adet", "patates"], ["2 adet", "havuç"], ["1 adet", "soğan"], ["1 dal", "kereviz sapı"]],
+      "instructions": ["Eti soğuk suda kaynatıp köpüğünü al.", "Soğan ve kereviz sapını ekleyip kısık ateşte yaklaşık 50 dakika pişir.", "Patates ve havucu ilave et, yumuşayana kadar pişir.", "Tuzla ve sıcak servis et."],
+      "tip": "Suyunu çorba gibi içebilirsin; şehriye ekleyip çorbaya çevirebilirsin.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_kiymali_patates", "title": "Kıymalı patates yemeği", "emoji": "🥔",
+      "mins": 40, "servings": 4, "tags": ["sofra"], "fit": false,
+      "ingredients": [["4 adet", "patates"], ["200 g", "kıyma"], ["1 adet", "soğan"], ["1 yemek kaşığı", "salça"], ["2 yemek kaşığı", "sıvı yağ"], ["2 su bardağı", "sıcak su"]],
+      "instructions": ["Soğanı yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir.", "Salçayı ilave edip çevir.", "Küp doğranmış patatesi ve sıcak suyu ekle.", "Patatesler yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
+      "tip": "Patatesi küçük doğrarsan yemek daha çabuk hazır olur.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_kiymali_ispanak", "title": "Kıymalı ıspanak", "emoji": "🥬",
+      "mins": 40, "servings": 4, "tags": ["sofra", "sebze"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "ingredients": [["500 g", "ıspanak"], ["200 g", "kıyma"], ["1 adet", "soğan"], ["2 yemek kaşığı", "pirinç"], ["1 yemek kaşığı", "salça"], ["1 su bardağı", "sıcak su"]],
+      "instructions": ["Soğanı kavur, kıymayı ekle ve suyunu çekene kadar pişir.", "Salça ve pirinci ilave edip birkaç dakika çevir.", "Doğranmış ıspanağı ve sıcak suyu ekle.", "Pirinç yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
+      "tip": "Yoğurtla servis etmek yemeği dengeler.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_firinda_cipura", "title": "Fırında çipura", "emoji": "🐟",
+      "mins": 40, "servings": 2, "tags": ["sofra", "fit"], "fit": true, "fitGoals": ["balanced", "lose", "gain"],
+      "ingredients": [["2 adet", "çipura"], ["1 adet", "limon"], ["2 yemek kaşığı", "zeytinyağı"], ["1/2 demet", "dereotu"], ["2 adet", "domates"]],
+      "instructions": ["Temizlenmiş çipuraları yıka, içlerine limon dilimi ve dereotu koy.", "Tepsiye dilimlenmiş domatesleri serip balıkları yerleştir.", "Zeytinyağı ve tuz gezdir.", "200 derece fırında yaklaşık 25-30 dakika pişir."],
+      "tip": "Balığı fazla pişirmemek için 25. dakikada kontrol et.",
+      "safety": { "allergens": ["fish"] }
+    },
+    {
+      "id": "recipe_hamsi_tava", "title": "Hamsi tava", "emoji": "🐟",
+      "mins": 30, "servings": 3, "tags": ["sofra", "mevsim"], "fit": false,
+      "ingredients": [["500 g", "hamsi"], ["1 su bardağı", "mısır unu"], ["1 çay kaşığı", "tuz"], ["1/2 su bardağı", "sıvı yağ"], ["1 adet", "limon"]],
+      "instructions": ["Hamsileri temizleyip yıka, süz.", "Tuzlu mısır ununa bulayıp fazlasını silkele.", "Sıcak yağda her iki yüzü çıtır olana kadar kızart.", "Limonla servis et."],
+      "tip": "Yağ yeterince sıcak olmazsa hamsi yağ çeker.",
+      "safety": { "allergens": ["fish", "gluten"] }
+    },
+    {
+      "id": "recipe_karidesli_makarna", "title": "Karidesli makarna", "emoji": "🍤",
+      "mins": 25, "servings": 2, "tags": ["sofra", "dunya"], "fit": false,
+      "ingredients": [["200 g", "makarna"], ["200 g", "karides"], ["2 diş", "sarımsak"], ["2 adet", "domates"], ["2 yemek kaşığı", "zeytinyağı"]],
+      "instructions": ["Makarnayı haşla ve süz.", "Zeytinyağında sarımsağı çevir, karidesleri ekle ve pembeleşene kadar pişir.", "Doğranmış domatesi ilave edip 5 dakika pişir.", "Makarnayı sosla karıştırıp sıcak servis et."],
+      "tip": "Karidesi fazla pişirirsen lastikleşir; pembe renk alınca ocaktan al.",
+      "safety": { "allergens": ["shellfish", "gluten"] }
+    },
+    {
+      "id": "recipe_makarna_salatasi", "title": "Makarna salatası", "emoji": "🥗",
+      "mins": 20, "servings": 4, "tags": ["sofra", "yan", "pratik"], "fit": false,
+      "ingredients": [["250 g", "makarna"], ["1/2 su bardağı", "mısır"], ["1 adet", "salatalık"], ["2 adet", "domates"], ["3 yemek kaşığı", "zeytinyağı"], ["1 adet", "limon"]],
+      "instructions": ["Makarnayı haşla, süz ve soğuk suyla durula.", "Sebzeleri küçük doğra.", "Makarna, sebzeler ve mısırı karıştır.", "Zeytinyağı, limon ve tuzla tatlandır."],
+      "tip": "Soğutulmuş makarna sosu daha iyi tutar; yemeden önce buzdolabında dinlendir.",
+      "safety": { "allergens": ["gluten"] }
+    },
+    {
+      "id": "recipe_mucedderi", "title": "Mücedderi (mercimekli pilav)", "emoji": "🍚",
+      "mins": 45, "servings": 4, "tags": ["sofra", "sebze"], "fit": true, "fitGoals": ["balanced"],
+      "ingredients": [["1 su bardağı", "yeşil mercimek"], ["1 su bardağı", "pirinç"], ["2 adet", "soğan"], ["3 yemek kaşığı", "zeytinyağı"], ["4 su bardağı", "sıcak su"]],
+      "instructions": ["Mercimeği suda yarı yumuşayana kadar haşla.", "Soğanı zeytinyağında koyu renk alana kadar kavur; yarısını ayır.", "Pirinci ve haşlanmış mercimeği soğana ekleyip sıcak suyla pişir.", "Ayırdığın soğanı üzerine koy; yoğurtla servis et."],
+      "tip": "Soğanı iyi karamelize etmek yemeğin tadını belirler.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_nohutlu_tavuk", "title": "Nohutlu tavuk yemeği", "emoji": "🍲",
+      "mins": 45, "servings": 4, "tags": ["sofra", "fit"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "ingredients": [["300 g", "tavuk göğsü"], ["1,5 su bardağı", "haşlanmış nohut"], ["1 adet", "soğan"], ["2 adet", "domates"], ["2 yemek kaşığı", "zeytinyağı"], ["1 su bardağı", "sıcak su"]],
+      "instructions": ["Tavuğu küp doğrayıp zeytinyağında pişene kadar kavur.", "Soğanı ekle, domatesi rendeleyip ilave et.", "Nohut ve sıcak suyu koy, 15 dakika pişir.", "Tuz ve karabiberle tamamla."],
+      "tip": "Konserve nohut kullanırsan iyice yıka.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_kakaolu_puding", "title": "Kakaolu puding", "emoji": "🍫",
+      "mins": 20, "servings": 4, "tags": ["tatli", "pratik"], "fit": false,
+      "ingredients": [["2 su bardağı", "süt"], ["2 yemek kaşığı", "nişasta"], ["2 yemek kaşığı", "şeker"], ["1 yemek kaşığı", "kakao"]],
+      "instructions": ["Nişasta, şeker ve kakaoyu biraz soğuk sütle pürüzsüz açıp kalan sütle ocağa al.", "Sürekli karıştırarak koyulaşana kadar pişir.", "Kaselere paylaştır, soğuyunca buzdolabında dinlendir."],
+      "tip": "Karıştırmayı bırakırsan dibi tutar ve topaklanır.",
+      "safety": { "allergens": ["milk"] }
+    },
+    {
+      "id": "recipe_firinda_elma", "title": "Tarçınlı fırın elma", "emoji": "🍎",
+      "mins": 35, "servings": 3, "tags": ["tatli", "fit"], "fit": true, "fitGoals": ["balanced", "lose"],
+      "ingredients": [["3 adet", "elma"], ["1 tatlı kaşığı", "tarçın"], ["1 yemek kaşığı", "bal"]],
+      "instructions": ["Elmaların çekirdeklerini oy.", "İçlerine tarçın ve bal koy.", "180 derece fırında yumuşayana kadar yaklaşık 25 dakika pişir."],
+      "tip": "Bir miktar su eklersen kabuk kurumaz.",
+      "safety": { "allergens": [] }
+    },
+    {
+      "id": "recipe_muzlu_kek", "title": "Muzlu kek", "emoji": "🍌",
+      "mins": 55, "servings": 8, "tags": ["tatli"], "fit": false,
+      "ingredients": [["3 adet", "muz"], ["2 adet", "yumurta"], ["3/4 su bardağı", "şeker"], ["1/2 su bardağı", "sıvı yağ"], ["2 su bardağı", "un"], ["1 paket", "kabartma tozu"]],
+      "instructions": ["Muzları çatalla ez.", "Yumurta ve şekeri çırp, yağ ve muzu ekle.", "Un ve kabartma tozunu katıp karıştır.", "Yağlanmış kalıpta 175 derece fırında yaklaşık 40 dakika pişir; kürdan temiz çıksın."],
+      "tip": "Olgun, lekeli muzlar kekin tatlılığını artırır.",
+      "safety": { "allergens": ["egg", "gluten"] }
+    },
+    {
+      "id": "recipe_peynirli_pogaca", "title": "Peynirli poğaça", "emoji": "🥐",
+      "mins": 60, "servings": 10, "tags": ["sofra", "kahvalti"], "fit": false,
+      "ingredients": [["3 su bardağı", "un"], ["1/2 su bardağı", "yoğurt"], ["1/2 su bardağı", "sıvı yağ"], ["1 adet", "yumurta"], ["1 paket", "kabartma tozu"], ["150 g", "beyaz peynir"]],
+      "instructions": ["Un, yoğurt, yağ, yumurta (bir kısmını üstü için ayır), kabartma tozu ve tuzu yoğur.", "Hamuru parçalara bölüp açın, içine ezilmiş peynir koyarak kapat.", "Üzerine yumurta sür.", "180 derece fırında altın rengi olana kadar yaklaşık 25 dakika pişir."],
+      "tip": "Hamuru fazla yoğurma; poğaça sertleşir.",
+      "safety": { "allergens": ["gluten", "milk", "egg"] }
+    },
+    {
+      "id": "recipe_ekmek_pizzasi", "title": "Ekmek pizzası", "emoji": "🍕",
+      "mins": 15, "servings": 2, "tags": ["sofra", "pratik", "dunya"], "fit": false,
+      "ingredients": [["4 dilim", "ekmek"], ["2 yemek kaşığı", "salça"], ["80 g", "kaşar peyniri"], ["1 adet", "domates"], ["1 yemek kaşığı", "zeytinyağı"]],
+      "instructions": ["Ekmek dilimlerine zeytinyağı ve salça sür.", "Domates dilimleri ve rendelenmiş kaşarı üzerine ser.", "200 derece fırında peynir eriyip kızarana kadar yaklaşık 8 dakika pişir."],
+      "tip": "Bayat ekmek burada işe yarar.",
+      "safety": { "allergens": ["gluten", "milk"] }
+    },
+    {
+      "id": "recipe_havuclu_elma_salatasi", "title": "Havuçlu elma salatası", "emoji": "🥕",
+      "mins": 10, "servings": 2, "tags": ["pratik", "fit", "yan"], "fit": true, "fitGoals": ["balanced", "lose"],
+      "ingredients": [["2 adet", "havuç"], ["1 adet", "elma"], ["1 adet", "limon"], ["1 tatlı kaşığı", "bal"]],
+      "instructions": ["Havuç ve elmayı rendele.", "Limon suyu ve balı ekle.", "Karıştırıp hemen servis et."],
+      "tip": "Elma kararmasın diye limonu hemen ekle.",
+      "safety": { "allergens": [] }
+    }
+  ]
+}

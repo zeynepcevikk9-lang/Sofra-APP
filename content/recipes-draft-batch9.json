@@ -5,7 +5,7 @@
   "recipes": [
     {
       "id": "recipe_revani", "title": "Revani", "emoji": "🍰",
-      "mins": 85, "servings": 12, "tags": ["tatli"], "fit": false,
+      "mins": 85, "servings": 12, "tags": ["tatli", "turk"], "fit": false,
       "ingredients": [["1 su bardağı", "irmik"], ["1 su bardağı", "un"], ["1 su bardağı", "yoğurt"], ["3 su bardağı", "şeker"], ["3 adet", "yumurta"], ["1/2 su bardağı", "sıvı yağ"], ["1 paket", "kabartma tozu"], ["2,5 su bardağı", "su"]],
       "instructions": ["Önce şerbeti yap: şekerin üçte ikisini suyla kaynat, 5 dakika kısık ateşte tut, soğumaya bırak.", "Yumurtaları kalan şekerle köpürene kadar çırp, yoğurt ve yağı ekle; irmik, un ve kabartma tozunu karıştırıp kat.", "Yağlanmış tepside 180 derece fırında yaklaşık 35 dakika pişir.", "Kek fırından çıkınca 5 dakika beklet, dilimle, soğuk şerbeti sıcak keke gezdir.", "Şerbeti çekene kadar en az 30 dakika dinlendir."],
       "tip": "Kek sıcak, şerbet soğuk olmalı.",
@@ -21,7 +21,7 @@
     },
     {
       "id": "recipe_cevizli_kurabiye", "title": "Cevizli kurabiye", "emoji": "🍪",
-      "mins": 45, "servings": 20, "tags": ["tatli"], "fit": false,
+      "mins": 45, "servings": 20, "tags": ["tatli", "turk"], "fit": false,
       "ingredients": [["2,5 su bardağı", "un"], ["125 g", "tereyağı"], ["1/2 su bardağı", "pudra şekeri"], ["1/2 su bardağı", "ceviz"], ["1 adet", "yumurta"]],
       "instructions": ["Tereyağı ve pudra şekerini çırp, yumurtayı ekle.", "Unu ve ezilmiş cevizi katıp hamur yap.", "Ceviz büyüklüğünde toplar yapıp yağlı kağıtlı tepsiye diz.", "170 derece fırında yaklaşık 18 dakika pişir."],
       "tip": "Cevizleri çok ince çekme; iri kırılmış ceviz dokusu belli olur.",
@@ -53,7 +53,7 @@
     },
     {
       "id": "recipe_kazandibi", "title": "Kazandibi", "emoji": "🍮",
-      "mins": 50, "servings": 6, "tags": ["tatli"], "fit": false,
+      "mins": 50, "servings": 6, "tags": ["tatli", "turk"], "fit": false,
       "ingredients": [["4 su bardağı", "süt"], ["1 su bardağı", "şeker"], ["1/2 su bardağı", "nişasta"], ["1 yemek kaşığı", "tereyağı"]],
       "instructions": ["Sütün bir kısmında nişastayı açıp kalan sütle şekeri kaynat.", "Nişastalı karışımı ekleyip koyulaşana kadar karıştırarak pişir.", "Tereyağıyla yağlanmış tepsiye dök, ocağa uygun tepsinin altını kısık ateşte gezdirerek karamelleşene kadar yak.", "Ilıyınca buzdolabında en az 3 saat soğut, dilimleyip katla."],
       "tip": "Yanık değil, koyu altın rengi hedefle. Soğutma süresi toplam süreye dahil değil.",
@@ -61,7 +61,7 @@
     },
     {
       "id": "recipe_kuru_incir_tatlisi", "title": "Cevizli kuru incir tatlısı", "emoji": "🌰",
-      "mins": 40, "servings": 4, "tags": ["tatli"], "fit": false,
+      "mins": 40, "servings": 4, "tags": ["tatli", "turk"], "fit": false,
       "ingredients": [["10 adet", "kuru incir"], ["10 adet", "ceviz"], ["2 su bardağı", "süt"], ["2 yemek kaşığı", "şeker"]],
       "instructions": ["İnciri bir gece suda beklet, süz, saplarını kes.", "Her incirin içine bir ceviz koy.", "Sütü şekerle ısıt, incirleri içine yerleştirip kısık ateşte yumuşayana kadar yaklaşık 20 dakika pişir.", "Soğuk servis et."],
       "tip": "Bir gecelik ıslatma toplam süreye dahil değil. Kaymakla servis edersen çok iyi gider.",
@@ -101,7 +101,7 @@
     },
     {
       "id": "recipe_muhallebi", "title": "Sade muhallebi", "emoji": "🍮",
-      "mins": 25, "servings": 4, "tags": ["tatli"], "fit": false,
+      "mins": 25, "servings": 4, "tags": ["tatli", "turk"], "fit": false,
       "ingredients": [["4 su bardağı", "süt"], ["1/2 su bardağı", "şeker"], ["4 yemek kaşığı", "pirinç unu"], ["1 yemek kaşığı", "nişasta"], ["1 paket", "vanilya"]],
       "instructions": ["Pirinç unu ve nişastayı biraz soğuk sütle pürüzsüz aç.", "Kalan sütü şekerle ısıt, karışımı ekle.", "Sürekli karıştırarak koyulaşana kadar pişir.", "Vanilyayı ekle, kaselere paylaştır ve soğut."],
       "tip": "Karıştırmayı kesme; dibi tutar.",
@@ -109,7 +109,7 @@
     },
     {
       "id": "recipe_visne_kompostosu", "title": "Vişne kompostosu", "emoji": "🍒",
-      "mins": 25, "servings": 6, "tags": ["pratik"], "fit": false,
+      "mins": 25, "servings": 6, "tags": ["pratik", "turk"], "fit": false,
       "ingredients": [["300 g", "vişne"], ["1/2 su bardağı", "şeker"], ["5 su bardağı", "su"]],
       "instructions": ["Vişnelerin çekirdeklerini çıkar.", "Su ve şekerle tencereye al, kaynatmaya başla.", "Kaynadıktan sonra 10 dakika pişir.", "Soğutup soğuk servis et."],
       "tip": "Daha az tatlı sevenler şekeri azaltabilir.",
@@ -117,7 +117,7 @@
     },
     {
       "id": "recipe_ayva_tatlisi", "title": "Fırında ayva tatlısı", "emoji": "🍐",
-      "mins": 90, "servings": 4, "tags": ["tatli", "mevsim"], "fit": false,
+      "mins": 90, "servings": 4, "tags": ["tatli", "mevsim", "turk"], "fit": false,
       "ingredients": [["2 adet", "ayva"], ["1/2 su bardağı", "şeker"], ["1 su bardağı", "su"], ["3 adet", "karanfil"]],
       "instructions": ["Ayvaları yıka, ikiye böl ve çekirdeklerini çıkar.", "Tepsiye diz, şekeri üzerine serp, karanfil ve suyu ekle.", "Folyoyla kapatıp 180 derece fırında yaklaşık 1 saat pişir.", "Karanfilleri çıkar, soğuk servis et."],
       "tip": "Ayvayı soyma; kabuğu şerbete renk verir.",
@@ -125,7 +125,7 @@
     },
     {
       "id": "recipe_zencefilli_limonlu_cay", "title": "Zencefilli limonlu çay", "emoji": "🍵",
-      "mins": 10, "servings": 2, "tags": ["pratik"], "fit": true, "fitGoals": ["balanced"],
+      "mins": 10, "servings": 2, "tags": ["pratik", "turk"], "fit": true, "fitGoals": ["balanced"],
       "ingredients": [["2 cm", "zencefil"], ["1/2 adet", "limon"], ["2 su bardağı", "su"], ["1 tatlı kaşığı", "bal"]],
       "instructions": ["Zencefili ince dilimle.", "Suyla kaynat, 5 dakika demlendir.", "Süzüp fincanlara al; limon suyu ve bal ekle."],
       "tip": "Balı çok sıcak suya koyma, ılıyınca ekle. 1 yaşından küçük bebeklere bal verilmez.",
@@ -133,7 +133,7 @@
     },
     {
       "id": "recipe_salep", "title": "Sıcak salep", "emoji": "☕",
-      "mins": 15, "servings": 2, "tags": ["pratik"], "fit": false,
+      "mins": 15, "servings": 2, "tags": ["pratik", "turk"], "fit": false,
       "ingredients": [["2 su bardağı", "süt"], ["1 yemek kaşığı", "salep"], ["1 yemek kaşığı", "şeker"], ["1 tutam", "tarçın"]],
       "instructions": ["Salebi biraz soğuk sütte aç.", "Kalan sütü şekerle ısıt, salepli karışımı ekle.", "Sürekli karıştırarak koyulaşana kadar pişir.", "Fincanlara paylaştırıp üzerine tarçın serp."],
       "tip": "Karıştırmayı bırakırsan topaklanır.",
@@ -141,7 +141,7 @@
     },
     {
       "id": "recipe_nane_limon", "title": "Nane limon", "emoji": "🍋",
-      "mins": 10, "servings": 4, "tags": ["pratik", "fit"], "fit": true, "fitGoals": ["balanced", "lose"],
+      "mins": 10, "servings": 4, "tags": ["pratik", "fit", "turk"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["1 adet", "limon"], ["2 tatlı kaşığı", "nane"], ["4 su bardağı", "su"], ["1 yemek kaşığı", "bal"]],
       "instructions": ["Suyu kaynat, ocağı kapat; kuru naneyi ekleyip kapağı kapalı 5 dakika demlendir.", "Süzüp limonun suyunu ekle.", "Biraz ılıyınca balı karıştır, sıcak servis et."],
       "tip": "Naneyi uzun demlersen acılaşır. 1 yaşından küçük bebeklere bal verilmez.",
@@ -149,7 +149,7 @@
     },
     {
       "id": "recipe_ispanakli_gozleme", "title": "Ispanaklı peynirli gözleme", "emoji": "🫓",
-      "mins": 60, "servings": 4, "tags": ["sofra", "kahvalti"], "fit": false,
+      "mins": 60, "servings": 4, "tags": ["sofra", "kahvalti", "turk"], "fit": false,
       "ingredients": [["3 su bardağı", "un"], ["1 su bardağı", "su"], ["200 g", "ıspanak"], ["100 g", "beyaz peynir"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Un, su ve tuzun çoğuyla hamur yoğur, 20 dakika dinlendir.", "Ispanağı yıkayıp doğra, kalan tuzla ovarak suyunu sık, peynirle karıştır.", "Hamuru ince aç, içine harç koyup kapat.", "Sıcak tavada iki yüzünü de kızarana kadar pişir."],
       "tip": "Ispanağın suyunu iyice sıkmazsan gözleme ıslanır.",
@@ -157,7 +157,7 @@
     },
     {
       "id": "recipe_sigara_boregi", "title": "Peynirli sigara böreği", "emoji": "🥟",
-      "mins": 40, "servings": 5, "tags": ["sofra", "kahvalti"], "fit": false,
+      "mins": 40, "servings": 5, "tags": ["sofra", "kahvalti", "turk"], "fit": false,
       "ingredients": [["4 adet", "yufka"], ["200 g", "beyaz peynir"], ["1/2 demet", "maydanoz"], ["1/2 su bardağı", "sıvı yağ"]],
       "instructions": ["Peyniri ezip doğranmış maydanozla karıştır.", "Yufkaları üçgen kesip dar kenarına harç koy.", "Yanları kapatıp sigara şeklinde sar.", "Sıcak yağda kızart ya da yağın 2-3 kaşığını sürüp 190 derece fırında altın rengi olana kadar yaklaşık 20 dakika pişir."],
       "tip": "Ucunu suyla yapıştır; açılmasın. Fırında yaparsan yağın çoğu gerekmez.",
@@ -165,7 +165,7 @@
     },
     {
       "id": "recipe_peynirli_pide", "title": "Peynirli pide", "emoji": "🥖",
-      "mins": 80, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 80, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["3 su bardağı", "un"], ["1 su bardağı", "su"], ["1 paket", "maya"], ["150 g", "beyaz peynir"], ["1 adet", "yumurta"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Un, ılık su, maya ve tuzla hamur yoğur, 40 dakika mayalandır.", "Hamuru bölüp kayık şeklinde aç, ortasına ezilmiş peyniri koy.", "Kenarları kıvırıp yumurta sür.", "220 derece fırında altın rengi olana kadar yaklaşık 15 dakika pişir."],
       "tip": "Fırın çok sıcak olmalı; pide kabarsın.",
@@ -173,7 +173,7 @@
     },
     {
       "id": "recipe_yogurtlu_kek", "title": "Yoğurtlu tarçınlı kek", "emoji": "🍰",
-      "mins": 55, "servings": 8, "tags": ["tatli"], "fit": false,
+      "mins": 55, "servings": 8, "tags": ["tatli", "turk"], "fit": false,
       "ingredients": [["1 su bardağı", "yoğurt"], ["3 adet", "yumurta"], ["1 su bardağı", "şeker"], ["1/2 su bardağı", "sıvı yağ"], ["2 su bardağı", "un"], ["1 paket", "kabartma tozu"], ["1 tatlı kaşığı", "tarçın"]],
       "instructions": ["Yumurta ve şekeri çırp.", "Yoğurt ve yağı ekle.", "Un, tarçın ve kabartma tozunu katıp karıştır.", "Yağlı kalıpta 175 derece fırında yaklaşık 40 dakika pişir."],
       "tip": "Yoğurt kekin nemli kalmasını sağlar.",
@@ -181,7 +181,7 @@
     },
     {
       "id": "recipe_misir_ekmegi", "title": "Mısır unlu ekmek", "emoji": "🍞",
-      "mins": 50, "servings": 8, "tags": ["sofra", "kahvalti"], "fit": false,
+      "mins": 50, "servings": 8, "tags": ["sofra", "kahvalti", "turk"], "fit": false,
       "ingredients": [["1 su bardağı", "mısır unu"], ["1 su bardağı", "un"], ["2 adet", "yumurta"], ["1 su bardağı", "süt"], ["1/4 su bardağı", "sıvı yağ"], ["1 paket", "kabartma tozu"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Mısır unu, un, tuz ve kabartma tozunu karıştır.", "Yumurta, süt ve yağı çırpıp kuru malzemeye ekle.", "Yağlı kalıba döküp 180 derece fırında yaklaşık 30 dakika pişir.", "Dilimleyerek ılık servis et."],
       "tip": "Çorbayla ya da kahvaltıda iyi gider.",
@@ -189,7 +189,7 @@
     },
     {
       "id": "recipe_suzme_yogurtlu_meyve", "title": "Süzme yoğurtlu meyve tabağı", "emoji": "🍓",
-      "mins": 10, "servings": 2, "tags": ["tatli", "pratik", "kahvalti", "fit"], "fit": true, "fitGoals": ["balanced", "lose"],
+      "mins": 10, "servings": 2, "tags": ["tatli", "pratik", "kahvalti", "fit", "turk"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["1 su bardağı", "süzme yoğurt"], ["1/2 su bardağı", "çilek"], ["1 adet", "muz"], ["1 tatlı kaşığı", "bal"]],
       "instructions": ["Meyveleri yıka ve dilimle.", "Süzme yoğurdu kaselere paylaştır.", "Meyveleri üzerine diz.", "Balı gezdirip hemen servis et."],
       "tip": "Muzu son anda ekle; kararmasın.",
@@ -197,7 +197,7 @@
     },
     {
       "id": "recipe_yogurtlu_patlican_kizartma", "title": "Yoğurtlu patlıcan kızartması", "emoji": "🍆",
-      "mins": 50, "servings": 3, "tags": ["sofra", "yan", "sebze"], "fit": false,
+      "mins": 50, "servings": 3, "tags": ["sofra", "yan", "sebze", "turk"], "fit": false,
       "ingredients": [["400 g", "patlıcan"], ["1 su bardağı", "yoğurt"], ["1 diş", "sarımsak"], ["2 adet", "domates"], ["3 yemek kaşığı", "sıvı yağ"], ["1/2 çay kaşığı", "tuz"]],
       "instructions": ["Patlıcanları alacalı soyup dilimle, tuzlu suda 15 dakika bekletip kurula.", "Yağın çoğuyla tavada kızart ya da yağlayıp 200 derece fırında 25 dakika pişir.", "Domatesi rendeleyip kalan yağda koyulaşana kadar pişir. Yoğurda ezilmiş sarımsak ve tuz ekle.", "Patlıcanları tabağa diz, yoğurt ve domates sosuyla servis et."],
       "tip": "Fırında pişirirsen daha az yağ çeker.",

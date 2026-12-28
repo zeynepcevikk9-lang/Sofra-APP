@@ -5,7 +5,7 @@
   "recipes": [
     {
       "id": "recipe_dana_sote", "title": "Dana sote", "emoji": "🥩",
-      "mins": 45, "servings": 3, "tags": ["sofra"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "mins": 45, "servings": 3, "tags": ["sofra", "turk"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["400 g", "dana bonfile"], ["2 adet", "sivri biber"], ["1 adet", "soğan"], ["2 adet", "domates"], ["2 yemek kaşığı", "sıvı yağ"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Eti ince şeritler halinde doğra.", "Yüksek ateşte yağda eti suyunu çekene kadar kavur.", "Soğan ve biberi ekleyip birkaç dakika çevir.", "Domatesi ilave et, tuzla ve 10 dakika pişir."],
       "tip": "Eti tavaya çok doldurma; suyunu salıp haşlanır.",
@@ -13,7 +13,7 @@
     },
     {
       "id": "recipe_firinda_kuzu_incik", "title": "Fırında kuzu incik", "emoji": "🍖",
-      "mins": 180, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 180, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["4 adet", "kuzu incik"], ["2 adet", "soğan"], ["4 diş", "sarımsak"], ["3 adet", "patates"], ["3 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "kekik"], ["1,5 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["İncikleri tuz, kekik ve zeytinyağıyla ovala.", "Soğan ve sarımsağı tepsiye serip incikleri üzerine koy.", "Tepsiye sıcak suyu ekle, alüminyum folyoyla sıkıca kapat; 160 derece fırında 1,5 saat pişir.", "İri doğranmış patatesleri ekleyip yeniden kapat, 45 dakika daha pişir. Folyoyu açıp 200 derecede 20 dakika kızart; et kemikten kolay ayrılmalı."],
       "tip": "Folyo sıkı kapalı kalırsa et daha yumuşak olur; su azalırsa sıcak su ekle.",
@@ -21,7 +21,7 @@
     },
     {
       "id": "recipe_tas_kebabi", "title": "Taş kebabı", "emoji": "🍲",
-      "mins": 105, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 105, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["400 g", "dana kuşbaşı"], ["3 adet", "patates"], ["1 adet", "soğan"], ["2 adet", "domates"], ["3 diş", "sarımsak"], ["2 yemek kaşığı", "sıvı yağ"], ["2 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Eti yağda soğanla kavur.", "Sıcak suyu ekleyip et yumuşamaya başlayana kadar yaklaşık 1 saat pişir.", "İri doğranmış patates, domates ve sarımsağı ekle.", "Kısık ateşte et ve patatesler yumuşayana kadar 25-30 dakika pişir; tuzla."],
       "tip": "Patatesleri iri doğrarsan dağılmaz.",
@@ -29,7 +29,7 @@
     },
     {
       "id": "recipe_orman_kebabi", "title": "Orman kebabı", "emoji": "🍲",
-      "mins": 105, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 105, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["400 g", "dana kuşbaşı"], ["2 adet", "patates"], ["2 adet", "havuç"], ["1 su bardağı", "bezelye"], ["1 adet", "soğan"], ["2 yemek kaşığı", "sıvı yağ"], ["2 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Eti yağda soğanla kavur, sıcak suyu ekleyip yumuşamaya başlayana kadar yaklaşık 1 saat pişir.", "Patates ve havucu iri doğrayıp ekle.", "Bezelyeyi ilave et.", "Et ve sebzeler yumuşayana kadar kısık ateşte 25-30 dakika pişir; tuzla."],
       "tip": "Salça eklersen daha koyu bir sos elde edersin.",
@@ -37,7 +37,7 @@
     },
     {
       "id": "recipe_kabakli_kofte", "title": "Kabaklı köfte", "emoji": "🧆",
-      "mins": 40, "servings": 4, "tags": ["sofra", "sebze"], "fit": false,
+      "mins": 40, "servings": 4, "tags": ["sofra", "sebze", "turk"], "fit": false,
       "ingredients": [["300 g", "kıyma"], ["2 adet", "kabak"], ["1 adet", "soğan"], ["3 yemek kaşığı", "galeta unu"], ["2 yemek kaşığı", "sıvı yağ"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
       "instructions": ["Kabağı rendeleyip suyunu iyice sık.", "Kıyma, rendelenmiş soğan, galeta unu, kabak, tuz ve karabiberi yoğur.", "Köfteler şekillendir.", "Yağlı tavada orta ateşte ya da yağlayıp 200 derece fırında 25 dakika pişir; içi 74 °C olmalı."],
       "tip": "Kabağın suyunu sıkmazsan köfte dağılır.",
@@ -45,7 +45,7 @@
     },
     {
       "id": "recipe_izmir_kofte", "title": "İzmir köfte", "emoji": "🍖",
-      "mins": 70, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 70, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["400 g", "kıyma"], ["3 adet", "patates"], ["2 adet", "sivri biber"], ["2 adet", "domates"], ["1 adet", "soğan"], ["3 yemek kaşığı", "galeta unu"], ["1 yemek kaşığı", "salça"], ["1,5 su bardağı", "sıcak su"], ["2 yemek kaşığı", "sıvı yağ"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
       "instructions": ["Kıyma, rendelenmiş soğan, galeta unu, tuz ve karabiberi yoğurup uzun köfteler yap.", "Patatesleri elma dilimi doğrayıp yağla karıştır, tepsiye diz, köfteleri aralarına koy.", "Biber ve domatesi üzerine yerleştir, salçayı sıcak suda açıp gezdir.", "200 derece fırında yaklaşık 45 dakika, patatesler yumuşayana kadar pişir; köftelerin içi 74 °C olmalı."],
       "tip": "Salçalı suyu azalırsa sıcak su ekle; patatesler suyu çeker.",
@@ -53,7 +53,7 @@
     },
     {
       "id": "recipe_kadinbudu_kofte", "title": "Kadınbudu köfte", "emoji": "🍖",
-      "mins": 60, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 60, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["300 g", "kıyma"], ["1/2 su bardağı", "pirinç"], ["1 adet", "soğan"], ["2 adet", "yumurta"], ["3 yemek kaşığı", "un"], ["1/2 su bardağı", "sıvı yağ"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
       "instructions": ["Pirinci haşla, süz, tabağa yayıp çabucak soğut.", "Kıyma, pirinç, rendelenmiş soğan, tuz ve karabiberi yoğurup oval köfteler şekillendir.", "Önce una, sonra çırpılmış yumurtaya bula.", "Sıcak yağda orta ateşte her yüzü altın rengi olana kadar kızart; içi 74 °C olmalı."],
       "tip": "Köfteleri bulamadan önce buzdolabında dinlendirmek şeklini korur.",
@@ -61,7 +61,7 @@
     },
     {
       "id": "recipe_kiymali_bezelye", "title": "Kıymalı bezelye", "emoji": "🫛",
-      "mins": 40, "servings": 4, "tags": ["sofra", "mevsim"], "fit": false,
+      "mins": 40, "servings": 4, "tags": ["sofra", "mevsim", "turk"], "fit": false,
       "ingredients": [["250 g", "kıyma"], ["2 su bardağı", "bezelye"], ["1 adet", "soğan"], ["1 yemek kaşığı", "salça"], ["2 yemek kaşığı", "sıvı yağ"], ["1,5 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Soğanı yağda kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Salçayı ilave edip çevir.", "Bezelyeyi ve sıcak suyu ekle.", "Bezelye yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
       "tip": "Pilavla servis edebilirsin.",
@@ -77,7 +77,7 @@
     },
     {
       "id": "recipe_firinda_tavuk_kofte", "title": "Fırında tavuk köfte", "emoji": "🍗",
-      "mins": 45, "servings": 4, "tags": ["sofra", "fit"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "mins": 45, "servings": 4, "tags": ["sofra", "fit", "turk"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["400 g", "tavuk göğsü"], ["1 adet", "soğan"], ["2 yemek kaşığı", "galeta unu"], ["1/2 demet", "maydanoz"], ["1 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
       "instructions": ["Tavuğu mutfak robotunda kıyma kıvamına getir.", "Rendelenmiş soğan, galeta unu, kıyılmış maydanoz, tuz ve karabiberle yoğur.", "Köfteler şekillendir, yağlı kağıtlı tepsiye diz, üzerlerine zeytinyağı sür.", "200 derece fırında yaklaşık 25 dakika pişir; köftelerin içi 74 °C olmalı."],
       "tip": "Tavuk köfte kolay kurur; içi 74 °C olunca hemen çıkar.",
@@ -93,7 +93,7 @@
     },
     {
       "id": "recipe_izgara_tavuk_pirzola", "title": "Yoğurtlu tavuk pirzola", "emoji": "🍗",
-      "mins": 60, "servings": 3, "tags": ["sofra"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "mins": 60, "servings": 3, "tags": ["sofra", "turk"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["600 g", "tavuk pirzola"], ["1/2 su bardağı", "yoğurt"], ["2 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "kekik"], ["1 diş", "sarımsak"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Yoğurt, zeytinyağı, ezilmiş sarımsak, kekik ve tuzdan marine hazırla.", "Pirzolaları marinede, buzdolabında en az 30 dakika beklet.", "Tavada ya da ızgarada iki yüzünü de orta ateşte pişir.", "En kalın yerinin içi 74 °C olunca al."],
       "tip": "Daha uzun marine edersen et daha yumuşak olur. Çiğ tavuğun marinesini servis sosu yapma.",
@@ -101,7 +101,7 @@
     },
     {
       "id": "recipe_hindi_sote", "title": "Hindi sote", "emoji": "🍗",
-      "mins": 35, "servings": 3, "tags": ["sofra", "fit"], "fit": true, "fitGoals": ["balanced", "lose", "gain"],
+      "mins": 35, "servings": 3, "tags": ["sofra", "fit", "turk"], "fit": true, "fitGoals": ["balanced", "lose", "gain"],
       "ingredients": [["400 g", "hindi göğsü"], ["2 adet", "sivri biber"], ["200 g", "mantar"], ["1 adet", "soğan"], ["2 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Hindiyi şeritler halinde doğra.", "Zeytinyağında yüksek ateşte içi 74 °C olana kadar kavur.", "Soğan, biber ve mantarı ekle.", "Sebzeler yumuşayana kadar pişir; tuzla."],
       "tip": "Hindi göğsü çabuk kurur; fazla pişirme.",
@@ -117,7 +117,7 @@
     },
     {
       "id": "recipe_firinda_alabalik", "title": "Fırında alabalık", "emoji": "🐟",
-      "mins": 35, "servings": 2, "tags": ["sofra", "fit"], "fit": true, "fitGoals": ["balanced", "lose", "gain"],
+      "mins": 35, "servings": 2, "tags": ["sofra", "fit", "turk"], "fit": true, "fitGoals": ["balanced", "lose", "gain"],
       "ingredients": [["2 adet", "alabalık"], ["1 adet", "limon"], ["2 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "kekik"], ["1 adet", "domates"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Temizlenmiş alabalıkları yıka, içlerine limon dilimi koy.", "Tuz, kekik ve zeytinyağıyla ovala.", "Dilimlenmiş domatesle birlikte tepsiye diz.", "200 derece fırında yaklaşık 25 dakika pişir; en kalın yerinin içi 63 °C olmalı."],
       "tip": "Et opaklaşıp kılçıktan kolay ayrılmıyorsa birkaç dakika daha pişir.",
@@ -125,7 +125,7 @@
     },
     {
       "id": "recipe_firinda_sardalya", "title": "Domatesli fırın sardalya", "emoji": "🐟",
-      "mins": 35, "servings": 2, "tags": ["sofra"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "mins": 35, "servings": 2, "tags": ["sofra", "turk"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["500 g", "sardalya"], ["3 adet", "domates"], ["1 adet", "soğan"], ["2 yemek kaşığı", "zeytinyağı"], ["1 adet", "limon"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Sardalyaları temizleyip yıka.", "Soğan ve domatesi dilimleyip tepsiye diz.", "Balıkları üzerine yerleştir, tuzla, zeytinyağı ve limon suyu gezdir.", "200 derece fırında yaklaşık 20 dakika, eti opaklaşıp kılçıktan ayrılana kadar pişir (iç sıcaklık 63 °C)."],
       "tip": "Kılçıklara dikkat et.",
@@ -133,7 +133,7 @@
     },
     {
       "id": "recipe_tonbalikli_pilav", "title": "Ton balıklı pilav", "emoji": "🍚",
-      "mins": 35, "servings": 3, "tags": ["sofra", "pratik"], "fit": false,
+      "mins": 35, "servings": 3, "tags": ["sofra", "pratik", "turk"], "fit": false,
       "ingredients": [["1,5 su bardağı", "pirinç"], ["1 kutu", "ton balığı"], ["1 adet", "havuç"], ["1/2 su bardağı", "mısır"], ["2 yemek kaşığı", "zeytinyağı"], ["3 su bardağı", "sıcak su"], ["1/2 çay kaşığı", "tuz"]],
       "instructions": ["Pirinci yıka, süz, zeytinyağında çevir.", "Küp havuç ve mısırı ekle.", "Sıcak su ve tuzu ilave et, kısık ateşte suyunu çekene kadar pişir.", "Süzülmüş ton balığını ekle, 5 dakika demlendir."],
       "tip": "Tonun tuzunu hesaba katarak tuzu az kullan.",
@@ -141,7 +141,7 @@
     },
     {
       "id": "recipe_karides_guvec", "title": "Sebzeli karides güveç", "emoji": "🍤",
-      "mins": 40, "servings": 2, "tags": ["sofra"], "fit": false,
+      "mins": 40, "servings": 2, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["300 g", "karides"], ["150 g", "mantar"], ["2 adet", "sivri biber"], ["2 adet", "domates"], ["2 diş", "sarımsak"], ["2 yemek kaşığı", "zeytinyağı"], ["1/2 çay kaşığı", "tuz"]],
       "instructions": ["Zeytinyağında sarımsağı çevir, mantar ve biberi ekle.", "Doğranmış domatesi ve tuzu ilave edip 10 dakika pişir.", "Sosu güvece al, ayıklanmış karidesleri içine yerleştir.", "200 derece fırında karidesler tamamen pembeleşip opaklaşana kadar 12-15 dakika pişir."],
       "tip": "Karidesi fazla pişirirsen sertleşir.",
@@ -149,7 +149,7 @@
     },
     {
       "id": "recipe_spagetti_bolonez", "title": "Spagetti bolonez", "emoji": "🍝",
-      "mins": 45, "servings": 4, "tags": ["sofra", "dunya"], "fit": false,
+      "mins": 45, "servings": 4, "tags": ["sofra", "dunya", "italyan"], "fit": false,
       "ingredients": [["300 g", "spagetti"], ["250 g", "kıyma"], ["1 adet", "soğan"], ["1 adet", "havuç"], ["4 adet", "domates"], ["2 diş", "sarımsak"], ["2 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
       "instructions": ["Soğan, havuç ve sarımsağı ince doğrayıp zeytinyağında kavur.", "Kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Rendelenmiş domatesi ekleyip tuz ve karabiberle tatlandır, kısık ateşte 25 dakika pişir.", "Spagettiyi tuzlu suda haşlayıp sosla servis et."],
       "tip": "Sosu ne kadar uzun pişirirsen o kadar lezzetli olur.",
@@ -157,7 +157,7 @@
     },
     {
       "id": "recipe_penne_arrabbiata", "title": "Penne arrabbiata", "emoji": "🌶️",
-      "mins": 25, "servings": 3, "tags": ["sofra", "dunya", "pratik"], "fit": false,
+      "mins": 25, "servings": 3, "tags": ["sofra", "dunya", "pratik", "italyan"], "fit": false,
       "ingredients": [["250 g", "penne"], ["4 adet", "domates"], ["3 diş", "sarımsak"], ["1 çay kaşığı", "pul biber"], ["3 yemek kaşığı", "zeytinyağı"], ["1 tutam", "maydanoz"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Penneyi tuzlu suda haşla, süz.", "Zeytinyağında sarımsak ve pul biberi çevir.", "Rendelenmiş domatesi ekleyip sos kıvam alana kadar yaklaşık 10 dakika pişir, tuzla.", "Makarnayı sosla karıştır, maydanozla servis et."],
       "tip": "Acıyı pul biberle ayarla.",
@@ -165,7 +165,7 @@
     },
     {
       "id": "recipe_lazanya", "title": "Kıymalı lazanya", "emoji": "🍝",
-      "mins": 90, "servings": 6, "tags": ["sofra", "dunya"], "fit": false,
+      "mins": 90, "servings": 6, "tags": ["sofra", "dunya", "italyan"], "fit": false,
       "ingredients": [["250 g", "lazanya yaprağı"], ["300 g", "kıyma"], ["1 adet", "soğan"], ["3 adet", "domates"], ["3 yemek kaşığı", "un"], ["2 yemek kaşığı", "tereyağı"], ["2 su bardağı", "süt"], ["100 g", "kaşar peyniri"], ["1 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
       "instructions": ["Soğan ve kıymayı zeytinyağında kavur; rendelenmiş domates, tuz ve karabiberi ekleyip sulu bir sos hazırla.", "Tereyağında unu kavurup sütü ekleyerek beşamel yap.", "Paketinde yazıyorsa yaprakları önce haşla. Yağlı kapta sırayla lazanya yaprağı, kıymalı sos ve beşameli ser; 3 kat yap.", "Üzerine kaşar serp, 180 derece fırında yaklaşık 40 dakika, yapraklar yumuşayana kadar pişir."],
       "tip": "Servis öncesi 10 dakika dinlendirirsen dilimlemek kolaylaşır.",
@@ -173,7 +173,7 @@
     },
     {
       "id": "recipe_kiymali_taco", "title": "Kıymalı tako", "emoji": "🌮",
-      "mins": 30, "servings": 3, "tags": ["sofra", "dunya"], "fit": false,
+      "mins": 30, "servings": 3, "tags": ["sofra", "dunya", "meksika"], "fit": false,
       "ingredients": [["6 adet", "tortilla"], ["250 g", "kıyma"], ["1 adet", "soğan"], ["2 yaprak", "marul"], ["1 adet", "domates"], ["60 g", "kaşar peyniri"], ["1 çay kaşığı", "kimyon"], ["1 yemek kaşığı", "sıvı yağ"], ["1/2 çay kaşığı", "tuz"]],
       "instructions": ["Soğanı yağda kavur, kıymayı ve kimyonu ekleyip pembe yeri kalmayana kadar, suyunu çekene dek pişir, tuzla.", "Tortillaları kuru tavada ısıt.", "İçine kıymayı, doğranmış marul ve domatesi koy.", "Rendelenmiş kaşarla servis et."],
       "tip": "Sos olarak yoğurt ve sarımsak karışımı iyi gider.",
@@ -181,7 +181,7 @@
     },
     {
       "id": "recipe_tavuklu_quesadilla", "title": "Tavuklu quesadilla", "emoji": "🌯",
-      "mins": 25, "servings": 2, "tags": ["sofra", "dunya", "pratik"], "fit": false,
+      "mins": 25, "servings": 2, "tags": ["sofra", "dunya", "pratik", "meksika"], "fit": false,
       "ingredients": [["2 adet", "tortilla"], ["200 g", "tavuk göğsü"], ["80 g", "kaşar peyniri"], ["1 adet", "sivri biber"], ["1 yemek kaşığı", "zeytinyağı"], ["1/2 çay kaşığı", "tuz"]],
       "instructions": ["Tavuğu küp doğrayıp zeytinyağında içi 74 °C olana kadar kavur; doğranmış biberi ve tuzu ekleyip 3 dakika çevir.", "Tortillanın yarısına tavuk ve kaşarı koy, ikiye katla.", "Kuru tavada iki yüzünü de peynir eriyene kadar pişir.", "Dilimleyip servis et."],
       "tip": "Peyniri fazla koymazsan taşmaz.",
@@ -189,7 +189,7 @@
     },
     {
       "id": "recipe_kizarmis_pilav", "title": "Yumurtalı sebzeli kızarmış pilav", "emoji": "🍳",
-      "mins": 25, "servings": 3, "tags": ["sofra", "dunya", "pratik"], "fit": false,
+      "mins": 25, "servings": 3, "tags": ["sofra", "dunya", "pratik", "asya"], "fit": false,
       "ingredients": [["2 su bardağı", "haşlanmış pirinç"], ["2 adet", "yumurta"], ["1 adet", "havuç"], ["1/2 su bardağı", "bezelye"], ["2 yemek kaşığı", "soya sosu"], ["1 yemek kaşığı", "sıvı yağ"]],
       "instructions": ["Pilavı önceden pişir, tepsiye yayıp çabucak soğut ve buzdolabına koy; en fazla bir gün beklet.", "Yağı ısıt, küp havuç ve bezelyeyi çevir.", "Yumurtaları kırıp tamamen katılaşana kadar karıştırarak pişir.", "Pilavı ve soya sosunu ekle, yüksek ateşte karıştırarak her yeri buharı tütecek kadar ısınana kadar en az 3 dakika kavur."],
       "tip": "Oda sıcaklığında bekleyen pilavı kullanma. Soğuk pilav taneli kızarır, taze pilav lapa olur.",
@@ -197,7 +197,7 @@
     },
     {
       "id": "recipe_mercimek_dal", "title": "Köri soslu mercimek", "emoji": "🍛",
-      "mins": 35, "servings": 4, "tags": ["sofra", "dunya", "fit"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "mins": 35, "servings": 4, "tags": ["sofra", "dunya", "fit", "asya"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["1 su bardağı", "kırmızı mercimek"], ["1 adet", "soğan"], ["2 adet", "domates"], ["1 yemek kaşığı", "köri"], ["2 yemek kaşığı", "zeytinyağı"], ["3 su bardağı", "su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Soğanı zeytinyağında kavur, köriyi ekle.", "Rendelenmiş domatesi ilave et.", "Yıkanmış mercimeği ve suyu koy, yumuşayana kadar yaklaşık 20 dakika pişir; tuzla.", "Sıcak servis et; yanına pirinç pilavı yakışır."],
       "tip": "Limon sıkarak servis edersen lezzeti dengelenir.",

@@ -11,8 +11,8 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#171D19" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#FFF6E8" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1A1410" media="(prefers-color-scheme: dark)" />
         {/* Sayfa başına title/description/robots/OG: headNodes (generateMetadata) */}
         {headNodes}
         <ScrollViewStyleReset />
@@ -32,9 +32,9 @@ export default function Root({ children }: { children: ReactNode }) {
 const themeBoot = `try{var t=localStorage.getItem('sofra.theme.v1');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){var d=document.documentElement.dataset;d.koyu='';d.bekle=''}}catch(e){}`;
 
 const responsiveBackground = `
-body { background-color: #FAF8F4; }
-html[data-koyu], html[data-koyu] body { background-color: #171D19; }
+body { background-color: #FFF6E8; }
+html[data-koyu], html[data-koyu] body { background-color: #1A1410; }
 html[data-bekle] body { visibility: hidden; animation: goster 0s 4s forwards; }
 @keyframes goster { to { visibility: visible; } }
-:focus-visible { outline: 3px solid #D48C75; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #E4573B; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0s !important; transition-duration: 0s !important; } }`;

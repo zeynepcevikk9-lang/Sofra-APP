@@ -14,7 +14,7 @@ export const ROLE_LABEL: Record<Recipe['role'], string> = {
   ana: 'Ana yemek', corba: 'Çorba', yan: 'Yanına', salata: 'Salata ve meze', kahvalti: 'Kahvaltı', tatli: 'Tatlı', icecek: 'İçecek',
 };
 export const ALLERGEN_LABEL: Record<string, string> = {
-  milk: 'Süt', egg: 'Yumurta', peanut: 'Yer fıstığı', nuts: 'Kuruyemiş', fish: 'Balık', shellfish: 'Kabuklu deniz ürünü', soy: 'Soya', gluten: 'Gluten',
+  milk: 'Süt', egg: 'Yumurta', peanut: 'Yer fıstığı', nuts: 'Kuruyemiş', fish: 'Balık', shellfish: 'Kabuklu deniz ürünü', soy: 'Soya', gluten: 'Gluten', sesame: 'Susam',
 };
 export const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1);
 /** Her kalori gösteriminde aynı biçim: "~320 kcal". */

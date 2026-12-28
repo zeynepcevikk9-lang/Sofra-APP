@@ -19,7 +19,7 @@ export function PrepCard({ today, tonight = false }: { today: string; tonight?: 
   const p = usePalette();
   const router = useRouter();
   const s = useStore();
-  const tasks = useMemo(() => upcomingPrep({ recipes: s.recipes, plan: s.plan, pantry: s.pantry, today, people: s.prefs.people }), [s.recipes, s.plan, s.pantry, today, s.prefs.people]);
+  const tasks = useMemo(() => upcomingPrep({ recipes: s.recipes, plan: s.plan, pantry: s.pantry, today, people: s.prefs.people, peopleByDay: s.mealPeople }), [s.recipes, s.plan, s.pantry, today, s.prefs.people, s.mealPeople]);
   const shown = tonight ? tasks.filter((task) => task.due === today) : tasks;
   const later = tasks.filter((task) => task.due !== today && !s.prepDone.includes(task.id)).length;
   if (!shown.length && !later) return null;

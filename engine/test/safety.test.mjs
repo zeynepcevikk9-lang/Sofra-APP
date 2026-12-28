@@ -7,7 +7,7 @@ import { DRAFTS, PREFS, RECIPES } from './helpers.mjs';
 test('Güvenlik kapısı sözleşmesi', () => {
   const profile = normalizeSafetyProfile({ selected: ['gluten', 'gluten', 'not-a-real-key'] });
   assert.deepEqual(profile.selected, ['gluten']);
-  assert.deepEqual(SAFETY_KEYS.length, 8);
+  assert.deepEqual(SAFETY_KEYS.length, 9);
   const ingredientChecks = inspectIngredientSafety([['200 g', 'makarna'], ['50 g', 'peynir'], ['2 adet', 'domates']]);
   assert.deepEqual(ingredientChecks[0].potential_allergens, ['gluten']);
   assert.deepEqual(ingredientChecks[1].potential_allergens, ['milk']);

@@ -112,7 +112,7 @@ function Flow() {
           {step === 0 ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, paddingBottom: 24 }}>
               {/* Logo kahverengi yazılı; koyu temada da okunsun diye hep krem zeminde. */}
-              <Animated.View entering={FadeInDown.duration(420)} style={{ width: 264, height: 264, borderRadius: 132, backgroundColor: '#FFFEFA', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+              <Animated.View entering={FadeInDown.duration(420)} style={{ width: 264, height: 264, borderRadius: 132, backgroundColor: '#FFFDF8', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                 <Image source={require('../assets/images/logo.png')} accessibilityLabel="Sofra" resizeMode="contain" style={{ width: 214, height: 214 }} />
               </Animated.View>
               <Animated.View entering={FadeInDown.duration(420).delay(120)}>

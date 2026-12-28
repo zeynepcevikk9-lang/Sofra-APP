@@ -1,6 +1,9 @@
-import { AISLES, findIngredient, foldText, INGREDIENTS, parsePantryNote } from '@/src/engine';
-import type { Ingredient, PantryItem } from '@/src/engine';
+import { AISLES, daysLeft, findIngredient, foldText, INGREDIENTS, parsePantryNote, sameIngredient } from '@/src/engine';
+import type { Ingredient, PantryItem, Recipe } from '@/src/engine';
 import { dateKey, dayName, fromKey, shortDate, todayKey } from '@/src/lib/dates';
+
+/** Hızlı ekleme düğmeleri: evlerde en sık bulunanlar. */
+export const COMMON = ['yumurta', 'süt', 'domates', 'soğan', 'patates', 'yoğurt', 'beyaz peynir', 'ekmek', 'sivri biber', 'salatalık', 'limon', 'sarımsak', 'havuç', 'maydanoz', 'tereyağı', 'kıyma', 'tavuk göğsü', 'makarna', 'pirinç', 'bulgur', 'kırmızı mercimek'];
 
 /** Yazarken önerilen malzemeler: önce adın başı, sonra içindeki kelime başı tutanlar. */
 export function suggestIngredients(text: string, limit = 5): Ingredient[] {
@@ -40,6 +43,17 @@ export function expiryText(key: string): string {
 /** Üç gün içinde bitecek ya da tarihi geçmiş ürünler, en acili önce. */
 export const expiringSoon = (pantry: PantryItem[]) =>
   pantry.filter((item) => item.state !== 'finished' && item.expiry && daysUntil(item.expiry) <= 3).sort((a, b) => a.expiry.localeCompare(b.expiry));
+
+/** Bu yemeklerde işe yarayacak dolap ürünleri, tarihi en yakın olan önce. Temel malzeme ve tarihi geçen sayılmaz. */
+export function usedFromPantry(recipes: Recipe[], pantry: PantryItem[]) {
+  return pantry
+    .filter((item) => {
+      const known = findIngredient(item.name);
+      return item.state !== 'finished' && !known?.staple && !known?.hidden && !(item.expiry && daysUntil(item.expiry) < 0) && recipes.some((recipe) => recipe.ingredients.some(([, name]) => sameIngredient(name, item.name)));
+    })
+    .map((item) => ({ item, days: daysLeft(item) }))
+    .sort((a, b) => (a.days ?? Infinity) - (b.days ?? Infinity));
+}
 
 /** "15.1" ya da "15.01.2027" → '2027-01-15'. Yıl yoksa önümüzdeki ilk o gün; geçersizse null. */
 export function parseDate(text: string): string | null {

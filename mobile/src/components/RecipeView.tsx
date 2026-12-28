@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,7 +20,8 @@ import { setOwnPhoto } from '@/src/lib/ownPhotos';
 import { ALLERGEN_LABEL, capitalize, kcalText, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { useTimers } from '@/src/state/timers';
-import { font, usePalette } from '@/src/theme/tokens';
+import { useToday } from '@/src/lib/useToday';
+import { font, usePalette, onPhoto, onPhotoAccent, onPhotoSoft, shade } from '@/src/theme/tokens';
 
 const KID_LABEL: Record<NonNullable<Prefs['kidAge']>, string> = { '12-23ay': '12-23 aylık', '2-3yas': '2-3 yaş', '4+': '4 yaş ve üstü' };
 const KID_ICON: Record<KidNote['kind'], IconName> = { ayir: 'restaurant-outline', doku: 'cut-outline', dikkat: 'alert-circle-outline', verme: 'close-circle-outline' };
@@ -30,6 +31,11 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const s = useStore();
+  const today = useToday();
+  // Ana sayfadan ya da plandan gelindiyse o akşamın kişi sayısı.
+  const { kisi } = useLocalSearchParams<{ kisi?: string }>();
+  const asked = Number(kisi);
+  const tonight = s.plan[today]?.dishes.includes(recipe.id) ? s.mealPeople[today] : undefined;
   const [chosen, setChosen] = useState<number | null>(null);
   const [planning, setPlanning] = useState(false);
   const [collecting, setCollecting] = useState(false);
@@ -52,7 +58,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
   const hideToast = useCallback(() => setToast(null), []);
 
   // Statik HTML tarifin kendi porsiyonuyla yazılır; cihaz verisi okununca kişi sayısına geçer.
-  const servings = chosen ?? (s.ready ? s.prefs.people : recipe.servings);
+  const servings = chosen ?? (s.ready ? (Number.isInteger(asked) && asked >= 1 && asked <= 12 ? asked : (tonight ?? s.prefs.people)) : recipe.servings);
   const factor = servings / recipe.servings;
   const stocked = s.ready ? s.pantry.filter((item) => item.state !== 'finished') : [];
   const inPantry = (name: string) => stocked.find((item) => sameIngredient(item.name, name));
@@ -70,6 +76,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
     setToast({ text: `${missing.length} eksik market listene eklendi.`, action: 'Listeyi aç', onAction: () => router.push('/market') });
   };
   const planFor = (day: string) => {
+    if (chosen !== null) s.setMealPeople(day, chosen);
     s.setMenu(day, nextMenu(recipe, s.plan[day]));
     setPlanning(false);
     setToast({ text: `${dayName(day)} akşamına eklendi.`, action: 'Haftamı aç', onAction: () => router.push('/hafta') });
@@ -80,16 +87,16 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 }}>
         <View style={{ height: 400 + insets.top }}>
-          <DishArt recipe={recipe} size={180} lift={110} style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={['rgba(22,14,10,0.35)', 'rgba(22,14,10,0)', 'rgba(22,14,10,0.9)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+          <DishArt recipe={recipe} strong style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={[shade(0.35), shade(0), shade(0.9)]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.heroText}>
-            <T v="label" color="#F4CDB0">
+            <T v="label" color={onPhotoAccent}>
               {recipe.own ? `${ROLE_LABEL[recipe.role]} · Senin tarifin` : ROLE_LABEL[recipe.role]}
             </T>
-            <T v="headline" color="#FFF8EC" accessibilityRole="header">
+            <T v="headline" color={onPhoto} accessibilityRole="header">
               {recipe.title}
             </T>
-            <T v="small" color="#F1E4D0">
+            <T v="small" color={onPhotoSoft}>
               {recipe.mins} dk{recipe.nutrition ? ` · porsiyonu ${kcalText(recipe.nutrition.kcal)}` : ''}
             </T>
           </View>

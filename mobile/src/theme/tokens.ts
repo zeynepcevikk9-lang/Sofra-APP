@@ -1,5 +1,5 @@
-// Sofra tasarım belirteçleri: yumuşak adaçayı + krem + kil, Fraunces başlık + DM Sans metin.
-// Yazı renkleri (ink*, subtitle, eyebrow, brand, accentInk, danger, chipText) kendi zeminlerinde en az 4.5:1.
+// Sofra tasarım belirteçleri: sıcak krem zemin, yaprak yeşili, domates, safran, patlıcan moru; Fraunces başlık + DM Sans metin.
+// Yazı renkleri (ink*, subtitle, eyebrow, brand, accentInk, saffronInk, plum, danger, chipText) kendi zeminlerinde en az 4.5:1.
 import { useContext, useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
 
@@ -14,89 +14,104 @@ export type Palette = {
   subtitle: string;
   eyebrow: string;
   line: string;
-  brand: string; // adaçayı
+  brand: string; // yaprak yeşili
   brandDark: string;
-  brandInk: string; // brand üstündeki yazı
+  brandInk: string; // brand / accentInk / plum dolgu üstündeki yazı
   brandSoft: string; // bilgi kartı / sekme zemini
   brandBorder: string;
   chipBorder: string;
   chipText: string;
-  accent: string; // kil, yalnız süs: üstüne/içine yazı gelmez
-  accentInk: string; // kil renkli yazı ve dolgu düğme
+  accent: string; // domates, yalnız süs: üstüne/içine yazı gelmez
+  accentInk: string; // domates renkli yazı ve dolgu düğme
   accentSoft: string;
+  saffron: string; // dolgu; üstüne yalnız saffronOn gelir
+  saffronOn: string;
+  saffronInk: string; // safran renkli yazı
+  saffronSoft: string;
+  plum: string; // patlıcan moru: yazı ve dolgu
+  plumSoft: string;
   danger: string;
   ok: string;
   shadow: string;
   navActive: string;
   navInactive: string;
   navBg: string;
-  heroA: string;
-  heroB: string;
-  heroC: string;
   scrim: string; // alt pencerenin arkası
 };
 
 export const light: Palette = {
-  bg: '#FAF8F4',
-  surface: '#FFFEFA',
-  surfaceAlt: '#F3F5F0',
-  ink: '#28312B',
-  inkMuted: '#666D66',
-  subtitle: '#5F665F',
-  eyebrow: '#5F7263',
-  line: '#EAE8E1',
-  brand: '#587260',
-  brandDark: '#395B42',
+  bg: '#FFF6E8',
+  surface: '#FFFDF8',
+  surfaceAlt: '#F9EBD6',
+  ink: '#2B2017',
+  inkMuted: '#6B5848',
+  subtitle: '#655243',
+  eyebrow: '#1F6B41',
+  line: '#EFE0C8',
+  brand: '#1F6B41',
+  brandDark: '#14492C',
   brandInk: '#FFFFFF',
-  brandSoft: '#EEF4EB',
-  brandBorder: '#E0EADE',
-  chipBorder: '#E4E8DF',
-  chipText: '#4F6655',
-  accent: '#D48C75',
-  accentInk: '#9C5540',
-  accentSoft: '#FAECE2',
-  danger: '#B3402F',
-  ok: '#4F7D59',
-  shadow: '#443E31',
-  navActive: '#536F58',
-  navInactive: '#6B716A',
-  navBg: '#FFFEFA',
-  heroA: '#6B4A3B',
-  heroB: '#BA7654',
-  heroC: '#D19C6A',
-  scrim: 'rgba(40,49,43,0.45)',
+  brandSoft: '#E3F0D8',
+  brandBorder: '#C9E0BA',
+  chipBorder: '#EAD7BA',
+  chipText: '#37521F',
+  accent: '#E4573B',
+  accentInk: '#B5371F',
+  accentSoft: '#FCE2D6',
+  saffron: '#F4B53F',
+  saffronOn: '#2B2017',
+  saffronInk: '#7D5100',
+  saffronSoft: '#FDEBC0',
+  plum: '#672E5C',
+  plumSoft: '#F3E0ED',
+  danger: '#AD2E1F',
+  ok: '#2C7A45',
+  shadow: '#4A3522',
+  navActive: '#1F6B41',
+  navInactive: '#6B5848',
+  navBg: '#FFFDF8',
+  scrim: 'rgba(43,32,23,0.45)',
 };
 
 export const dark: Palette = {
-  bg: '#171D19',
-  surface: '#242D27',
-  surfaceAlt: '#1D261F',
-  ink: '#F5F1E9',
-  inkMuted: '#B4C0B6',
-  subtitle: '#B4C0B6',
-  eyebrow: '#9FB0A4',
-  line: '#3A493F',
-  brand: '#9DBCA1',
-  brandDark: '#C6DCC8',
-  brandInk: '#10201A',
-  brandSoft: '#304237',
-  brandBorder: '#3A493F',
-  chipBorder: '#3A493F',
-  chipText: '#C6DCC8',
-  accent: '#D4947D',
-  accentInk: '#E0A48F',
-  accentSoft: '#3B2A22',
-  danger: '#EE8C7F',
-  ok: '#7CCBA0',
+  bg: '#1A1410',
+  surface: '#2A211A',
+  surfaceAlt: '#332820',
+  ink: '#FBF1E0',
+  inkMuted: '#CDBBA6',
+  subtitle: '#CDBBA6',
+  eyebrow: '#8FD3A0',
+  line: '#46372B',
+  brand: '#8FD3A0',
+  brandDark: '#BFE8C6',
+  brandInk: '#122116',
+  brandSoft: '#22392A',
+  brandBorder: '#35533C',
+  chipBorder: '#4A3B2F',
+  chipText: '#DCE9C4',
+  accent: '#F27A5E',
+  accentInk: '#FF9F85',
+  accentSoft: '#46241B',
+  saffron: '#F4B53F',
+  saffronOn: '#2B2017',
+  saffronInk: '#F7C766',
+  saffronSoft: '#43330F',
+  plum: '#E2A8D4',
+  plumSoft: '#412439',
+  danger: '#FF9A8C',
+  ok: '#8FD3A0',
   shadow: '#000000',
-  navActive: '#C6DCC8',
-  navInactive: '#9FB0A4',
-  navBg: '#1D261F',
-  heroA: '#4A3328',
-  heroB: '#8C5A40',
-  heroC: '#A87B52',
+  navActive: '#8FD3A0',
+  navInactive: '#C2AF9A',
+  navBg: '#231B15',
   scrim: 'rgba(0,0,0,0.62)',
 };
+
+/** Fotoğraf üstündeki yazılar iki temada da aynı: sıcak krem ve safran, arkasında koyu kestane geçiş. */
+export const onPhoto = '#FFF8EC';
+export const onPhotoSoft = '#F6E8D2';
+export const onPhotoAccent = '#FFD27A';
+export const shade = (alpha: number) => `rgba(33,18,10,${alpha})`;
 
 export const font = {
   display: 'Fraunces_600SemiBold',

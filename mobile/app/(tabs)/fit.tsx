@@ -2,8 +2,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Banner } from '@/src/components/Banner';
+import { photoFirst } from '@/src/components/DishArt';
 import { DishRow, menuRecipes } from '@/src/components/MenuCard';
 import { Field, Notice, Segmented, TextButton } from '@/src/components/parts';
 import { PhotoCard, Rail } from '@/src/components/Rail';
@@ -14,7 +15,7 @@ import { dayName, todayKey, weekKeys } from '@/src/lib/dates';
 import { kcalText, recipeById } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, onPhoto, onPhotoAccent, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Fit', 'Yaklaşık günlük hedefin ve akşam yemeklerinin payı.');
@@ -41,8 +42,9 @@ const isMinor = (age: string) => Number(age) >= 13 && Number(age) < 18;
 // Hesap 13 yaşından başlar; daha küçük bir yaş yazılırsa da kalori sınırı ve kilo verme sıralaması gösterilmez.
 const isChild = (age: string) => Number(age) > 0 && Number(age) < 18;
 
-const CREAM = '#FBF6EA';
-const SAGE_LIGHT = '#CFE0CC';
+// Fit panosu iki temada da koyu yaprak yeşili.
+const PANEL = ['#123F27', '#1F6B41'] as const;
+const PANEL_SOFT = '#DDF0D5';
 const LIMITS = [350, 450, 550];
 
 export default function Fit() {
@@ -67,7 +69,6 @@ export default function Fit() {
 function FitBody() {
   const p = usePalette();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const s = useStore();
   const { fit, fitTarget } = s;
   const minor = isChild(fit.age);
@@ -86,31 +87,42 @@ function FitBody() {
 
   const allowed = useMemo(() => allowedRecipes(s.recipes, s.prefs), [s.recipes, s.prefs]);
   const protein = useMemo(() => suggestFor(allowed, minor || underweight ? 'balanced' : fit.goal), [allowed, minor, underweight, fit.goal]);
-  const under = allowed.filter((r) => (r.role === 'ana' || r.role === 'corba') && r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal <= limit).sort((a, b) => b.nutrition!.protein_g - a.nutrition!.protein_g).slice(0, 10);
+  const under = photoFirst(allowed.filter((r) => (r.role === 'ana' || r.role === 'corba') && r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal <= limit).sort((a, b) => b.nutrition!.protein_g - a.nutrition!.protein_g), (r) => r.id, 4).slice(0, 10);
 
   return (
     <>
-      <LinearGradient colors={['#1F3A2E', '#3E5E48', '#5E7A55']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.band, { paddingTop: insets.top + 16 }]}>
-        <T v="headline" color={CREAM} accessibilityRole="header">
-          Fit
-        </T>
-        <T v="small" color={SAGE_LIGHT}>
-          Akşam yemeğinin günündeki payı. Günün tamamı değildir.
-        </T>
-        <Ring share={share} label={target ? `Akşam yemeği günlük hedefin yaklaşık yüzde ${Math.round(share * 100)} kadarı` : 'Bu akşamın kalorisi'}>
-          <T v="num" color={CREAM}>
-            {known ? `~${Math.round(known.total.kcal / 5) * 5}` : '–'}
-          </T>
-          <T v="small" color={SAGE_LIGHT} style={{ textAlign: 'center' }}>
-            {known ? (known.complete ? 'kcal bu akşam' : 'kcal, en az') : tonight ? 'hesaplanamadı' : 'bu akşam plan yok'}
-          </T>
-        </Ring>
-        <View style={{ flexDirection: 'row' }}>
-          <Stat value={target ? kcalText(target.targetKcal!).replace(' kcal', '') : '–'} label="günlük hedef, kcal" />
-          <Stat value={share ? `~%${Math.round(share * 100)}` : '–'} label="akşamın payı" />
-          <Stat value={known ? `~${Math.round(known.total.protein_g)} g` : '–'} label={target ? `protein, hedef ~${target.proteinTargetG} g` : 'protein'} />
-        </View>
-      </LinearGradient>
+      <Banner image="fit" title="Fit" sub="Akşam yemeğinin günündeki payı. Günün tamamı değildir." />
+
+      <View style={{ paddingHorizontal: 20, marginTop: 14 }}>
+        <LinearGradient colors={PANEL} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.panel}>
+          {known || target ? (
+            <>
+              <Ring share={share} label={target ? `Akşam yemeği günlük hedefin yaklaşık yüzde ${Math.round(share * 100)} kadarı` : 'Bu akşamın kalorisi'}>
+                <T v="num" color={onPhoto}>
+                  {known ? `~${Math.round(known.total.kcal / 5) * 5}` : '–'}
+                </T>
+                <T v="small" color={PANEL_SOFT} style={{ textAlign: 'center' }}>
+                  {known ? (known.complete ? 'kcal bu akşam' : 'kcal, en az') : tonight ? 'hesaplanamadı' : 'bu akşam plan yok'}
+                </T>
+              </Ring>
+              <View style={{ flexDirection: 'row' }}>
+                <Stat value={target ? kcalText(target.targetKcal!).replace(' kcal', '') : '–'} label="günlük hedef, kcal" />
+                <Stat value={share ? `~%${Math.round(share * 100)}` : '–'} label="akşamın payı" />
+                <Stat value={known ? `~${Math.round(known.total.protein_g)} g` : '–'} label={target ? `protein, hedef ~${target.proteinTargetG} g` : 'protein'} />
+              </View>
+            </>
+          ) : (
+            <View style={{ gap: 4 }}>
+              <T v="h2" color={onPhoto}>
+                {tonight ? 'Bu akşam hesaplanamadı' : 'Bu akşam plan yok'}
+              </T>
+              <T v="small" color={PANEL_SOFT}>
+                Akşama bir yemek koyunca yaklaşık kalorisini ve proteinini burada görürsün.
+              </T>
+            </View>
+          )}
+        </LinearGradient>
+      </View>
 
       <View style={{ paddingHorizontal: 20 }}>
         {tonight && !tonight.complete ? (
@@ -242,7 +254,7 @@ function Ring({ share, label, children }: { share: number; label: string; childr
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={styles.ring}>
       {Array.from({ length: 48 }, (_, i) => (
         <View key={i} style={[StyleSheet.absoluteFill, { alignItems: 'center', transform: [{ rotate: `${i * 7.5}deg` }] }]}>
-          <View style={{ width: 6, height: 18, borderRadius: 3, backgroundColor: i < lit ? '#F2B38C' : 'rgba(251,246,234,0.2)' }} />
+          <View style={{ width: 6, height: 18, borderRadius: 3, backgroundColor: i < lit ? onPhotoAccent : 'rgba(255,248,236,0.22)' }} />
         </View>
       ))}
       {children}
@@ -253,10 +265,10 @@ function Ring({ share, label, children }: { share: number; label: string; childr
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
-      <T v="h2" color={CREAM}>
+      <T v="h2" color={onPhoto}>
         {value}
       </T>
-      <T v="tiny" color={SAGE_LIGHT} style={{ textAlign: 'center' }}>
+      <T v="tiny" color={PANEL_SOFT} style={{ textAlign: 'center' }}>
         {label}
       </T>
     </View>
@@ -272,7 +284,7 @@ function suggestFor(recipes: Recipe[], goal: FitProfile['goal']): Recipe[] {
     const n = nutrition!;
     return goal === 'gain' ? n.protein_g : goal === 'lose' ? n.protein_g / n.kcal : (n.protein_g + 2 * n.fiber_g) / n.kcal;
   };
-  return known.sort((a, b) => score(b) - score(a)).slice(0, 10);
+  return photoFirst(known.sort((a, b) => score(b) - score(a)), (recipe) => recipe.id, 4).slice(0, 10);
 }
 
 function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
@@ -322,6 +334,6 @@ function WeekBars() {
 }
 
 const styles = StyleSheet.create({
-  band: { paddingHorizontal: 20, paddingBottom: 24, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, gap: 4 },
-  ring: { width: 208, height: 208, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginVertical: 20 },
+  panel: { borderRadius: 26, padding: 18 },
+  ring: { width: 188, height: 188, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginTop: 4, marginBottom: 16 },
 });

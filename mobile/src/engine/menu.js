@@ -292,11 +292,16 @@ function peopleWeight(ctx, day, slots) {
 const COLD_DRINKS = new Set(['recipe_limonata', 'recipe_visne_kompostosu']);
 const NO_SOUP = new Set(['recipe_et_haslama', 'recipe_mercimek_dal']);
 
+const CUISINE_TAGS = ['italyan', 'asya', 'meksika', 'ortadogu'];
+const sameCuisine = (a, b) => CUISINE_TAGS.some((tag) => a.tags.includes(tag) && b.tags.includes(tag));
+
 function bestSides(ctx, recipes, main, day, near, pantry) {
   const bySlot = {};
   for (const recipe of recipes) {
     const slot = dishTraits(recipe).slot;
     if (!slot || clash(main, recipe) || (slot === 'corba' && NO_SOUP.has(main.id))) continue;
+    // Dünya mutfağının eşlikçisi kendiliğinden yalnız aynı mutfaktan bir ana yemeğin yanına gelir.
+    if (recipe.tags.includes('dunya') && !sameCuisine(main, recipe)) continue;
     const pair = PAIRS.find(([a, b]) => a === main.id && b === recipe.id)?.[2] ?? 0;
     (bySlot[slot] ??= []).push({ recipe, score: sideScore(ctx, main, recipe, day, pantry) + sideVariety(recipe, near, day) + pair });
   }
@@ -311,7 +316,7 @@ function bestSides(ctx, recipes, main, day, near, pantry) {
         if (!best || score > best.score) best = { sides: [a.recipe], score };
         break;
       }
-      const b = second.find((item) => !clash(a.recipe, item.recipe));
+      const b = second.find((item) => !clash(a.recipe, item.recipe) && !(a.recipe.tags.includes('dunya') && item.recipe.tags.includes('dunya')));
       const score = b ? shape + (a.score + b.score) / 2 : -Infinity;
       if (b && (!best || score > best.score)) best = { sides: [a.recipe, b.recipe], score };
     }
@@ -323,7 +328,13 @@ function bestSides(ctx, recipes, main, day, near, pantry) {
 const SERVING = ['corba', 'pilav', 'patates', 'borek', 'sebze', 'meze', 'yogurtlu', 'salata', 'ayran'];
 const serve = (sides) => [...sides].sort((a, b) => SERVING.indexOf(dishTraits(a).slot) - SERVING.indexOf(dishTraits(b).slot));
 
-function dinner(ctx, dateKey, only) {
+/** Tek akşam önerisinde dolap önde gelir: önce tarihi yaklaşanı, sonra evde olanı kullanan ana yemekler. */
+function pantryFirst(recipe, pantry) {
+  const used = pantry.filter((item) => !item.minor && uses(recipe, item));
+  return (used.some((item) => item.urgency > 0) ? 100 : 0) + Math.min(3, used.length) * 10;
+}
+
+function dinner(ctx, dateKey, only, focus = false) {
   const day = dayNumber(dateKey);
   if (!Number.isFinite(day)) return null;
   const recipes = ctx.pool ?? pool(ctx);
@@ -333,7 +344,7 @@ function dinner(ctx, dateKey, only) {
   // Başka akşam için zaten planlanan ürün yeniden öne çekilmez.
   const pantry = usablePantry(ctx, day).filter((item) => !near.some((entry) => entry.day >= today(ctx) && !(entry.day > item.expiry) && [entry.main, ...entry.sides].some((recipe) => recipe && uses(recipe, item))));
   const ranked = mains
-    .map((recipe) => ({ recipe, score: mainScore(ctx, recipe, day, pantry) + varietyScore(recipe, near, day) }))
+    .map((recipe) => ({ recipe, score: mainScore(ctx, recipe, day, pantry) + varietyScore(recipe, near, day) + (focus ? pantryFirst(recipe, pantry) : 0) }))
     .sort((a, b) => b.score - a.score || (a.recipe.id < b.recipe.id ? -1 : 1));
   for (const { recipe } of ranked) {
     const found = bestSides(ctx, recipes, recipe, day, near, pantry);
@@ -367,9 +378,18 @@ function reasonFor(ctx, { main, sides, pantry, near }) {
 }
 
 export function suggestDinner(ctx, dateKey) {
-  const found = dinner(ctx, dateKey);
+  const found = dinner(ctx, dateKey, undefined, true);
   if (!found) return null;
   return { menu: { dishes: [found.main, ...found.sides].map((recipe) => recipe.id) }, reason: reasonFor(ctx, found) };
+}
+
+/** Seçilmiş bir ana yemeğin yanına 1-2 uyumlu eşlikçi ("Tek yemek"ten menüye geçiş). */
+export function suggestSides(ctx, dateKey, mainId) {
+  const day = dayNumber(dateKey);
+  const main = ctx.recipes.find((recipe) => recipe.id === mainId);
+  if (!main || !Number.isFinite(day) || !TABLES[dishTraits(main).style]) return [];
+  const found = bestSides(ctx, pool(ctx), main, day, neighbours(ctx, day), usablePantry(ctx, day));
+  return found ? serve(found.sides).map((recipe) => recipe.id) : [];
 }
 
 export function suggestWeek(ctx, dateKeys) {
@@ -415,7 +435,9 @@ export function swapOptions(ctx, dateKey, menu, dishId, limit = 6) {
     scored = open.map((recipe) => ({ recipe, score: mainScore(ctx, recipe, day, pantry) + varietyScore(recipe, near, day) - (VARIETY.slice(1).some((rule) => rule.broken(recipe, near, day)) ? 25 : 0) + (rest.length && !tableWeight(recipe, rest) ? -40 : 0) }));
   } else {
     const main = byId.get(menu.dishes[0]);
-    const open = recipes.filter((recipe) => recipe.role === (current?.role ?? recipe.role) && (dishTraits(recipe).slot || COLD_DRINKS.has(recipe.id)) && !(dishTraits(recipe).slot === 'corba' && NO_SOUP.has(main?.id)));
+    // Tatlı ve içeceğin sofrada yuvası yoktur; elle eklenmişse aynı görevdekilerle değişir.
+    const extra = !!current && (current.role === 'tatli' || current.role === 'icecek') && !dishTraits(current).slot && !COLD_DRINKS.has(current.id);
+    const open = recipes.filter((recipe) => recipe.role === (current?.role ?? recipe.role) && (extra || dishTraits(recipe).slot || COLD_DRINKS.has(recipe.id)) && !(dishTraits(recipe).slot === 'corba' && NO_SOUP.has(main?.id)));
     scored = open.map((recipe) => {
       const sides = [recipe, ...rest.filter((dish) => dish !== main)];
       const known = main && TABLES[dishTraits(main).style];

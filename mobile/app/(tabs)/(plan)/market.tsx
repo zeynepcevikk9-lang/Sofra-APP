@@ -55,8 +55,8 @@ function MarketList() {
 
   const days = planned(week);
   const list = useMemo(
-    () => buildShoppingList({ recipes: s.recipes, plan: s.plan, dateKeys: marketDays(week), pantry: s.pantry, people: s.prefs.people }),
-    [s.recipes, s.plan, week, s.pantry, s.prefs.people],
+    () => buildShoppingList({ recipes: s.recipes, plan: s.plan, dateKeys: marketDays(week), pantry: s.pantry, people: s.prefs.people, peopleByDay: s.mealPeople }),
+    [s.recipes, s.plan, week, s.pantry, s.prefs.people, s.mealPeople],
   );
 
   const { sections, have, staples } = useMemo(() => {
@@ -72,7 +72,7 @@ function MarketList() {
     const groups: { label: string; items: Line[] }[] = list.sections.map((section) => ({ label: section.label, items: section.items.map((item) => ({ name: item.name, amounts: item.amounts, usedIn: mealsOf(item) })) }));
     if (extraLines.length) groups.push({ label: 'Senin eklediklerin', items: extraLines });
     // Alınan ürün, plan değişse de listeden kaybolmaz. Öteki haftanın listesindekiler orada görünür.
-    const other = buildShoppingList({ recipes: s.recipes, plan: s.plan, dateKeys: marketDays(week === 0 ? 1 : 0), pantry: s.pantry, people: s.prefs.people });
+    const other = buildShoppingList({ recipes: s.recipes, plan: s.plan, dateKeys: marketDays(week === 0 ? 1 : 0), pantry: s.pantry, people: s.prefs.people, peopleByDay: s.mealPeople });
     const elsewhere = new Set([...groups, ...other.sections].flatMap((section) => section.items.map((item) => item.name)));
     const bought = s.checked.filter((name) => !elsewhere.has(name));
     if (bought.length) groups.push({ label: 'Daha önce aldıkların', items: bought.map((name) => ({ name, amounts: [], usedIn: '' })) });
@@ -81,7 +81,7 @@ function MarketList() {
       have: list.maybeHave.filter((item) => !inExtras(item)),
       staples: list.staples.filter((item) => !inExtras(item)),
     };
-  }, [list, week, s.recipes, s.plan, s.pantry, s.prefs.people, s.checked, s.extras]);
+  }, [list, week, s.recipes, s.plan, s.pantry, s.prefs.people, s.mealPeople, s.checked, s.extras]);
 
   const lines = sections.flatMap((section) => section.items);
   const done = lines.filter((line) => s.checked.includes(line.name)).length;
@@ -110,7 +110,8 @@ function MarketList() {
   };
 
   const suggestions = suggestIngredients(typed, 4);
-  const range = days.length ? `${shortDate(days[0])}${days.length > 1 ? ` - ${shortDate(days[days.length - 1])}` : ''} arası ${days.length} akşam, ${s.prefs.people} kişi` : 'Bu günlerde planlanmış akşam yok';
+  const eaters = [...new Set(days.map((day) => s.mealPeople[day] ?? s.prefs.people))].sort((a, b) => a - b);
+  const range = days.length ? `${shortDate(days[0])}${days.length > 1 ? ` - ${shortDate(days[days.length - 1])}` : ''} arası ${days.length} akşam, ${eaters.join('-')} kişi` : 'Bu günlerde planlanmış akşam yok';
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>

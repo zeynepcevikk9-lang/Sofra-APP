@@ -5,10 +5,11 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { DishArt } from '@/src/components/DishArt';
 import { Notice, TextButton } from '@/src/components/parts';
 import { Button, Card, T } from '@/src/components/ui';
-import { sameIngredient, suggestDinner } from '@/src/engine';
+import { sameIngredient } from '@/src/engine';
 import type { CookIdea, MenuContext } from '@/src/engine';
 import { todayKey } from '@/src/lib/dates';
 import { capitalize, recipeById } from '@/src/lib/recipes';
+import { suggestPictured } from '@/src/lib/suggest';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
 
@@ -99,7 +100,7 @@ export function PantryMenu({ context, onRecipe, onSaved }: { context: MenuContex
   const day = todayKey();
   const plan = { ...context.plan };
   delete plan[day];
-  const found = suggestDinner({ ...context, plan, seed }, day);
+  const found = suggestPictured({ ...context, plan, seed }, day);
   if (!found) return null;
   const current = s.plan[day];
   const same = current?.dishes.join() === found.menu.dishes.join();
@@ -111,7 +112,7 @@ export function PantryMenu({ context, onRecipe, onSaved }: { context: MenuContex
       <T v="small">{found.reason.text}</T>
       {found.menu.dishes.map((id) => (
         <Pressable key={id} onPress={() => onRecipe(id)} accessibilityRole="link" style={({ pressed }) => [styles.dish, { backgroundColor: p.surface, opacity: pressed ? 0.7 : 1 }]}>
-          <T style={{ fontSize: 20, lineHeight: 26 }}>{recipeById(id)?.emoji}</T>
+          <DishArt recipe={recipeById(id)!} size={40} style={styles.thumb} />
           <T style={{ flex: 1, fontFamily: font.semi, fontSize: 15, lineHeight: 20 }}>{recipeById(id)?.title}</T>
         </Pressable>
       ))}
@@ -133,5 +134,6 @@ const styles = StyleSheet.create({
   ideaMain: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 },
   art: { width: 64, height: 64, borderRadius: 14 },
   missing: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderRadius: 22, paddingHorizontal: 14 },
+  thumb: { width: 40, height: 40, borderRadius: 12 },
   dish: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 },
 });

@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { DishArt } from '@/src/components/DishArt';
+import { DishArt, photoFirst } from '@/src/components/DishArt';
 import { Notice } from '@/src/components/parts';
 import { T } from '@/src/components/ui';
 import { allowedRecipes, menuNutrition, swapOptions } from '@/src/engine';
@@ -81,7 +81,7 @@ export function MenuKcal({ menu }: { menu: Menu }) {
 /** Değiştirme seçenekleri; Sheet içinde kullanılır. */
 export function SwapList({ day, menu, dishId, seed, onPick }: { day: string; menu: Menu; dishId: string; seed?: number; onPick: (next: Menu) => void }) {
   const { menuContext } = useStore();
-  const options = swapOptions({ ...menuContext, seed }, day, menu, dishId, 8);
+  const options = photoFirst(swapOptions({ ...menuContext, seed }, day, menu, dishId, 8), (recipe) => recipe.id);
   if (!options.length) return <T muted>Bunun yerine geçecek uygun başka bir yemek bulamadık. Profildeki tercihlerini gevşetirsen seçenekler artar.</T>;
   return (
     <View>

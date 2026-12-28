@@ -5,7 +5,7 @@
   "recipes": [
     {
       "id": "recipe_sahanda_yumurta", "title": "Sahanda yumurta", "emoji": "🍳",
-      "mins": 8, "servings": 2, "tags": ["sofra", "pratik", "kahvalti"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "mins": 8, "servings": 2, "tags": ["sofra", "pratik", "kahvalti", "turk"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["4 adet", "yumurta"], ["1 yemek kaşığı", "tereyağı"], ["1/4 çay kaşığı", "tuz"], ["1 tutam", "karabiber"]],
       "instructions": ["Küçük bir tavayı orta ateşte ısıt, tereyağını erit.", "Yumurtaları yavaşça kır, ateşi kıs.", "Beyazlar tamamen tutup sarılar katılaşana kadar kapağı kapalı pişir.", "Tuz ve karabiberle servis et."],
       "tip": "Kapak, yumurtanın üstünün de pişmesini sağlar; ateşi kısık tut ki altı yanmasın.",
@@ -29,7 +29,7 @@
     },
     {
       "id": "recipe_peynirli_tost", "title": "Kaşarlı tost", "emoji": "🥪",
-      "mins": 8, "servings": 1, "tags": ["sofra", "pratik", "kahvalti"], "fit": false,
+      "mins": 8, "servings": 1, "tags": ["sofra", "pratik", "kahvalti", "turk"], "fit": false,
       "ingredients": [["2 dilim", "ekmek"], ["50 g", "kaşar peyniri"], ["1 çay kaşığı", "tereyağı"]],
       "instructions": ["Ekmeklerin bir yüzüne ince tereyağı sür.", "Kaşarı iki ekmeğin arasına yerleştir, tereyağlı yüzler dışa baksın.", "Tost makinesinde ya da tavada iki yüzünü de altın rengi olana kadar pişir."],
       "tip": "Üzerine domates dilimi koyarsan daha hafif bir tat verir.",
@@ -53,7 +53,7 @@
     },
     {
       "id": "recipe_domates_corbasi", "title": "Domates çorbası", "emoji": "🍅",
-      "mins": 30, "servings": 4, "tags": ["sofra", "corba"], "fit": false,
+      "mins": 30, "servings": 4, "tags": ["sofra", "corba", "turk"], "fit": false,
       "ingredients": [["4 adet", "domates"], ["2 yemek kaşığı", "un"], ["1 yemek kaşığı", "tereyağı"], ["1 su bardağı", "süt"], ["3 su bardağı", "su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Domatesleri rendele ya da küçük doğra.", "Tereyağında unu birkaç dakika kavur, domatesi ekle.", "Suyu ilave edip 15 dakika kaynat.", "Ilık sütü yavaşça ekleyip bir taşım kaynat, blenderdan geçir ve tuzla."],
       "tip": "Süt eklendikten sonra uzun kaynatma; kesilebilir.",
@@ -61,7 +61,7 @@
     },
     {
       "id": "recipe_tarhana_corbasi", "title": "Tarhana çorbası", "emoji": "🍲",
-      "mins": 20, "servings": 4, "tags": ["sofra", "corba", "pratik"], "fit": false,
+      "mins": 20, "servings": 4, "tags": ["sofra", "corba", "pratik", "turk"], "fit": false,
       "ingredients": [["4 yemek kaşığı", "tarhana"], ["4 su bardağı", "su"], ["1 yemek kaşığı", "salça"], ["1 yemek kaşığı", "tereyağı"]],
       "instructions": ["Tarhanayı soğuk suyun bir kısmıyla pürüzsüz olana kadar aç.", "Kalan suyu, salçayı ve tereyağını tencereye al, kaynatmaya başla.", "Tarhanalı karışımı ekle, sürekli karıştırarak 10 dakika pişir ve sıcak servis et."],
       "tip": "Karıştırmazsan dibe tutar. Tarhana tuzlu olabilir; tadına bakmadan tuz ekleme.",
@@ -69,7 +69,7 @@
     },
     {
       "id": "recipe_sebze_corbasi", "title": "Sebze çorbası", "emoji": "🥕",
-      "mins": 35, "servings": 4, "tags": ["sofra", "corba", "fit", "sebze"], "fit": true, "fitGoals": ["balanced", "lose"],
+      "mins": 35, "servings": 4, "tags": ["sofra", "corba", "fit", "sebze", "turk"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["2 adet", "havuç"], ["1 adet", "patates"], ["1 adet", "kabak"], ["1 adet", "soğan"], ["1 yemek kaşığı", "zeytinyağı"], ["5 su bardağı", "su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Sebzeleri küçük küp doğra.", "Soğanı zeytinyağında yumuşat, diğer sebzeleri ekle.", "Suyu ilave edip sebzeler yumuşayana kadar 20 dakika pişir.", "İstersen blenderdan geçir, tuzla."],
       "tip": "Buzdolabında kalan sebzeleri de katabilirsin.",
@@ -77,7 +77,7 @@
     },
     {
       "id": "recipe_coban_salata", "title": "Çoban salata", "emoji": "🥗",
-      "mins": 10, "servings": 3, "tags": ["sofra", "pratik", "fit", "sebze", "yan"], "fit": true, "fitGoals": ["balanced", "lose"],
+      "mins": 10, "servings": 3, "tags": ["sofra", "pratik", "fit", "sebze", "yan", "turk"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["3 adet", "domates"], ["2 adet", "salatalık"], ["1 adet", "soğan"], ["2 adet", "sivri biber"], ["1/2 demet", "maydanoz"], ["2 yemek kaşığı", "zeytinyağı"], ["1 adet", "limon"], ["1/2 çay kaşığı", "tuz"]],
       "instructions": ["Sebzeleri küçük küp doğra, maydanozu ince kıy.", "Geniş bir kaba al.", "Zeytinyağı, limon suyu ve tuzla harmanla, hemen servis et."],
       "tip": "Tuzu en son ekle; yoksa sebzeler su salar.",
@@ -101,7 +101,7 @@
     },
     {
       "id": "recipe_cacik", "title": "Cacık", "emoji": "🥒",
-      "mins": 10, "servings": 3, "tags": ["sofra", "pratik", "yan"], "fit": true, "fitGoals": ["balanced", "lose"],
+      "mins": 10, "servings": 3, "tags": ["sofra", "pratik", "yan", "turk"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["2 su bardağı", "yoğurt"], ["2 adet", "salatalık"], ["1 diş", "sarımsak"], ["1 tatlı kaşığı", "nane"], ["1 yemek kaşığı", "zeytinyağı"], ["1/2 çay kaşığı", "tuz"]],
       "instructions": ["Salatalıkları rendele ya da ince doğra.", "Yoğurda ezilmiş sarımsağı ve tuzu ekle.", "Salatalığı karıştır, üzerine nane ve zeytinyağı gezdir."],
       "tip": "Soğuk servis et; biraz su ekleyerek çorba kıvamına da getirebilirsin.",
@@ -117,7 +117,7 @@
     },
     {
       "id": "recipe_tavuk_sote", "title": "Tavuk sote", "emoji": "🍗",
-      "mins": 30, "servings": 3, "tags": ["sofra"], "fit": true, "fitGoals": ["balanced", "gain"],
+      "mins": 30, "servings": 3, "tags": ["sofra", "turk"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["400 g", "tavuk göğsü"], ["2 adet", "sivri biber"], ["2 adet", "domates"], ["1 adet", "soğan"], ["2 yemek kaşığı", "sıvı yağ"], ["1 çay kaşığı", "kekik"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Tavuğu küçük küp doğra.", "Sıvı yağda tavuğu yüksek ateşte suyunu çekene kadar kavur.", "Soğan ve biberi ekleyip birkaç dakika çevir, domatesi ilave et.", "Kekik ve tuzla tatlandır, kapağı kapalı 8-10 dakika pişir; en iri parçanın içi 74 °C olmalı."],
       "tip": "Tavuğu tavaya sıkışık koyma; suyunu salıp haşlanır.",
@@ -125,7 +125,7 @@
     },
     {
       "id": "recipe_firinda_baharatli_tavuk", "title": "Fırında baharatlı tavuk but", "emoji": "🍗",
-      "mins": 70, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 70, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["4 adet", "tavuk but"], ["3 adet", "patates"], ["1 yemek kaşığı", "salça"], ["3 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "kekik"], ["1 çay kaşığı", "pul biber"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Salça, zeytinyağı, baharatlar ve tuzu karıştırıp tavukları bu sosla ovala.", "Patatesleri iri doğrayıp tepsiye diz, tavukları üzerine koy.", "200 derece fırında yaklaşık 50 dakika pişir; arada tepside biriken suyuyla ıslat. Kemiğe değmeden ölçülen iç sıcaklık 74 °C olmalı."],
       "tip": "Çiğ tavuğa sürdüğün sosun kalanını pişmiş tavuğa sürme.",
@@ -133,7 +133,7 @@
     },
     {
       "id": "recipe_izgara_kofte", "title": "Izgara köfte", "emoji": "🍖",
-      "mins": 60, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 60, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["400 g", "kıyma"], ["1 adet", "soğan"], ["3 yemek kaşığı", "galeta unu"], ["1 çay kaşığı", "tuz"], ["1 çay kaşığı", "kimyon"], ["1/2 çay kaşığı", "karabiber"]],
       "instructions": ["Soğanı rendele, suyunu sık.", "Tüm malzemeyi yoğur, yarım saat buzdolabında dinlendir.", "Ceviz büyüklüğünde parçalar alıp şekil ver.", "Tavada ya da ızgarada iki yüzünü de pişir; köftenin içi 74 °C olmalı."],
       "tip": "Soğan suyunu sıkmazsan köfte dağılır.",
@@ -141,7 +141,7 @@
     },
     {
       "id": "recipe_etli_nohut", "title": "Etli nohut", "emoji": "🍲",
-      "mins": 120, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 120, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["300 g", "dana kuşbaşı"], ["1 su bardağı", "kuru nohut"], ["1 adet", "soğan"], ["1 yemek kaşığı", "salça"], ["2 yemek kaşığı", "sıvı yağ"], ["4 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Nohudu bir gece önceden bol suda beklet, suyunu at, yıka.", "Etleri yağda mühürle, soğanı ve salçayı ekleyip çevir.", "Nohut ve sıcak suyu ilave et, 10 dakika fokur fokur kaynat.", "Kısık ateşte et ve nohut yumuşayana kadar yaklaşık 1,5 saat pişir; en sonda tuzla."],
       "tip": "Bir gecelik ıslatma toplam süreye dahil değil. Su azalırsa sıcak su ekle; düdüklü tencerede süre yaklaşık yarıya iner.",
@@ -149,7 +149,7 @@
     },
     {
       "id": "recipe_tavuklu_pilav", "title": "Tavuklu pilav", "emoji": "🍚",
-      "mins": 60, "servings": 4, "tags": ["sofra"], "fit": false,
+      "mins": 60, "servings": 4, "tags": ["sofra", "turk"], "fit": false,
       "ingredients": [["1,5 su bardağı", "pirinç"], ["250 g", "tavuk göğsü"], ["1 yemek kaşığı", "tereyağı"], ["3 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
       "instructions": ["Tavuğu suda yaklaşık 20 dakika haşla; içi 74 °C olunca çıkarıp didikle, suyunu sakla.", "Pirinci yıka, tereyağında birkaç dakika çevir.", "Sıcak suyu (tavuğun haşlama suyunu kullanabilirsin) ve tuzu ekle; kısık ateşte suyunu çekene kadar pişir.", "Tavuk parçalarını ekleyip 10 dakika demlendir."],
       "tip": "Tavuk suyunu kullanırsan pilav daha lezzetli olur.",

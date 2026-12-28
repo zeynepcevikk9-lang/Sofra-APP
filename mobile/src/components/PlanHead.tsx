@@ -8,10 +8,11 @@ import { T } from '@/src/components/ui';
 const SECTIONS = [
   { value: 'hafta', label: 'Haftam' },
   { value: 'market', label: 'Market' },
+  { value: 'gecmis', label: 'Geçmiş' },
 ] as const;
 
 /** Planım sekmesinin ortak başlığı. `right` başlık satırının sonundaki düğmedir. */
-export function PlanHead({ current, right }: { current: 'hafta' | 'market'; right?: ReactNode }) {
+export function PlanHead({ current, right }: { current: 'hafta' | 'market' | 'gecmis'; right?: ReactNode }) {
   const router = useRouter();
   return (
     <View style={{ gap: 14, marginBottom: 20 }}>
@@ -21,7 +22,7 @@ export function PlanHead({ current, right }: { current: 'hafta' | 'market'; righ
         </T>
         {right}
       </View>
-      <Segmented label="Planım bölümü" options={SECTIONS} value={current} onChange={(next) => next !== current && router.replace(next === 'hafta' ? '/hafta' : '/market')} />
+      <Segmented label="Planım bölümü" options={SECTIONS} value={current} onChange={(next) => next !== current && router.replace(`/${next}`)} />
     </View>
   );
 }

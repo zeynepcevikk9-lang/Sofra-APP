@@ -144,6 +144,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     if (action === 'upload' && mine?.data === latest.current.local) uploaded.current = latest.current.local;
     else if (action === 'upload') await upload(userId);
     else if (action === 'restore') await restore(userId);
+    else if (action === 'paused') {
+      setPaused(true);
+      await writeMeta({ userId, stamp: null, paused: true });
+    }
     setConflict(action === 'ask');
   };
 

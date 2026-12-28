@@ -14,8 +14,10 @@ import { Sheet } from '@/src/components/Sheet';
 import { SofraSaati } from '@/src/components/SofraSaati';
 import { Button, Chip, Empty, IconButton, SectionRow, Skeleton, T } from '@/src/components/ui';
 import type { IconName } from '@/src/components/ui';
+import { RECIPE_PHOTOS } from '@/src/content/photos';
 import { allowedRecipes, cookFromPantry, kidNotes, suggestDinner } from '@/src/engine';
 import type { Menu, Recipe } from '@/src/engine';
+import { useOwnPhoto } from '@/src/lib/ownPhotos';
 import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
 import { kcalText, recipeById } from '@/src/lib/recipes';
 import { useToday } from '@/src/lib/useToday';
@@ -168,7 +170,10 @@ function Hero({ main, today, planned, cooked, onSwap, onAnother, onPlan }: { mai
   const insets = useSafeAreaInsets();
   const { prefs } = useStore();
   const window = useWindowDimensions();
-  const height = Math.round(Math.min(600, Math.max(460, window.height * 0.66)));
+  // Fotoğraf yoksa büyük alan boş bir renk bloğu gibi durur: kapak alçalır, altındaki içerik görünür.
+  const own = useOwnPhoto(main.id);
+  const pictured = !!(own || RECIPE_PHOTOS[main.id]);
+  const height = Math.round(pictured ? Math.min(600, Math.max(460, window.height * 0.66)) : Math.min(440, Math.max(380, window.height * 0.48)));
   const [focused, setFocused] = useState(true);
   useFocusEffect(
     useCallback(() => {

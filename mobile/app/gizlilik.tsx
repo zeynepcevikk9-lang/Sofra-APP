@@ -20,6 +20,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
       'Dolap, haftalık plan, market listesi, yazdığın fiyatlar ve market adları, misafir sofraları, yemek saatleri, işaretlediğin hazırlıklar.',
       'Kaydettiklerin, koleksiyonların, son baktığın tarifler, kendi tariflerin ve fotoğrafları, mutfak defterin ve notların.',
       'Profil adın ve simgen, tema ve bildirim ayarların, açılış ekranını gördüğün bilgisi.',
+      'Google ile giriş yaptıysan oturum anahtarın ve son yedeğin zamanı.',
       'Okunamayan bozuk bir kayıt olursa onun bir kopyası ve eski sürümden kalan kayıt.',
       'Bunlar telefonda uygulamanın deposunda, webde tarayıcının yerel deposunda durur. Sofra bunları şifrelemez; cihazı ya da tarayıcıyı kullanabilen biri görebilir. Cihazının kendi yedeklemesi (ör. iCloud, Google) uygulama verisini de kopyalayabilir.',
     ],

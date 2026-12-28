@@ -38,6 +38,8 @@ const GENDERS = [
 ] as const;
 const SHORT_DAY = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const isMinor = (age: string) => Number(age) >= 13 && Number(age) < 18;
+// Hesap 13 yaşından başlar; daha küçük bir yaş yazılırsa da kalori sınırı ve kilo verme sıralaması gösterilmez.
+const isChild = (age: string) => Number(age) > 0 && Number(age) < 18;
 
 const CREAM = '#FBF6EA';
 const SAGE_LIGHT = '#CFE0CC';
@@ -68,7 +70,7 @@ function FitBody() {
   const insets = useSafeAreaInsets();
   const s = useStore();
   const { fit, fitTarget } = s;
-  const minor = isMinor(fit.age);
+  const minor = isChild(fit.age);
   const bmi = Number(fit.weightKg) / (Number(fit.heightCm) / 100) ** 2;
   const underweight = !minor && fitTarget.ready && fit.goal === 'lose' && bmi < 18.5;
   const target = fitTarget.ready && !minor && !underweight ? fitTarget : null;
@@ -83,7 +85,7 @@ function FitBody() {
   const share = known?.complete && target ? known.total.kcal / target.targetKcal! : 0;
 
   const allowed = useMemo(() => allowedRecipes(s.recipes, s.prefs), [s.recipes, s.prefs]);
-  const protein = useMemo(() => suggestFor(allowed, minor ? 'balanced' : fit.goal), [allowed, minor, fit.goal]);
+  const protein = useMemo(() => suggestFor(allowed, minor || underweight ? 'balanced' : fit.goal), [allowed, minor, underweight, fit.goal]);
   const under = allowed.filter((r) => (r.role === 'ana' || r.role === 'corba') && r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal <= limit).sort((a, b) => b.nutrition!.protein_g - a.nutrition!.protein_g).slice(0, 10);
 
   return (
@@ -186,7 +188,7 @@ function FitBody() {
 
         {protein.length ? (
           <>
-            <SectionRow title={minor || fit.goal === 'balanced' ? 'Dengeli ana yemekler' : 'Proteini yüksek'} />
+            <SectionRow title={minor || underweight || fit.goal === 'balanced' ? 'Dengeli ana yemekler' : 'Proteini yüksek'} />
             <Rail>
               {protein.map((recipe) => (
                 <PhotoCard key={recipe.id} recipe={recipe} width={164} meta={`~${Math.round(recipe.nutrition!.protein_g)} g protein${minor ? '' : ` · ${kcalText(recipe.nutrition!.kcal)}`}`} />

@@ -75,7 +75,7 @@ export type FitProfile = { age: string; heightCm: string; weightKg: string; gend
 export type FitTarget = { ready: boolean; targetKcal: number | null; proteinTargetG: number | null; warning: string };
 export function calculateFitTarget(input: FitProfile): FitTarget;
 
-export type ParsedItem = { canonical_name: string; display_name: string; emoji: string; quantity_text: string | null; stock_state: StockState };
+export type ParsedItem = { canonical_name: string; display_name: string; emoji: string; quantity_text: string | null; stock_state: StockState; shelf?: Shelf };
 export function parsePantryNote(text: string): { items: ParsedItem[]; unparsed_text: string };
 export type Ingredient = { name: string; emoji: string; aisle: string; group: string; staple: boolean; hidden: boolean };
 export const INGREDIENTS: readonly Ingredient[];
@@ -137,7 +137,7 @@ export type PlannedNotification = { id: string; kind: 'dinner' | 'prep' | 'expir
 export function notificationPlan(input: { settings: NotifySettings; recipes: Recipe[]; plan?: Plan; pantry?: PantryItem[]; people?: number; prepDone?: string[]; allergies?: Allergen[]; now?: Date; days?: number }): PlannedNotification[];
 export function timerNotification(timer: { id: string; recipeId: string; step: number; label: string; endsAt: number }, dish?: string, now?: number): PlannedNotification | null;
 export function hasUserData(state: object | null | undefined): boolean;
-export function backupAction(input: { local: object; remoteStamp: string | null; lastStamp: string | null }): 'upload' | 'restore' | 'none' | 'ask';
+export function backupAction(input: { local: object; remoteStamp: string | null; lastStamp: string | null }): 'upload' | 'restore' | 'none' | 'ask' | 'paused';
 
 export type OwnRecipe = { id: string; title: string; role: Role; servings: number; mins: number; ingredients: [string, string][]; instructions: string[] };
 export const OWN_ROLES: readonly Role[];

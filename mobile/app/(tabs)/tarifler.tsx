@@ -200,5 +200,5 @@ export default function Recipes() {
 
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -20, marginTop: 10, flexGrow: 0 },
-  tab: { minHeight: 44, justifyContent: 'center' },
+  tab: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
 });

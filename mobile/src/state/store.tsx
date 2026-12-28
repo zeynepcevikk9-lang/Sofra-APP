@@ -312,7 +312,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     updatePantry: (id, patch) => edit((s) => ({ pantry: s.pantry.map((item) => (item.id === id ? { ...item, ...patch } : item)) })),
     removePantry: (id) => edit((s) => ({ pantry: s.pantry.filter((item) => item.id !== id) })),
     applyNote: (items) =>
-      edit((s) => ({ pantry: items.reduce((pantry, item) => upsert(pantry, item.canonical_name, { state: item.stock_state, ...(item.quantity_text ? { quantity: item.quantity_text } : {}) }), s.pantry) })),
+      edit((s) => ({ pantry: items.reduce((pantry, item) => upsert(pantry, item.canonical_name, { state: item.stock_state, ...(item.shelf ? { shelf: item.shelf } : {}), ...(item.quantity_text ? { quantity: item.quantity_text } : {}) }), s.pantry) })),
     setMenu: (day, menu) =>
       edit((s) => {
         const plan = { ...s.plan };

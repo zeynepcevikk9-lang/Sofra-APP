@@ -231,7 +231,7 @@ export function SectionRow({ title, right, onRight }: { title: string; right?: s
         {title}
       </T>
       {right ? (
-        <Pressable onPress={onRight} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable onPress={onRight} accessibilityRole="button" style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' }}>
           <Text style={{ fontFamily: font.bold, fontSize: 14, color: p.brand }}>{right}</Text>
         </Pressable>
       ) : null}

@@ -79,4 +79,9 @@ test('yedek hiçbir tarafı sormadan ezmez', () => {
   assert.equal(backupAction({ local: full, remoteStamp: 't1', lastStamp: 't1' }), 'upload');
   assert.equal(backupAction({ local: full, remoteStamp: 't2', lastStamp: 't1' }), 'ask');
   assert.equal(backupAction({ local: empty, remoteStamp: 't1', lastStamp: 't1' }), 'ask');
+  // Başka cihazdan silinen yedek kendiliğinden yeniden yüklenmez.
+  assert.equal(backupAction({ local: full, remoteStamp: null, lastStamp: 't1' }), 'paused');
+  // Yalnız alerji ya da Fit bilgisi girilmiş cihaz da boş sayılmaz.
+  assert.equal(backupAction({ local: { prefs: { allergies: ['milk'] } }, remoteStamp: 't1', lastStamp: null }), 'ask');
+  assert.equal(backupAction({ local: { fit: { weightKg: '60' } }, remoteStamp: 't1', lastStamp: null }), 'ask');
 });

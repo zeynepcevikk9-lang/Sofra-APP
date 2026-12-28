@@ -61,6 +61,7 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
   // Başlamak için geç kalındıysa: şimdi başlansa sofra en erken kaçta kurulur (çeyrek saate yuvarlanır).
   const late = live && now > schedule.start + 5 && schedule.start >= 0;
   const earliest = Math.ceil((now + serve - schedule.start) / 15) * 15;
+  const over = live?.phase === 'done'; // yemek saati geçti: geçmiş saatleri listeleme
 
   return (
     <View style={{ gap: 14, padding: 16, borderRadius: 24, backgroundColor: p.surface, borderWidth: 1, borderColor: p.line }}>
@@ -88,7 +89,9 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
         </View>
       )}
 
-      {late && earliest > serve && earliest < 1440 ? (
+      {over && earliest < 1440 ? <TextButton icon="time-outline" label={`Saati ${formatClock(earliest)} yap`} onPress={() => s.setMealTime(day, formatClock(earliest))} /> : null}
+
+      {late && !over && earliest > serve && earliest < 1440 ? (
         <View>
           <T v="small" muted>{`Henüz başlamadıysan bu saate yetişmeyebilir.`}</T>
           <TextButton icon="time-outline" label={`Saati ${formatClock(earliest)} yap`} onPress={() => s.setMealTime(day, formatClock(earliest))} />
@@ -106,6 +109,7 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
         </Notice>
       ) : null}
 
+      {over ? null : (
       <View style={{ gap: 4 }}>
         {[...schedule.dishes].sort((a, b) => a.start - b.start).map((dish) => (
           <View key={dish.recipeId} style={{ flexDirection: 'row', gap: 12 }}>
@@ -124,6 +128,7 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
           </T>
         </View>
       </View>
+      )}
 
       {schedule.warnings.map((warning) => (
         <Notice key={warning} icon="flame-outline" tone="warm">
@@ -131,9 +136,9 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
         </Notice>
       ))}
 
-      {day === today ? <Button label={live?.phase === 'cooking' ? 'Pişirme ekranında aç' : 'Pişirmeye başla'} icon="flame-outline" onPress={() => cook(target)} /> : null}
-      {collapsed ? <TextButton icon={open ? 'chevron-up' : 'chevron-down'} label={open ? 'Akışı gizle' : 'Adım adım akışı gör'} onPress={() => setOpen(!open)} style={{ alignSelf: 'center' }} /> : null}
-      {open ? <StepList schedule={schedule} now={live ? now : null} onPress={cook} /> : null}
+      {day === today && !over ? <Button label={live?.phase === 'cooking' ? 'Pişirme ekranında aç' : 'Pişirmeye başla'} icon="flame-outline" onPress={() => cook(target)} /> : null}
+      {collapsed && !over ? <TextButton icon={open ? 'chevron-up' : 'chevron-down'} label={open ? 'Akışı gizle' : 'Adım adım akışı gör'} onPress={() => setOpen(!open)} style={{ alignSelf: 'center' }} /> : null}
+      {open && !over ? <StepList schedule={schedule} now={live ? now : null} onPress={cook} /> : null}
       <T v="tiny" muted>
         Saatler yaklaşık: tarifler henüz taslak. Tek kişi pişiriyor diye hesapladık; ocakta ya da fırında bekleyen işlerin arasına başka iş koyduk.
       </T>
@@ -147,7 +152,7 @@ function NowLine({ schedule, live, now }: { schedule: CookSchedule; live: Return
   const upcoming = next ? `Sıradaki ${formatClock(next.start)} (${span(next.start - now)} sonra): ${next.title}.` : `Sofra ${formatClock(schedule.serve)}.`;
   const [title, text] =
     phase === 'done'
-      ? ['Şimdi: sofra saati', 'Afiyet olsun. Başka bir öğün için saati ileri alabilirsin.']
+      ? ['Şimdi: sofra saati', 'Bugünün yemek saati geçti. Daha geç yiyeceksen saati ileri al, yarın için Planım sekmesinden bak.']
       : phase === 'before'
         ? ['Şimdi: vaktin var', `${at(schedule.start)} gibi ${schedule.steps[0].title} ile başla (${span(schedule.start - now)} sonra).`]
         : current

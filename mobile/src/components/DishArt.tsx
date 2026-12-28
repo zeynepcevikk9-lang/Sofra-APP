@@ -23,7 +23,7 @@ export function DishArt({ recipe, size = 92, style }: { recipe: Pick<Recipe, 'id
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={[styles.box, { backgroundColor: CLOTH[recipe.role][dark ? 1 : 0] }, style]}>
       {photo ? (
-        <Image source={photo.source} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={photo.source} style={styles.photo} resizeMode="cover" />
       ) : (
         <>
           <View style={[ring(size * 1.08, dark ? '#00000040' : '#6B4A3B1F'), { transform: [{ translateY: size * 0.05 }] }]} />
@@ -36,4 +36,8 @@ export function DishArt({ recipe, size = 92, style }: { recipe: Pick<Recipe, 'id
   );
 }
 
-const styles = StyleSheet.create({ box: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' } });
+const styles = StyleSheet.create({
+  box: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  // Web'de genişlik ve yükseklik verilmezse fotoğraf kendi boyunda kalıp taşar.
+  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+});

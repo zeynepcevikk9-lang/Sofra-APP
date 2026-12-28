@@ -8,7 +8,7 @@ import { Banner } from '@/src/components/Banner';
 import { CuisineRail } from '@/src/components/CuisineRail';
 import { DishArt, hasPhoto, photoFirst } from '@/src/components/DishArt';
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
-import { AddDish, appendDish, MealControls, mealModeOf, UsedFromPantry, withSides } from '@/src/components/Meal';
+import { AddDish, appendDish, backToMenu, MealControls, mealModeOf, UsedFromPantry } from '@/src/components/Meal';
 import { ExpiryReminder } from '@/src/components/pantry/Expiry';
 import { PantryHub } from '@/src/components/pantry/PantryHub';
 import { PrepCard } from '@/src/components/PrepCard';
@@ -97,9 +97,12 @@ function Content() {
     s.setMealMode(today, next);
     if (!full) return;
     if (next === 'menu') {
-      const filled = withSides(s.menuContext, today, full);
+      const filled = backToMenu(s.menuContext, today, full, s.mealStash[today]);
       if (filled !== full) pick(filled);
-    } else if (saved) pick({ dishes: full.dishes.slice(0, 1) });
+    } else if (saved) {
+      if (full.dishes.length > 1) s.stashMeal(today, full.dishes);
+      pick({ dishes: full.dishes.slice(0, 1) });
+    }
   };
   const removeDish = (id: string) => {
     if (!menu) return;
@@ -113,7 +116,7 @@ function Content() {
         image="sofra"
         eyebrow={`Sofra · ${dayName(today)}, ${shortDate(today)}`}
         title="Bugün ne pişirsek?"
-        height={220}
+        height={180}
         action={<IconButton icon="person-outline" label="Profil ve tercihler" color={onPhoto} style={{ backgroundColor: shade(0.5) }} onPress={() => router.push('/profil')} />}
       />
 
@@ -133,6 +136,7 @@ function Content() {
               onAnother={another}
               onPlan={() => {
                 s.setMealMode(today, mode);
+                if (mode === 'tek' && full && full.dishes.length > 1) s.stashMeal(today, full.dishes);
                 s.setMenu(today, menu);
               }}>
               <MealControls day={today} mode={mode} onMode={setMode} />
@@ -183,13 +187,13 @@ function Content() {
           <NoSuggestion />
         )}
 
+        <View style={{ marginTop: 20 }}>
+          <PantryHub />
+        </View>
+
         <View style={{ marginTop: 20, gap: 12 }}>
           {menu && main && !cooked ? <SofraSaati day={today} today={today} menu={menu} collapsed /> : null}
           <PrepCard today={today} tonight />
-        </View>
-
-        <View style={{ marginTop: 20 }}>
-          <PantryHub />
         </View>
 
         <SectionRow title="Dünya mutfağı" right="Tarifler" onRight={() => router.push('/tarifler')} />

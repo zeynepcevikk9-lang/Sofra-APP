@@ -30,6 +30,7 @@ export type AppState = {
   mealTimes: Record<string, string>; // Sofra Saati: gün → yemek saati
   mealPeople: Record<string, number>; // yalnız o akşamın kişi sayısı; yoksa prefs.people
   mealMode: Record<string, MealMode>; // o akşam tek yemek mi, menü mü
+  mealStash: Record<string, string[]>; // tek yemeğe dönülen akşamın menüsü; menüye dönünce geri gelir
   prepDone: string[]; // işaretlenen akşamdan hazırlık işleri
   notify: NotifySettings; // cihaza özel; buluta yedeklenmez
   profile: Profile;
@@ -53,6 +54,7 @@ export const EMPTY_STATE: AppState = {
   mealTimes: {},
   mealPeople: {},
   mealMode: {},
+  mealStash: {},
   prepDone: [],
   notify: NOTIFY_DEFAULTS,
   profile: { name: '', avatar: '' },
@@ -118,6 +120,7 @@ function readState(raw: unknown): AppState {
     mealTimes: Object.fromEntries(Object.entries(isObject(saved.mealTimes) ? saved.mealTimes : {}).filter(([day, time]) => DAY_KEY.test(day) && parseClock(time as string) !== null)) as Record<string, string>,
     mealPeople: Object.fromEntries(Object.entries(isObject(saved.mealPeople) ? saved.mealPeople : {}).filter(([day, n]) => DAY_KEY.test(day) && Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 12)) as Record<string, number>,
     mealMode: Object.fromEntries(Object.entries(isObject(saved.mealMode) ? saved.mealMode : {}).filter(([day, mode]) => DAY_KEY.test(day) && (mode === 'tek' || mode === 'menu'))) as Record<string, MealMode>,
+    mealStash: Object.fromEntries(Object.entries(isObject(saved.mealStash) ? saved.mealStash : {}).filter(([day, ids]) => DAY_KEY.test(day) && Array.isArray(ids) && ids.every((id) => typeof id === 'string'))) as Record<string, string[]>,
     prepDone: list(saved.prepDone).filter(text),
     notify: readNotify(saved.notify),
     ownRecipes,
@@ -197,6 +200,7 @@ type Store = AppState & {
   togglePrep: (id: string) => void;
   setMealPeople: (day: string, people: number) => void;
   setMealMode: (day: string, mode: MealMode) => void;
+  stashMeal: (day: string, dishes: string[]) => void;
   setNotify: (patch: Partial<NotifySettings>) => void;
   setProfile: (patch: Partial<Profile>) => void;
   /** Bulut yedeğini yükler; bu cihazın bildirim ayarları kalır. */
@@ -362,6 +366,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setMealTime: (day, time) => edit((s) => ({ mealTimes: { ...s.mealTimes, [day]: time } })),
     setMealPeople: (day, people) => edit((s) => ({ mealPeople: { ...s.mealPeople, [day]: people } })),
     setMealMode: (day, mode) => edit((s) => ({ mealMode: { ...s.mealMode, [day]: mode } })),
+    stashMeal: (day, dishes) => edit((s) => ({ mealStash: { ...s.mealStash, [day]: dishes } })),
     togglePrep: (id) => edit((s) => ({ prepDone: s.prepDone.includes(id) ? s.prepDone.filter((x) => x !== id) : [...s.prepDone, id].slice(-100) })),
     setNotify: (patch) => edit((s) => ({ notify: { ...s.notify, ...patch } })),
     setProfile: (patch) => edit((s) => ({ profile: { ...s.profile, ...patch } })),

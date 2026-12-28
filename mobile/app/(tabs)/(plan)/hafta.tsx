@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
-import { AddDish, appendDish, MealControls, mealModeOf, UsedFromPantry, withSides } from '@/src/components/Meal';
+import { AddDish, appendDish, backToMenu, MealControls, mealModeOf, UsedFromPantry } from '@/src/components/Meal';
 import { PlanHead } from '@/src/components/PlanHead';
 import { PrepCard } from '@/src/components/PrepCard';
 import { Screen } from '@/src/components/Screen';
@@ -195,7 +195,9 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
   const people = String(s.mealPeople[day] ?? s.prefs.people);
   const setDayMode = (next: MealMode) => {
     s.setMealMode(day, next);
-    if (menu.dishes.length) s.setMenu(day, next === 'tek' ? { dishes: menu.dishes.slice(0, 1) } : withSides(s.menuContext, day, menu));
+    if (!menu.dishes.length) return;
+    if (next === 'tek' && menu.dishes.length > 1) s.stashMeal(day, menu.dishes);
+    s.setMenu(day, next === 'tek' ? { dishes: menu.dishes.slice(0, 1) } : backToMenu(s.menuContext, day, menu, s.mealStash[day]));
   };
   const suggest = () => {
     const found = suggestPictured(s.menuContext, day);

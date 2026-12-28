@@ -24,6 +24,12 @@ export const mealModeOf = (dishes: number, chosen: MealMode | undefined, fallbac
 export const withSides = (context: MenuContext, day: string, menu: Menu): Menu =>
   menu.dishes.length === 1 ? { dishes: [menu.dishes[0], ...suggestSides(context, day, menu.dishes[0])] } : menu;
 
+/** Menüye dönüş: ana yemek aynıysa eski eşlikçiler geri gelir, değilse yenisi önerilir. */
+export function backToMenu(context: MenuContext, day: string, menu: Menu, stash: string[] | undefined): Menu {
+  const kept = stash?.filter((id) => recipeById(id)) ?? [];
+  return menu.dishes.length === 1 && kept.length > 1 && kept[0] === menu.dishes[0] ? { dishes: kept } : withSides(context, day, menu);
+}
+
 /** Ana yemek sonradan eklenirse başa geçer; menünün ilki ana yemektir. */
 export function appendDish(menu: Menu, id: string): Menu {
   const lead = recipeById(id)?.role === 'ana' && recipeById(menu.dishes[0] ?? '')?.role !== 'ana';

@@ -119,7 +119,7 @@ export function ExpiryReminder() {
   const passed = (item: PantryItem) => item.expiry < inDays(0);
   if (!soon.length && !editing) return null;
   return (
-    <View style={{ gap: 10, padding: 16, borderRadius: radius.xl, backgroundColor: p.accentSoft, borderWidth: 2, borderColor: p.accent, marginTop: 14 }}>
+    <View style={{ gap: 6, padding: 14, borderRadius: radius.xl, backgroundColor: p.accentSoft, borderWidth: 2, borderColor: p.accent, marginTop: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name="alarm" size={22} color={p.accentInk} />
         <T v="h2" accessibilityRole="header" color={p.accentInk} style={{ flex: 1 }}>
@@ -127,17 +127,15 @@ export function ExpiryReminder() {
         </T>
       </View>
       {soon.slice(0, 3).map((item) => (
-        <View key={item.id} style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ flex: 1 }}>
-              <T style={{ fontFamily: font.bold }}>{capitalize(item.name)}</T>
-              <T v="small" color={p.accentInk}>
-                {expiryText(item.expiry)}
-              </T>
-            </View>
-            <IconButton icon="calendar-outline" color={p.accentInk} label={`${capitalize(item.name)} tarihini düzenle`} onPress={() => setEdit(item.id)} />
+        <View key={item.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flex: 1 }}>
+            <T style={{ fontFamily: font.bold }}>{capitalize(item.name)}</T>
+            <T v="small" color={p.accentInk}>
+              {expiryText(item.expiry)}
+            </T>
           </View>
-          {passed(item) ? null : <Button label="Bunu kullanan yemek" icon="restaurant-outline" kind="accent" hint={`${capitalize(item.name)} kullanan tarifleri gösterir`} onPress={() => setCook(item.name)} style={{ minHeight: 44 }} />}
+          {passed(item) ? null : <Button label="Yemek bul" kind="accent" hint={`${capitalize(item.name)} kullanan tarifleri gösterir`} onPress={() => setCook(item.name)} style={{ minHeight: 44, paddingHorizontal: 14 }} />}
+          <IconButton icon="calendar-outline" color={p.accentInk} label={`${capitalize(item.name)} tarihini düzenle`} onPress={() => setEdit(item.id)} />
         </View>
       ))}
       {soon.length > 3 ? <TextButton icon="file-tray-stacked-outline" label={`${soon.length - 3} ürün daha: Dolabım`} onPress={() => router.push('/dolap')} /> : null}

@@ -21,6 +21,8 @@ const HINTS = [
   [/balık|somon|levrek|hamsi|ton |çipura|sardalya|alabalık|palamut|istavrit|uskumru|lüfer|mezgit/, 'fish'],
   [/karides|midye|kalamar|yengeç|ahtapot|ıstakoz/, 'shellfish'],
   [/soya/, 'soy'],
+  [/tahin|susam|simit/, 'sesame'],
+  [/noodle|erişte/, 'egg'],
 ];
 const norm = (s) => s.toLocaleLowerCase('tr-TR');
 

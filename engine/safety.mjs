@@ -15,6 +15,7 @@ export const SAFETY_KEYS = Object.freeze([
   'shellfish',
   'soy',
   'gluten',
+  'sesame',
 ]);
 
 const safetyKeySet = new Set(SAFETY_KEYS);
@@ -31,6 +32,8 @@ const ingredientAllergenHints = new Map([
   ['sut', ['milk']],
   ['tereyagi', ['milk']],
   ['yumurta', ['egg']],
+  ['tahin', ['sesame']],
+  ['susam', ['sesame']],
 ]);
 
 function normalizeIngredientKey(value) {

@@ -1,5 +1,5 @@
 // Motorun ortak sözleşmesi. Uygulama yalnızca buradaki tiplere ve işlevlere güvenir.
-export type Allergen = 'milk' | 'egg' | 'peanut' | 'nuts' | 'fish' | 'shellfish' | 'soy' | 'gluten';
+export type Allergen = 'milk' | 'egg' | 'peanut' | 'nuts' | 'fish' | 'shellfish' | 'soy' | 'gluten' | 'sesame';
 export type Role = 'ana' | 'corba' | 'yan' | 'salata' | 'kahvalti' | 'tatli' | 'icecek';
 export type Base = 'et' | 'kiyma' | 'tavuk' | 'balik' | 'bakliyat' | 'sebze' | 'hamur' | 'yumurta' | 'diger';
 export type Nutrition = { kcal: number; protein_g: number; carbs_g: number; fat_g: number; fiber_g: number };

@@ -201,7 +201,7 @@
       "ingredients": [["150 g", "noodle"], ["200 g", "tavuk göğsü"], ["1 adet", "havuç"], ["1 adet", "kabak"], ["2 yemek kaşığı", "soya sosu"], ["1 yemek kaşığı", "sıvı yağ"]],
       "instructions": ["Noodle'ı paket süresine göre haşla, süz.", "Tavuğu ince şeritler halinde doğra, yağda yüksek ateşte içi 74 °C olana kadar sote et.", "İnce doğranmış havuç ve kabağı ekleyip birkaç dakika çevir.", "Noodle ve soya sosunu ilave et, karıştırıp sıcak servis et."],
       "tip": "Soya sosu tuzludur, tuzdan önce tadına bak. Bazı noodle'larda yumurta olur; etiketi kontrol et.",
-      "safety": { "allergens": ["gluten", "soy"] }
+      "safety": { "allergens": ["gluten", "soy", "egg"] }
     }
   ]
 }

@@ -1,15 +1,14 @@
-import { useRouter } from 'expo-router';
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DishArt } from '@/src/components/DishArt';
 import { Notice } from '@/src/components/parts';
-import { IconButton, T } from '@/src/components/ui';
+import { T } from '@/src/components/ui';
 import { allowedRecipes, menuNutrition, swapOptions } from '@/src/engine';
 import type { Menu, Recipe } from '@/src/engine';
-import { kcalText, RECIPES, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
+import { kcalText, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
-import { radius, usePalette } from '@/src/theme/tokens';
+import { radius } from '@/src/theme/tokens';
 
 export const menuRecipes = (menu: Menu): Recipe[] => menu.dishes.flatMap((id) => recipeById(id) ?? []);
 
@@ -67,56 +66,15 @@ export function AllergyWarning({ recipes }: { recipes: Recipe[] }) {
 
 /** Menünün kişi başı kalorisi; eksik varsa hangi yemeğin hesaplanamadığını söyler. Fit kapalıysa boş. */
 export function MenuKcal({ menu }: { menu: Menu }) {
-  const { prefs } = useStore();
+  const { prefs, recipes } = useStore();
   if (!prefs.fitOn) return null;
-  const { total, complete, missing } = menuNutrition(RECIPES, menu);
+  const { total, complete, missing } = menuNutrition(recipes, menu);
   const names = missing.map((x) => recipeById(x)?.title ?? x).join(', ');
   const text = complete ? `Sofra toplamı kişi başı ${kcalText(total.kcal)}` : total.kcal > 0 ? `Hesaplanabilen kısım kişi başı ${kcalText(total.kcal)}. ${names} için kalori hesaplanamadı.` : 'Bu menünün kalorisi hesaplanamadı.';
   return (
     <T v="small" muted>
       {text}
     </T>
-  );
-}
-
-/** Bugün ekranının odağı: ana yemek büyük, eşlikçiler altında. */
-export function MenuCard({ menu, onSwap, children }: { menu: Menu; onSwap: (dishId: string) => void; children?: ReactNode }) {
-  const p = usePalette();
-  const router = useRouter();
-  const { prefs } = useStore();
-  const [main, ...sides] = menuRecipes(menu);
-  if (!main) return null;
-  const open = (id: string) => router.push({ pathname: '/recipe/[id]', params: { id } });
-  return (
-    <View style={[styles.card, { backgroundColor: p.surface, shadowColor: p.shadow }]}>
-      <Pressable onPress={() => open(main.id)} accessibilityRole="button" accessibilityLabel={`${main.title}, ${dishMeta(main, prefs.fitOn, false)}`} accessibilityHint="Tarifi açar">
-        <DishArt recipe={main} size={148} style={{ height: 196, borderTopLeftRadius: 28, borderTopRightRadius: 28 }} />
-      </Pressable>
-      <View style={styles.cardBody}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <T v="h2" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 32 }}>
-              {main.title}
-            </T>
-            <T v="small" muted>
-              {dishMeta(main, prefs.fitOn, false)}
-            </T>
-          </View>
-          <IconButton icon="swap-horizontal" tone="soft" label={`${main.title} yerine başka yemek seç`} onPress={() => onSwap(main.id)} />
-        </View>
-        {sides.map((dish) => (
-          <DishRow
-            key={dish.id}
-            recipe={dish}
-            onPress={() => open(dish.id)}
-            hint="Tarifi açar"
-            right={<IconButton icon="swap-horizontal" label={`${dish.title} yerine başka yemek seç`} onPress={() => onSwap(dish.id)} />}
-          />
-        ))}
-        <AllergyWarning recipes={[main, ...sides]} />
-        {children}
-      </View>
-    </View>
   );
 }
 
@@ -135,8 +93,6 @@ export function SwapList({ day, menu, dishId, seed, onPick }: { day: string; men
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 28, shadowOpacity: 0.1, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 3 },
-  cardBody: { padding: 20, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingVertical: 6 },
   thumb: { width: 60, height: 60, borderRadius: radius.lg },

@@ -4,11 +4,12 @@ import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SearchField } from '@/src/components/parts';
+import { CollectionBar } from '@/src/components/CollectionBar';
 import { RecipeCard } from '@/src/components/RecipeCard';
+import { PhotoCard, Rail } from '@/src/components/Rail';
 import { Button, Chip, Empty, T } from '@/src/components/ui';
 import { allowedRecipes, cookFromPantry, searchRecipes } from '@/src/engine';
 import type { Recipe } from '@/src/engine';
-import { RECIPES } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
@@ -33,6 +34,7 @@ const FILTERS = [
   { key: 'hizli', label: '30 dk altı' },
   { key: 'fit', label: 'Fit' },
   { key: 'kayitli', label: 'Kaydettiklerim' },
+  { key: 'benim', label: 'Kendi tariflerim' },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]['key'];
 type Row = { recipe: Recipe; note?: string };
@@ -41,8 +43,9 @@ export default function Recipes() {
   const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { ready, prefs, pantry, saved, menuContext } = useStore();
-  const params = useLocalSearchParams<{ q?: string; filtre?: string }>();
+  const { ready, prefs, pantry, saved, menuContext, recipes, collections, recent } = useStore();
+  const params = useLocalSearchParams<{ q?: string; filtre?: string; liste?: string }>();
+  const [listId, setListId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [role, setRole] = useState<RoleKey>('hepsi');
   const [filters, setFilters] = useState<FilterKey[]>([]);
@@ -51,21 +54,24 @@ export default function Recipes() {
   // tariften geri dönünce de kullanıcının değiştirdiği arama ezilmesin.
   useFocusEffect(
     useCallback(() => {
-      if (params.q === undefined && params.filtre === undefined) return;
+      if (params.q === undefined && params.filtre === undefined && params.liste === undefined) return;
+      setListId(params.liste ? String(params.liste) : null);
       setRole('hepsi');
       setQuery(String(params.q ?? ''));
       setFilters(FILTERS.flatMap((filter) => (filter.key === params.filtre ? [filter.key] : [])));
-      router.setParams({ q: undefined, filtre: undefined });
-    }, [params.q, params.filtre, router]),
+      router.setParams({ q: undefined, filtre: undefined, liste: undefined });
+    }, [params.q, params.filtre, params.liste, router]),
   );
 
   const allergic = ready && prefs.allergies.length > 0;
-  const pool = useMemo(() => (allergic ? allowedRecipes(RECIPES, prefs) : RECIPES), [allergic, prefs]);
+  // Kendi tarifleri listenin başında durur.
+  const pool = useMemo(() => [...(allergic ? allowedRecipes(recipes, prefs) : recipes)].sort((a, b) => Number(!!b.own) - Number(!!a.own)), [allergic, recipes, prefs]);
+  const collection = collections.find((c) => c.id === listId);
   const byPantry = filters.includes('dolap');
   const rows = useMemo<Row[]>(() => {
     const inPool = new Set(pool.map((recipe) => recipe.id));
     const list: Row[] = byPantry
-      ? cookFromPantry(menuContext, RECIPES.length)
+      ? cookFromPantry(menuContext, recipes.length)
           .filter((row) => inPool.has(row.recipe.id) && row.have.length)
           .map(({ recipe, missing }) => ({ recipe, note: missing.length ? `${missing.length} eksik` : 'Hepsi dolabında görünüyor' }))
       : pool.map((recipe) => ({ recipe }));
@@ -77,24 +83,29 @@ export default function Recipes() {
         (role === 'hepsi' || recipe.role === role) &&
         (!filters.includes('hizli') || recipe.mins <= 30) &&
         (!filters.includes('fit') || recipe.fit) &&
-        (!filters.includes('kayitli') || saved.includes(recipe.id)),
+        (!filters.includes('kayitli') || saved.includes(recipe.id)) &&
+        (!filters.includes('benim') || recipe.own) &&
+        (!collection || collection.recipeIds.includes(recipe.id)),
     );
     return rank && !byPantry ? shown.sort((a, b) => rank.get(a.recipe.id)! - rank.get(b.recipe.id)!) : shown;
-  }, [pool, byPantry, menuContext, query, role, filters, saved]);
+  }, [pool, byPantry, menuContext, recipes, query, role, filters, saved, collection]);
 
   const toggle = (key: FilterKey) => setFilters((now) => (now.includes(key) ? now.filter((x) => x !== key) : [...now, key]));
   const clear = () => {
     setQuery('');
     setRole('hepsi');
     setFilters([]);
+    setListId(null);
   };
-  const filtered = !!query.trim() || role !== 'hepsi' || filters.length > 0;
+  const filtered = !!query.trim() || role !== 'hepsi' || filters.length > 0 || !!collection;
+  const lately = recent.flatMap((id) => pool.find((recipe) => recipe.id === id) ?? []);
 
   const header = (
     <View style={{ paddingBottom: 20 }}>
-      <T v="title" accessibilityRole="header" style={{ marginBottom: 16 }}>
+      <T v="headline" accessibilityRole="header" style={{ marginBottom: 16 }}>
         Tarifler
       </T>
+      <Button label="Kendi tarifini ekle" icon="add" kind="soft" onPress={() => router.push('/tarif-yaz')} style={{ marginBottom: 12 }} />
       <SearchField value={query} onChangeText={setQuery} placeholder="Yemek ya da malzeme ara" returnKeyType="search" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={{ paddingHorizontal: 20, gap: 22 }} accessibilityRole="tablist">
         {ROLES.map((item) => {
@@ -112,6 +123,19 @@ export default function Recipes() {
           <Chip key={item.key} label={item.label} selected={filters.includes(item.key)} onPress={() => toggle(item.key)} />
         ))}
       </ScrollView>
+      <CollectionBar selected={collection?.id ?? null} onSelect={setListId} />
+      {!filtered && lately.length ? (
+        <View style={{ marginTop: 20 }}>
+          <T v="h3" accessibilityRole="header" style={{ marginBottom: 10 }}>
+            Son baktıkların
+          </T>
+          <Rail>
+            {lately.map((recipe) => (
+              <PhotoCard key={recipe.id} recipe={recipe} />
+            ))}
+          </Rail>
+        </View>
+      ) : null}
       {rows.length ? (
         <T style={{ fontSize: 14, lineHeight: 20, color: p.inkMuted, marginTop: 14 }}>
           {rows.length} tarif. “Taslak” yazanlar henüz mutfakta denenmedi; miktar ve süre değişebilir.
@@ -130,6 +154,12 @@ export default function Recipes() {
   ) : byPantry && ready && !pantry.some((item) => item.state !== 'finished') ? (
     <Empty icon="file-tray-stacked-outline" title="Dolabın henüz boş" text="Evde olan birkaç şeyi ekle, onlarla ne pişeceğini gösterelim.">
       <Button label="Dolaba ekle" onPress={() => router.push('/dolap')} />
+    </Empty>
+  ) : collection && !collection.recipeIds.length ? (
+    <Empty icon="albums-outline" title="Bu liste boş" text="Bir tarifin sayfasında “Koleksiyon”a dokunup bu listeyi seç." />
+  ) : filters.includes('benim') && !recipes.some((recipe) => recipe.own) ? (
+    <Empty icon="create-outline" title="Henüz kendi tarifin yok" text="Elinle yaz ya da bir tarif metnini yapıştır; planda, market listesinde ve pişirme ekranında çalışır.">
+      <Button label="Kendi tarifini ekle" onPress={() => router.push('/tarif-yaz')} />
     </Empty>
   ) : filters.includes('kayitli') && !saved.length ? (
     <Empty icon="heart-outline" title="Kaydettiğin tarif yok" text="Beğendiğin tarifin sayfasındaki kalbe dokun, burada birikir.">
@@ -170,5 +200,5 @@ export default function Recipes() {
 
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -20, marginTop: 10, flexGrow: 0 },
-  tab: { minHeight: 44, justifyContent: 'center' },
+  tab: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
 });

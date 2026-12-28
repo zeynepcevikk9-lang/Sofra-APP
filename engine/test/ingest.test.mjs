@@ -21,3 +21,9 @@ test('konuşma dilindeki ekler, ondalık virgül ve azalan ürün', () => {
   assert.equal(parsePantryNote('mısır unu').items[0].canonical_name, 'mısır unu');
   assert.equal(parsePantryNote('pul biber').items[0].canonical_name, 'pul biber');
 });
+
+test('dondurucu denirse raf korunur', () => {
+  const { items } = parsePantryNote('dondurucuya 500 g kıyma koydum, 6 yumurta aldım');
+  assert.equal(items[0].shelf, 'dondurucu');
+  assert.equal(items[1].shelf, undefined);
+});

@@ -3,7 +3,12 @@ import type { Recipe } from '@/src/engine';
 
 export const RECIPES = raw as unknown as Recipe[];
 const byId = new Map(RECIPES.map((recipe) => [recipe.id, recipe]));
-export const recipeById = (id: string) => byId.get(id);
+let ownById = new Map<string, Recipe>();
+/** Kullanıcının tarifleri mağazadan buraya yazılır; `recipeById` ikisini de bulur. */
+export function setOwnRecipes(list: Recipe[]) {
+  ownById = new Map(list.map((recipe) => [recipe.id, recipe]));
+}
+export const recipeById = (id: string) => byId.get(id) ?? ownById.get(id);
 
 export const ROLE_LABEL: Record<Recipe['role'], string> = {
   ana: 'Ana yemek', corba: 'Çorba', yan: 'Yanına', salata: 'Salata ve meze', kahvalti: 'Kahvaltı', tatli: 'Tatlı', icecek: 'İçecek',

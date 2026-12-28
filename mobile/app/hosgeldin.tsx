@@ -1,11 +1,16 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, ScrollViewInstance, View } from 'react-native';
+import Animated, { FadeInDown, FadeInLeft, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Intro } from '@/src/components/Intro';
 
 import { Button, Chip, IconButton, selectedProps, Skeleton, Stepper, SwitchRow, T } from '@/src/components/ui';
 import { findIngredient } from '@/src/engine';
 import type { Prefs } from '@/src/engine';
+import { cloudConfigured } from '@/src/lib/cloud';
 import { capitalize } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
@@ -33,12 +38,26 @@ const DISLIKES = [
 ];
 const COMMON = ['yumurta', 'soğan', 'patates', 'domates', 'salça', 'yoğurt', 'pirinç', 'bulgur', 'makarna', 'kırmızı mercimek', 'nohut', 'kıyma', 'tavuk göğsü', 'havuç', 'beyaz peynir', 'limon'];
 const STEPS = 4;
+const INTRO_KEY = 'sofra.intro';
 
 export default function Welcome() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const { ready } = useStore();
-  if (ready) return <Flow />;
+  const reduced = useReducedMotion();
+  // Açılış animasyonu bir kez oynar; hareket azaltılmışsa hiç oynamaz.
+  const [intro, setIntro] = useState<'bak' | 'oynat' | 'bitti'>('bak');
+  useEffect(() => {
+    AsyncStorage.getItem(INTRO_KEY)
+      .catch(() => null)
+      .then((seen) => {
+        setIntro(seen || reduced ? 'bitti' : 'oynat');
+        if (!seen) AsyncStorage.setItem(INTRO_KEY, '1').catch(() => {});
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- bilerek yalnız bu tetikleyiciler
+  }, []);
+  if (ready && intro === 'oynat') return <Intro onDone={() => setIntro('bitti')} />;
+  if (ready && intro === 'bitti') return <Flow />;
   return (
     <View style={{ flex: 1, backgroundColor: p.bg, paddingTop: insets.top + 80, paddingHorizontal: 24, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
       <Skeleton heights={[200, 24, 52]} />
@@ -53,12 +72,14 @@ function Flow() {
   const s = useStore();
   const scroll = useRef<ScrollViewInstance>(null);
   const [step, setStep] = useState(0);
+  const [back, setBack] = useState(false);
   const [prefs, setPrefs] = useState<Prefs>(s.prefs);
   const [home, setHome] = useState<string[]>([]);
 
   const patch = (change: Partial<Prefs>) => setPrefs((old) => ({ ...old, ...change }));
   const toggle = (list: string[], item: string) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
   const go = (next: number) => {
+    setBack(next < step);
     setStep(next);
     scroll.current?.scrollTo({ y: 0, animated: false });
   };
@@ -87,18 +108,23 @@ function Flow() {
         </View>
 
         <ScrollView ref={scroll} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+          <Animated.View key={step} entering={step === 0 ? undefined : (back ? FadeInLeft : FadeInRight).duration(280)} style={{ flexGrow: 1 }}>
           {step === 0 ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, paddingBottom: 24 }}>
               {/* Logo kahverengi yazılı; koyu temada da okunsun diye hep krem zeminde. */}
-              <View style={{ width: 264, height: 264, borderRadius: 132, backgroundColor: '#FFFEFA', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+              <Animated.View entering={FadeInDown.duration(420)} style={{ width: 264, height: 264, borderRadius: 132, backgroundColor: '#FFFEFA', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                 <Image source={require('../assets/images/logo.png')} accessibilityLabel="Sofra" resizeMode="contain" style={{ width: 214, height: 214 }} />
-              </View>
-              <T v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
-                Akşama ne pişsin derdi bitsin
-              </T>
-              <T muted style={{ textAlign: 'center', fontSize: 17, lineHeight: 26, maxWidth: 330 }}>
-                Evdekine, vaktine ve damak zevkine göre sofranı kuralım; eksikleri de listeleyelim.
-              </T>
+              </Animated.View>
+              <Animated.View entering={FadeInDown.duration(420).delay(120)}>
+                <T v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
+                  Akşama ne pişsin derdi bitsin
+                </T>
+              </Animated.View>
+              <Animated.View entering={FadeInDown.duration(420).delay(240)}>
+                <T muted style={{ textAlign: 'center', fontSize: 17, lineHeight: 26, maxWidth: 330 }}>
+                  Evdekine, vaktine ve damak zevkine göre sofranı kuralım; eksikleri de listeleyelim.
+                </T>
+              </Animated.View>
             </View>
           ) : null}
 
@@ -175,13 +201,14 @@ function Flow() {
               </View>
             </>
           ) : null}
+          </Animated.View>
         </ScrollView>
 
         <View style={{ paddingHorizontal: 24, gap: 10 }}>
           <Button label={step === 0 ? 'Başlayalım' : step === STEPS - 1 ? 'Bu akşamın menüsünü göster' : 'Devam'} onPress={() => (step === STEPS - 1 ? finish() : go(step + 1))} />
           {step === 0 ? (
             <T v="small" muted style={{ textAlign: 'center' }}>
-              Üyelik yok. Yazdıkların yalnız bu cihazda kalır.
+              {cloudConfigured ? 'Üyelik şart değil. Giriş yapmazsan yazdıkların yalnız bu cihazda kalır.' : 'Üyelik yok. Yazdıkların yalnız bu cihazda kalır.'}
             </T>
           ) : null}
         </View>

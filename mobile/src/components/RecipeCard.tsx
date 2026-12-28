@@ -16,11 +16,11 @@ export const RecipeCard = memo(function RecipeCard({ recipe, showKcal, saved, no
   const p = usePalette();
   const router = useRouter();
   const kcal = showKcal && recipe.nutrition ? kcalText(recipe.nutrition.kcal) : null;
-  const label = [recipe.title, `${recipe.mins} dakika`, kcal && `yaklaşık ${kcal.slice(1)}`, note, recipe.draft && 'taslak', saved && 'kaydedildi'].filter(Boolean).join(', ');
+  const label = [recipe.title, `${recipe.mins} dakika`, kcal && `yaklaşık ${kcal.slice(1)}`, note, recipe.draft && 'taslak', recipe.own && 'senin tarifin', saved && 'kaydedildi'].filter(Boolean).join(', ');
   return (
     <Pressable onPress={() => router.push(`/recipe/${recipe.id}`)} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => [styles.card, { opacity: pressed ? 0.8 : 1 }]}>
       <View>
-        <DishArt recipe={recipe} size={88} style={styles.art} />
+        <DishArt recipe={recipe} size={120} style={styles.art} />
         {recipe.draft ? (
           <View style={[styles.tag, { backgroundColor: p.surface }]}>
             <T style={[styles.tagText, { color: p.inkMuted }]}>Taslak</T>
@@ -45,10 +45,10 @@ export const RecipeCard = memo(function RecipeCard({ recipe, showKcal, saved, no
 
 const styles = StyleSheet.create({
   card: { flex: 1 },
-  art: { height: 128, borderRadius: 18 },
+  art: { height: 200, borderRadius: 22 },
   tag: { position: 'absolute', left: 8, bottom: 8, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
   tagText: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
   heart: { position: 'absolute', right: 8, top: 8, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: font.semi, fontSize: 15, lineHeight: 20, marginTop: 9 },
+  title: { fontFamily: font.display, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, marginTop: 10 },
   meta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, marginTop: 2 },
 });

@@ -12,9 +12,13 @@ export type Recipe = {
   /** Porsiyon başına; malzemelerden biri bile kaynaklı değilse null. */
   nutrition: Nutrition | null;
   draft: boolean;
+  /** Kullanıcının yazdığı tarif. */
+  own?: boolean;
 };
 export type StockState = 'available' | 'low' | 'finished';
-export type PantryItem = { id: string; name: string; quantity: string; state: StockState; expiry: string; addedAt: string };
+export type Shelf = 'buzdolabi' | 'sebzelik' | 'kiler' | 'dondurucu';
+/** `shelf` yalnız kullanıcı rafı elle değiştirdiyse vardır. */
+export type PantryItem = { id: string; name: string; quantity: string; state: StockState; expiry: string; addedAt: string; shelf?: Shelf };
 
 export type Prefs = {
   people: number;
@@ -71,7 +75,7 @@ export type FitProfile = { age: string; heightCm: string; weightKg: string; gend
 export type FitTarget = { ready: boolean; targetKcal: number | null; proteinTargetG: number | null; warning: string };
 export function calculateFitTarget(input: FitProfile): FitTarget;
 
-export type ParsedItem = { canonical_name: string; display_name: string; emoji: string; quantity_text: string | null; stock_state: StockState };
+export type ParsedItem = { canonical_name: string; display_name: string; emoji: string; quantity_text: string | null; stock_state: StockState; shelf?: Shelf };
 export function parsePantryNote(text: string): { items: ParsedItem[]; unparsed_text: string };
 export type Ingredient = { name: string; emoji: string; aisle: string; group: string; staple: boolean; hidden: boolean };
 export const INGREDIENTS: readonly Ingredient[];
@@ -79,3 +83,68 @@ export const AISLES: readonly { key: string; label: string; emoji: string }[];
 export function findIngredient(value: string): Ingredient | null;
 export function sameIngredient(a: string, b: string): boolean;
 export function foldText(value: string): string;
+
+export const SHELVES: readonly { key: Shelf; label: string; emoji: string }[];
+export function shelfOf(item: Pick<PantryItem, 'name' | 'shelf'>): Shelf;
+/** Kullanıcının girdiği son güne kalan gün; tarih yoksa null. */
+export function daysLeft(item: Pick<PantryItem, 'expiry'>, now?: Date): number | null;
+export type CookIdea = { recipe: Recipe; have: string[]; missing: string[]; used: string[] };
+/** `missing` temel malzemeleri (yağ, baharat…) içermez. `selected` verilirse onlardan en az birini kullananlar. */
+export function cookIdeas(ctx: MenuContext, selected?: string[]): { ready: CookIdea[]; almost: CookIdea[]; more: CookIdea[] };
+export type Rescue = { item: PantryItem; kind: 'expiring' | 'expired' | 'low'; days: number | null; recipes: CookIdea[] };
+export function rescueIdeas(ctx: MenuContext, limit?: number): Rescue[];
+
+export type Course = 'corba' | 'ana' | 'pilav' | 'zeytinyagli' | 'salata' | 'tatli';
+export type GuestStyle = 'klasik' | 'ozenli' | 'hafif' | 'pratik';
+export const COURSES: readonly { key: Course; label: string }[];
+export const GUEST_STYLES: readonly { key: GuestStyle; label: string; hint: string }[];
+export type GuestDishes = Partial<Record<Course, string>>;
+export type GuestInput = MenuContext & { style?: GuestStyle };
+export function guestMenu(input: GuestInput): { dishes: GuestDishes; missing: Course[] };
+export function guestOptions(input: GuestInput, dishes: GuestDishes, course: Course, limit?: number): Recipe[];
+/** `day` -1 = bir gün önce. `start` ve `ready` "HH:MM"; bir gün önce yapılanlarda boş. */
+export type GuestStep = { recipeId: string | null; title: string; day: -1 | 0; start: string; ready: string; note: string };
+export function guestTimeline(recipes: Recipe[], dishes: GuestDishes, serveAt: string, guests?: number): GuestStep[];
+
+/** "19:30" → gece yarısından dakika; okunamazsa null. */
+export function parseClock(value: string): number | null;
+export function formatClock(minutes: number): string;
+export function isOvernight(text: string): boolean;
+/** Bir tarif adımı: `minutes` toplam, `hands` baştaki elle çalışılan bölüm, `oven` fırın derecesi. */
+export type CookTask = { index: number; text: string; minutes: number; hands: number; oven: number | null };
+export function recipeTasks(recipe: Recipe): CookTask[];
+/** Dakikalar yemek gününün gece yarısına göredir (eksi = bir gün önce). */
+export type ScheduleStep = { recipeId: string; title: string; index: number; text: string; start: number; handsEnd: number; end: number; oven: number | null };
+export type CookSchedule = { serve: number; start: number; steps: ScheduleStep[]; dishes: { recipeId: string; title: string; start: number; ready: number }[]; warnings: string[] };
+/** Tek kişilik mutfak: elle işler çakışmaz, pişme ve dinlenme çakışabilir. Saat okunamazsa ya da yemek yoksa null. */
+export function cookSchedule(dishes: { recipe: Recipe; readyBefore?: number }[], serveAt: string): CookSchedule | null;
+export function scheduleNow(schedule: CookSchedule, now: number): { phase: 'before' | 'cooking' | 'done'; current: ScheduleStep | null; waiting: ScheduleStep[]; next: ScheduleStep | null };
+export function guestSchedule(recipes: Recipe[], dishes: GuestDishes, serveAt: string): CookSchedule | null;
+
+export type PrepKind = 'islat' | 'coz' | 'marine' | 'onceden' | 'sogut';
+export type PrepAction = { kind: PrepKind; recipeId: string; dish: string; title: string; note: string; optional: boolean };
+export function prepActions(recipe: Recipe, pantry?: PantryItem[], people?: number): PrepAction[];
+/** `due` işin yapılacağı akşam; `id` işaretleme anahtarı. */
+export type PrepTask = PrepAction & { id: string; mealDate: string; due: string };
+export function upcomingPrep(input: { recipes: Recipe[]; plan: Plan; pantry?: PantryItem[]; today: string; days?: number; people?: number }): PrepTask[];
+
+export type NotifySettings = { dinner: boolean; dinnerTime: string; prep: boolean; prepTime: string; timer: boolean; expiry: boolean };
+export const NOTIFY_DEFAULTS: NotifySettings;
+export const EXPIRY_TIME: string;
+export function readNotify(raw: unknown): NotifySettings;
+/** `at` yerel zamana göre epoch ms; `path` dokununca açılacak ekran. */
+export type PlannedNotification = { id: string; kind: 'dinner' | 'prep' | 'expiry' | 'timer'; at: number; title: string; body: string; path: string };
+export function notificationPlan(input: { settings: NotifySettings; recipes: Recipe[]; plan?: Plan; pantry?: PantryItem[]; people?: number; prepDone?: string[]; allergies?: Allergen[]; now?: Date; days?: number }): PlannedNotification[];
+export function timerNotification(timer: { id: string; recipeId: string; step: number; label: string; endsAt: number }, dish?: string, now?: number): PlannedNotification | null;
+export function hasUserData(state: object | null | undefined): boolean;
+export function backupAction(input: { local: object; remoteStamp: string | null; lastStamp: string | null }): 'upload' | 'restore' | 'none' | 'ask' | 'paused';
+
+export type OwnRecipe = { id: string; title: string; role: Role; servings: number; mins: number; ingredients: [string, string][]; instructions: string[] };
+export const OWN_ROLES: readonly Role[];
+export function isOwnId(id: unknown): boolean;
+export function readOwnRecipe(raw: unknown): OwnRecipe | null;
+export function readOwnRecipes(raw: unknown): OwnRecipe[];
+export function ownToRecipe(own: OwnRecipe): Recipe;
+export function splitIngredient(value: string): [string, string] | null;
+export type SplitRecipe = { title: string; servings: number | null; mins: number | null; ingredients: [string, string][]; instructions: string[]; skipped: string[] };
+export function splitRecipeText(value: string): SplitRecipe;

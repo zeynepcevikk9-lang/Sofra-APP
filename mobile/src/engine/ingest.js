@@ -43,6 +43,7 @@ export function parsePantryNote(text) {
     }
     const quantity = parseQuantityText(chunk);
     const item = { canonical_name: found.name, display_name: found.name, emoji: found.emoji, quantity_text: quantity.text, quantity_value: quantity.value, quantity_unit: quantity.unit, stock_state: statusFor(chunk) };
+    if (/(^| )(dondurucu|derin dondurucu|buzlu[kg])/.test(foldText(chunk))) item.shelf = 'dondurucu';
     const existing = items.find((entry) => entry.canonical_name === found.name);
     if (existing) Object.assign(existing, item);
     else items.push(item);

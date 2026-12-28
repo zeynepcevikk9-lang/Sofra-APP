@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AisleTitle, Collapse, Field, SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { AllergyWarning, menuRecipes } from '@/src/components/MenuCard';
+import { PlanHead } from '@/src/components/PlanHead';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
@@ -14,7 +15,7 @@ import type { Price, ShoppingItem } from '@/src/engine';
 import { fromKey, shortDate, todayKey } from '@/src/lib/dates';
 import { formatPrice, listAsText, marketDays, openMarketSearch, openPriceComparison, parsePrice, possessive, shopHint } from '@/src/lib/market';
 import { suggestIngredients } from '@/src/lib/pantry';
-import { capitalize, RECIPES, recipeById } from '@/src/lib/recipes';
+import { capitalize, recipeById } from '@/src/lib/recipes';
 import { shareFeedback, shareText } from '@/src/lib/share';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
@@ -34,9 +35,7 @@ export default function Market() {
     <MarketList />
   ) : (
     <Screen>
-      <T v="title" accessibilityRole="header" style={{ marginBottom: 20 }}>
-        Market
-      </T>
+      <PlanHead current="market" />
       <Skeleton heights={[52, 60, 24, 60, 60, 60]} />
     </Screen>
   );
@@ -56,8 +55,8 @@ function MarketList() {
 
   const days = planned(week);
   const list = useMemo(
-    () => buildShoppingList({ recipes: RECIPES, plan: s.plan, dateKeys: marketDays(week), pantry: s.pantry, people: s.prefs.people }),
-    [s.plan, week, s.pantry, s.prefs.people],
+    () => buildShoppingList({ recipes: s.recipes, plan: s.plan, dateKeys: marketDays(week), pantry: s.pantry, people: s.prefs.people }),
+    [s.recipes, s.plan, week, s.pantry, s.prefs.people],
   );
 
   const { sections, have, staples } = useMemo(() => {
@@ -68,15 +67,21 @@ function MarketList() {
       .filter((extra) => !needed.has(extra.name))
       .map((extra) => {
         const item = optional.find((other) => canonical(other.name) === extra.name);
-        return { name: extra.name, amounts: item?.amounts ?? [], usedIn: item ? mealsOf(item) : '', extraId: extra.id };
+        return { name: extra.name, amounts: extra.note ? [extra.note] : item?.amounts ?? [], usedIn: item ? mealsOf(item) : '', extraId: extra.id };
       });
     const groups: { label: string; items: Line[] }[] = list.sections.map((section) => ({ label: section.label, items: section.items.map((item) => ({ name: item.name, amounts: item.amounts, usedIn: mealsOf(item) })) }));
+    if (extraLines.length) groups.push({ label: 'Senin eklediklerin', items: extraLines });
+    // Alınan ürün, plan değişse de listeden kaybolmaz. Öteki haftanın listesindekiler orada görünür.
+    const other = buildShoppingList({ recipes: s.recipes, plan: s.plan, dateKeys: marketDays(week === 0 ? 1 : 0), pantry: s.pantry, people: s.prefs.people });
+    const elsewhere = new Set([...groups, ...other.sections].flatMap((section) => section.items.map((item) => item.name)));
+    const bought = s.checked.filter((name) => !elsewhere.has(name));
+    if (bought.length) groups.push({ label: 'Daha önce aldıkların', items: bought.map((name) => ({ name, amounts: [], usedIn: '' })) });
     return {
-      sections: extraLines.length ? [...groups, { label: 'Senin eklediklerin', items: extraLines }] : groups,
+      sections: groups,
       have: list.maybeHave.filter((item) => !inExtras(item)),
       staples: list.staples.filter((item) => !inExtras(item)),
     };
-  }, [list, s.extras]);
+  }, [list, week, s.recipes, s.plan, s.pantry, s.prefs.people, s.checked, s.extras]);
 
   const lines = sections.flatMap((section) => section.items);
   const done = lines.filter((line) => s.checked.includes(line.name)).length;
@@ -110,12 +115,7 @@ function MarketList() {
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <Screen>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-          <T v="title" accessibilityRole="header" style={{ flex: 1 }}>
-            Market
-          </T>
-          {done < lines.length ? <IconButton icon="share-outline" label="Listeyi paylaş" onPress={share} /> : null}
-        </View>
+        <PlanHead current="market" right={done < lines.length ? <IconButton icon="share-outline" label="Listeyi paylaş" onPress={share} /> : null} />
         <Segmented
           label="Hafta"
           value={week}

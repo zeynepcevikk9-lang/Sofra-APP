@@ -4,12 +4,15 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
+import { PlanHead } from '@/src/components/PlanHead';
+import { PrepCard } from '@/src/components/PrepCard';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
+import { SofraSaati } from '@/src/components/SofraSaati';
 import { BackLink, Button, IconButton, SearchRow, Skeleton, T } from '@/src/components/ui';
 import { allowedRecipes, menuNutrition, searchRecipes, suggestWeek } from '@/src/engine';
 import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
-import { kcalText, RECIPES, recipeById } from '@/src/lib/recipes';
+import { kcalText, recipeById } from '@/src/lib/recipes';
 import { useToday } from '@/src/lib/useToday';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
@@ -23,9 +26,7 @@ export default function Week() {
   const { ready } = useStore();
   return (
     <Screen>
-      <T v="title" accessibilityRole="header" style={{ marginBottom: 12 }}>
-        Haftam
-      </T>
+      <PlanHead current="hafta" />
       {ready ? <Content /> : <Skeleton heights={[44, 72, 72, 72, 72, 72, 72, 72]} />}
     </Screen>
   );
@@ -92,6 +93,12 @@ function Content() {
         </View>
       ) : null}
 
+      {offset === 0 ? (
+        <View style={{ marginBottom: 12 }}>
+          <PrepCard today={today} />
+        </View>
+      ) : null}
+
       <View>
         {days.map((day, i) => (
           <DayRow key={day} day={day} today={today} first={i === 0} onPress={() => setOpenDay(day)} />
@@ -126,12 +133,12 @@ function Content() {
 
 function DayRow({ day, today, first, onPress }: { day: string; today: string; first: boolean; onPress: () => void }) {
   const p = usePalette();
-  const { plan, prefs } = useStore();
+  const { plan, prefs, recipes } = useStore();
   const menu = plan[day];
   const [main, ...sides] = menu ? menuRecipes(menu) : [];
   const isToday = day === today;
   const past = day < today;
-  const kcal = menu && prefs.fitOn ? menuNutrition(RECIPES, menu) : null;
+  const kcal = menu && prefs.fitOn ? menuNutrition(recipes, menu) : null;
   const meta = main ? [`${main.mins} dk`, kcal ? (kcal.complete ? kcalText(kcal.total.kcal) : 'kalori eksik') : null].filter(Boolean).join(' · ') : '';
   const sideText = sides.map((dish) => dish.title).join(', ');
   return (
@@ -176,7 +183,7 @@ function DayRow({ day, today, first, onPress }: { day: string; today: string; fi
 function DaySheet({ day, today, onClose }: { day: string | null; today: string; onClose: () => void }) {
   const router = useRouter();
   const s = useStore();
-  const [mode, setMode] = useState<'gun' | 'ekle' | { swap: string }>('gun');
+  const [mode, setMode] = useState<'gun' | 'ekle' | 'saat' | { swap: string }>('gun');
   if (!day) return null;
   const menu = s.plan[day] ?? { dishes: [] };
   const dishes = menuRecipes(menu);
@@ -185,7 +192,7 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
     onClose();
     open();
   };
-  const title = mode === 'ekle' ? 'Yemek ekle' : typeof mode === 'object' ? 'Yerine ne olsun?' : `${dayName(day)}, ${shortDate(day)}`;
+  const title = mode === 'ekle' ? 'Yemek ekle' : mode === 'saat' ? `${dayName(day)}, ${shortDate(day)}` : typeof mode === 'object' ? 'Yerine ne olsun?' : `${dayName(day)}, ${shortDate(day)}`;
 
   return (
     <Sheet visible onClose={onClose} title={title}>
@@ -200,6 +207,8 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
             back();
           }}
         />
+      ) : mode === 'saat' ? (
+        <SofraSaati day={day} today={today} menu={menu} onLeave={onClose} />
       ) : typeof mode === 'object' ? (
         <SwapList
           day={day}
@@ -230,9 +239,9 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
           {dishes.length ? <MenuKcal menu={menu} /> : null}
           <AllergyWarning recipes={dishes} />
           <View style={{ gap: 10, marginTop: 20 }}>
-            {dishes.length && day === today ? <Button label="Pişirmeye başla" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
+            {dishes.length && day >= today ? <Button label="Sofra Saati" icon="time-outline" hint="Hangi yemeğe kaçta başlayacağını gösterir" onPress={() => setMode('saat')} /> : null}
             <Button label="Yemek ekle" icon="add" kind={dishes.length ? 'soft' : 'primary'} onPress={() => setMode('ekle')} />
-            {dishes.length && day !== today ? <Button label="Şimdi pişir" kind="soft" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
+            {dishes.length ? <Button label="Şimdi pişir" kind="soft" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
             {dishes.length ? <Button label="Bu günü boşalt" kind="ghost" onPress={() => s.setMenu(day, null)} /> : null}
           </View>
         </>
@@ -244,9 +253,9 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
 const PAGE = 30;
 
 function AddDish({ taken, onPick }: { taken: string[]; onPick: (id: string) => void }) {
-  const { prefs } = useStore();
+  const { prefs, recipes } = useStore();
   const [query, setQuery] = useState('');
-  const allowed = useMemo(() => allowedRecipes(RECIPES, prefs).filter((recipe) => !taken.includes(recipe.id)), [prefs, taken]);
+  const allowed = useMemo(() => allowedRecipes(recipes, prefs).filter((recipe) => !taken.includes(recipe.id)), [recipes, prefs, taken]);
   const found = query.trim() ? searchRecipes(allowed, query) : allowed;
   if (!allowed.length) {
     return (
@@ -258,7 +267,7 @@ function AddDish({ taken, onPick }: { taken: string[]; onPick: (id: string) => v
   return (
     <>
       <SearchRow value={query} onChange={setQuery} placeholder="Yemek ya da malzeme ara" />
-      {found.length ? null : <T muted>{searchRecipes(RECIPES, query).length ? 'Bulduğumuz tarifler ya bu menüde ya da sevmediklerin arasında.' : 'Bu aramaya uyan tarif yok.'}</T>}
+      {found.length ? null : <T muted>{searchRecipes(recipes, query).length ? 'Bulduğumuz tarifler ya bu menüde ya da sevmediklerin arasında.' : 'Bu aramaya uyan tarif yok.'}</T>}
       {found.slice(0, PAGE).map((recipe) => (
         <DishRow key={recipe.id} recipe={recipe} hint="Menüye ekler" onPress={() => onPick(recipe.id)} />
       ))}

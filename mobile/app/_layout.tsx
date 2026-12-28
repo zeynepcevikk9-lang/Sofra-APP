@@ -9,7 +9,9 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { NotificationSync } from '@/src/components/NotificationSync';
 import { TimerPill } from '@/src/components/TimerPill';
+import { AccountProvider } from '@/src/state/account';
 import { StoreProvider, useStore } from '@/src/state/store';
 import { TimersProvider } from '@/src/state/timers';
 import { ThemeProvider } from '@/src/theme/ThemeContext';
@@ -41,6 +43,7 @@ function Shell() {
         <Stack.Screen name="pisir" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
       </Stack>
       <TimerPill />
+      <NotificationSync />
     </>
   );
 }
@@ -64,9 +67,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <StoreProvider>
-          <TimersProvider>
-            <Shell />
-          </TimersProvider>
+          <AccountProvider>
+            <TimersProvider>
+              <Shell />
+            </TimersProvider>
+          </AccountProvider>
         </StoreProvider>
       </ThemeProvider>
     </SafeAreaProvider>

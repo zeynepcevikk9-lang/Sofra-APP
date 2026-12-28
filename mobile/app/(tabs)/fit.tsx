@@ -11,7 +11,7 @@ import { Button, Chip, SectionRow, Skeleton, SwitchRow, T } from '@/src/componen
 import { allowedRecipes, menuNutrition } from '@/src/engine';
 import type { FitProfile, Recipe } from '@/src/engine';
 import { dayName, todayKey, weekKeys } from '@/src/lib/dates';
-import { kcalText, RECIPES, recipeById } from '@/src/lib/recipes';
+import { kcalText, recipeById } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
@@ -78,11 +78,11 @@ function FitBody() {
 
   const dinner = s.plan[todayKey()];
   const dishes = dinner ? menuRecipes(dinner) : [];
-  const tonight = dinner?.dishes.length ? menuNutrition(RECIPES, dinner) : null;
+  const tonight = dinner?.dishes.length ? menuNutrition(s.recipes, dinner) : null;
   const known = tonight && tonight.total.kcal > 0 ? tonight : null;
   const share = known?.complete && target ? known.total.kcal / target.targetKcal! : 0;
 
-  const allowed = useMemo(() => allowedRecipes(RECIPES, s.prefs), [s.prefs]);
+  const allowed = useMemo(() => allowedRecipes(s.recipes, s.prefs), [s.recipes, s.prefs]);
   const protein = useMemo(() => suggestFor(allowed, minor ? 'balanced' : fit.goal), [allowed, minor, fit.goal]);
   const under = allowed.filter((r) => (r.role === 'ana' || r.role === 'corba') && r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal <= limit).sort((a, b) => b.nutrition!.protein_g - a.nutrition!.protein_g).slice(0, 10);
 
@@ -284,11 +284,11 @@ function Labelled({ label, children }: { label: string; children: React.ReactNod
 
 function WeekBars() {
   const p = usePalette();
-  const { plan } = useStore();
+  const { plan, recipes } = useStore();
   const today = todayKey();
   const days = weekKeys(0).map((key) => {
     const menu = plan[key];
-    const sum = menu?.dishes.length ? menuNutrition(RECIPES, menu) : null;
+    const sum = menu?.dishes.length ? menuNutrition(recipes, menu) : null;
     return { key, kcal: sum?.total.kcal ?? 0, planned: !!sum, complete: sum?.complete ?? false };
   });
   const max = Math.max(...days.map((day) => day.kcal), 1);

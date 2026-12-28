@@ -12,7 +12,7 @@ import { StepList } from '@/src/components/SofraSaati';
 import { BackLink, Button, Card, Chip, ScreenHead, SectionRow, Skeleton, Stepper, T } from '@/src/components/ui';
 import { buildShoppingList, COURSES, GUEST_STYLES, guestMenu, guestOptions, guestSchedule, guestTimeline } from '@/src/engine';
 import type { Course, GuestDishes, GuestStyle, ShoppingItem } from '@/src/engine';
-import { capitalize, recipeById, RECIPES } from '@/src/lib/recipes';
+import { capitalize, recipeById } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
@@ -65,16 +65,16 @@ function GuestTable() {
   const served = COURSES.filter(({ key }) => dishes?.[key]);
   const absent = COURSES.filter(({ key }) => dishes && !dishes[key]);
   const shopping = useMemo(
-    () => (dishes ? buildShoppingList({ recipes: RECIPES, plan: { sofra: { dishes: Object.values(dishes) } }, dateKeys: ['sofra'], pantry: s.pantry, people: guests }) : null),
-    [dishes, s.pantry, guests],
+    () => (dishes ? buildShoppingList({ recipes: s.recipes, plan: { sofra: { dishes: Object.values(dishes) } }, dateKeys: ['sofra'], pantry: s.pantry, people: guests }) : null),
+    [dishes, s.recipes, s.pantry, guests],
   );
   const groups = shopping
     ? [...shopping.sections.map((section) => ({ label: section.label, items: section.items, on: true })), { label: 'Dolabında kayıtlı (miktarını kontrol et)', items: shopping.maybeHave, on: false }, { label: 'Evde muhtemelen var', items: shopping.staples, on: false }].filter((group) => group.items.length)
     : [];
   const isOn = (item: ShoppingItem, on: boolean) => on !== flipped.includes(item.name);
   const chosen = groups.flatMap((group) => group.items.filter((item) => isOn(item, group.on)));
-  const steps = dishes ? guestTimeline(RECIPES, dishes, time, guests) : [];
-  const flow = dishes ? guestSchedule(RECIPES, dishes, time) : null;
+  const steps = dishes ? guestTimeline(s.recipes, dishes, time, guests) : [];
+  const flow = dishes ? guestSchedule(s.recipes, dishes, time) : null;
 
   const addToMarket = () => {
     const before = s.extras;

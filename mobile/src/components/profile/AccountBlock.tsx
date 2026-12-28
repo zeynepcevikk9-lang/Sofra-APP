@@ -50,7 +50,7 @@ export function AccountBlock() {
                   : 'Henüz yedek yok.'}
           </T>
           <T v="small" muted>
-            Yedekte dolap, plan, liste, fiyatlar, defter, tercihlerin, alerji seçimin ve Fit bilgilerin bulunur.
+            Yedekte dolap, plan, liste, fiyatlar, defter, kendi tariflerin (fotoğrafsız), koleksiyonların, tercihlerin, alerji seçimin ve Fit bilgilerin bulunur.
           </T>
           {account.stamp ? <Button label="Yedeği geri yükle" kind="ghost" disabled={busy} onPress={() => setConfirm('restore')} /> : null}
           <Button label={account.paused ? 'Yeniden yedekle' : 'Şimdi yedekle'} kind="soft" disabled={busy} onPress={() => (account.conflict ? setConfirm('backup') : account.backupNow())} />

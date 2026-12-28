@@ -3,6 +3,7 @@ import { Image, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-nativ
 
 import { RECIPE_PHOTOS } from '@/src/content/photos';
 import type { Recipe } from '@/src/engine';
+import { useOwnPhoto } from '@/src/lib/ownPhotos';
 import { font, useScheme } from '@/src/theme/tokens';
 
 // Fotoğraf yoksa: yemeğin türüne göre zengin bir renk geçişi ve soyut sofra düzeni; küçük karelerde adın baş harfi.
@@ -26,7 +27,8 @@ const seedOf = (id: string) => [...id].reduce((sum, letter) => (sum * 31 + lette
  */
 export function DishArt({ recipe, size = 92, style, plain, lift }: { recipe: Pick<Recipe, 'id' | 'role' | 'emoji'> & { title?: string }; size?: number; style?: StyleProp<ViewStyle>; plain?: boolean; lift?: number }) {
   const dark = useScheme() === 'dark';
-  const photo = RECIPE_PHOTOS[recipe.id];
+  const own = useOwnPhoto(recipe.id);
+  const photo = own ? { source: { uri: own } } : RECIPE_PHOTOS[recipe.id];
   const seed = seedOf(recipe.id);
   const flip = seed % 2 === 0;
   return (

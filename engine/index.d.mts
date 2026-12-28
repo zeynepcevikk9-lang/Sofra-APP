@@ -12,6 +12,8 @@ export type Recipe = {
   /** Porsiyon başına; malzemelerden biri bile kaynaklı değilse null. */
   nutrition: Nutrition | null;
   draft: boolean;
+  /** Kullanıcının yazdığı tarif. */
+  own?: boolean;
 };
 export type StockState = 'available' | 'low' | 'finished';
 export type Shelf = 'buzdolabi' | 'sebzelik' | 'kiler' | 'dondurucu';
@@ -136,3 +138,13 @@ export function notificationPlan(input: { settings: NotifySettings; recipes: Rec
 export function timerNotification(timer: { id: string; recipeId: string; step: number; label: string; endsAt: number }, dish?: string, now?: number): PlannedNotification | null;
 export function hasUserData(state: object | null | undefined): boolean;
 export function backupAction(input: { local: object; remoteStamp: string | null; lastStamp: string | null }): 'upload' | 'restore' | 'none' | 'ask';
+
+export type OwnRecipe = { id: string; title: string; role: Role; servings: number; mins: number; ingredients: [string, string][]; instructions: string[] };
+export const OWN_ROLES: readonly Role[];
+export function isOwnId(id: unknown): boolean;
+export function readOwnRecipe(raw: unknown): OwnRecipe | null;
+export function readOwnRecipes(raw: unknown): OwnRecipe[];
+export function ownToRecipe(own: OwnRecipe): Recipe;
+export function splitIngredient(value: string): [string, string] | null;
+export type SplitRecipe = { title: string; servings: number | null; mins: number | null; ingredients: [string, string][]; instructions: string[]; skipped: string[] };
+export function splitRecipeText(value: string): SplitRecipe;

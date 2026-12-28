@@ -8,7 +8,6 @@ import { T } from '@/src/components/ui';
 import { upcomingPrep } from '@/src/engine';
 import type { PrepTask } from '@/src/engine';
 import { dayName } from '@/src/lib/dates';
-import { RECIPES } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
 
@@ -20,7 +19,7 @@ export function PrepCard({ today, tonight = false }: { today: string; tonight?: 
   const p = usePalette();
   const router = useRouter();
   const s = useStore();
-  const tasks = useMemo(() => upcomingPrep({ recipes: RECIPES, plan: s.plan, pantry: s.pantry, today, people: s.prefs.people }), [s.plan, s.pantry, today, s.prefs.people]);
+  const tasks = useMemo(() => upcomingPrep({ recipes: s.recipes, plan: s.plan, pantry: s.pantry, today, people: s.prefs.people }), [s.recipes, s.plan, s.pantry, today, s.prefs.people]);
   const shown = tonight ? tasks.filter((task) => task.due === today) : tasks;
   const later = tasks.filter((task) => task.due !== today && !s.prepDone.includes(task.id)).length;
   if (!shown.length && !later) return null;

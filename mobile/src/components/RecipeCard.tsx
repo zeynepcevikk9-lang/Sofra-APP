@@ -16,7 +16,7 @@ export const RecipeCard = memo(function RecipeCard({ recipe, showKcal, saved, no
   const p = usePalette();
   const router = useRouter();
   const kcal = showKcal && recipe.nutrition ? kcalText(recipe.nutrition.kcal) : null;
-  const label = [recipe.title, `${recipe.mins} dakika`, kcal && `yaklaşık ${kcal.slice(1)}`, note, recipe.draft && 'taslak', saved && 'kaydedildi'].filter(Boolean).join(', ');
+  const label = [recipe.title, `${recipe.mins} dakika`, kcal && `yaklaşık ${kcal.slice(1)}`, note, recipe.draft && 'taslak', recipe.own && 'senin tarifin', saved && 'kaydedildi'].filter(Boolean).join(', ');
   return (
     <Pressable onPress={() => router.push(`/recipe/${recipe.id}`)} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => [styles.card, { opacity: pressed ? 0.8 : 1 }]}>
       <View>

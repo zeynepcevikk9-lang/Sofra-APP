@@ -17,7 +17,7 @@ import type { IconName } from '@/src/components/ui';
 import { allowedRecipes, cookFromPantry, kidNotes, suggestDinner } from '@/src/engine';
 import type { Menu, Recipe } from '@/src/engine';
 import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
-import { kcalText, RECIPES, recipeById } from '@/src/lib/recipes';
+import { kcalText, recipeById } from '@/src/lib/recipes';
 import { useToday } from '@/src/lib/useToday';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
@@ -64,7 +64,7 @@ function Content() {
   const menu = saved ?? edited ?? suggestion?.menu ?? null;
   const [main, ...sides] = menu ? menuRecipes(menu) : [];
   const cooked = !!main && s.cookLog.some((log) => log.date === today && log.recipeId === main.id);
-  const allowed = useMemo(() => allowedRecipes(RECIPES, s.prefs), [s.prefs]);
+  const allowed = useMemo(() => allowedRecipes(s.recipes, s.prefs), [s.recipes, s.prefs]);
 
   const another = () => {
     if (saved) s.setMenu(today, null);

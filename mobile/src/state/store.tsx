@@ -1,14 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, NOTIFY_DEFAULTS, parseClock, readNotify, sameIngredient, SHELVES } from '@/src/engine';
-import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, NotifySettings, PantryItem, ParsedItem, Plan, Prefs, Price, StockState } from '@/src/engine';
-import { recipeById, RECIPES } from '@/src/lib/recipes';
+import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, NOTIFY_DEFAULTS, parseClock, readNotify, ownToRecipe, readOwnRecipe, readOwnRecipes, sameIngredient, SHELVES } from '@/src/engine';
+import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, NotifySettings, OwnRecipe, PantryItem, ParsedItem, Plan, Prefs, Price, Recipe, StockState } from '@/src/engine';
+import { RECIPES, setOwnRecipes } from '@/src/lib/recipes';
 import { useHydrated } from '@/src/theme/tokens';
 
 export type CookLog = { id: string; recipeId: string; date: string; rating: 'iyi' | 'orta' | 'kotu'; minutes: number | null; note: string };
 export type ExtraItem = { id: string; name: string; note?: string }; // note: misafir sofrasından gelen miktar
 export type Gathering = { id: string; guests: number; time: string; style: GuestStyle; dishes: GuestDishes };
+
+export type Collection = { id: string; name: string; recipeIds: string[] };
 
 export type Profile = { name: string; avatar: string };
 
@@ -28,6 +30,9 @@ export type AppState = {
   prepDone: string[]; // işaretlenen akşamdan hazırlık işleri
   notify: NotifySettings; // cihaza özel; buluta yedeklenmez
   profile: Profile;
+  ownRecipes: OwnRecipe[];
+  collections: Collection[]; // kullanıcının adlandırdığı tarif listeleri
+  recent: string[]; // son bakılan tarifler; cihaza özel, buluta yedeklenmez
 };
 
 export const EMPTY_STATE: AppState = {
@@ -46,6 +51,9 @@ export const EMPTY_STATE: AppState = {
   prepDone: [],
   notify: NOTIFY_DEFAULTS,
   profile: { name: '', avatar: '' },
+  ownRecipes: [],
+  collections: [],
+  recent: [],
 };
 
 const KEY = 'sofra.state.v2';
@@ -57,6 +65,8 @@ const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(
 const isObject = (value: unknown): value is Record<string, any> => !!value && typeof value === 'object' && !Array.isArray(value);
 const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
+const RECENT_MAX = 12;
+const COLLECTION_NAME_MAX = 30;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Bozuk ya da yarım kayıt ekranları çökertmesin: biçimi tutmayan alan ve satır atılır, sağlam olan kalır. */
@@ -69,9 +79,12 @@ function readState(raw: unknown): AppState {
   prefs.allergies = [prefs.allergies].flat().filter(text) as Prefs['allergies'];
   const fit = { ...EMPTY_STATE.fit, ...(isObject(saved.fit) ? saved.fit : {}) };
   for (const key of ['age', 'heightCm', 'weightKg'] as const) fit[key] = String(fit[key] ?? '');
+  const ownRecipes = readOwnRecipes(saved.ownRecipes);
+  const ownIds = new Set(ownRecipes.map((recipe) => recipe.id));
+  const known = (id: string) => ownIds.has(id) || RECIPES.some((recipe) => recipe.id === id);
   const plan: Plan = {};
   for (const [day, menu] of Object.entries(isObject(saved.plan) ? saved.plan : {})) {
-    const dishes = list((menu as any)?.dishes).filter((id) => recipeById(id));
+    const dishes = list((menu as any)?.dishes).filter(known);
     if (DAY_KEY.test(day) && dishes.length) plan[day] = { dishes };
   }
   return {
@@ -100,13 +113,18 @@ function readState(raw: unknown): AppState {
     mealTimes: Object.fromEntries(Object.entries(isObject(saved.mealTimes) ? saved.mealTimes : {}).filter(([day, time]) => DAY_KEY.test(day) && parseClock(time as string) !== null)) as Record<string, string>,
     prepDone: list(saved.prepDone).filter(text),
     notify: readNotify(saved.notify),
+    ownRecipes,
+    collections: list(saved.collections)
+      .filter((entry) => isObject(entry) && text(entry.id) && text(entry.name))
+      .map((entry) => ({ id: entry.id, name: entry.name.slice(0, COLLECTION_NAME_MAX), recipeIds: list(entry.recipeIds).filter(known) })),
+    recent: list(saved.recent).filter(known).slice(0, RECENT_MAX),
     profile: { name: text(saved.profile?.name) ? saved.profile.name.slice(0, NAME_MAX) : '', avatar: text(saved.profile?.avatar) ? saved.profile.avatar : '' },
     gatherings: list(saved.gatherings).flatMap((entry) => {
       if (!isObject(entry) || !text(entry.id)) return [];
       const dishes: GuestDishes = {};
       for (const { key } of COURSES) {
         const id = (entry.dishes as any)?.[key];
-        if (recipeById(id)) dishes[key] = id;
+        if (known(id)) dishes[key] = id;
       }
       if (!Object.keys(dishes).length) return [];
       const guests = Number.isInteger(entry.guests) && entry.guests >= 2 && entry.guests <= 30 ? entry.guests : 6;
@@ -134,6 +152,16 @@ export function migrateV1(old: any): AppState {
 type Store = AppState & {
   /** Cihazdaki veri okunana kadar false. Kişisel içerik ancak true iken çizilir (statik HTML ile uyuşsun diye). */
   ready: boolean;
+  /** Uygulamanın tarifleri ve kullanıcınınkiler. */
+  recipes: Recipe[];
+  /** Ekler ya da aynı kimlikli olanı değiştirir; eksik kayıtta false. */
+  saveOwnRecipe: (recipe: OwnRecipe) => boolean;
+  removeOwnRecipe: (id: string) => void;
+  addRecent: (id: string) => void;
+  addCollection: (name: string, recipeId?: string) => string | null;
+  renameCollection: (id: string, name: string) => void;
+  removeCollection: (id: string) => void;
+  toggleInCollection: (id: string, recipeId: string) => void;
   fitTarget: FitTarget;
   menuContext: MenuContext;
   finishOnboarding: () => void;
@@ -207,21 +235,72 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const edit = useCallback((change: (s: AppState) => Partial<AppState>) => setState((s) => ({ ...s, ...change(s) })), []);
 
   const fitTarget = useMemo(() => calculateFitTarget(state.fit), [state.fit]);
+  const recipes = useMemo(() => {
+    const own = state.ownRecipes.map(ownToRecipe);
+    setOwnRecipes(own); // çocuklar çizilmeden önce
+    return own.length ? [...RECIPES, ...own] : RECIPES;
+  }, [state.ownRecipes]);
   const menuContext = useMemo<MenuContext>(
     () => ({
-      recipes: RECIPES,
+      recipes,
       prefs: state.prefs,
       pantry: state.pantry,
       plan: state.plan,
       liked: [...state.saved, ...state.cookLog.filter((log) => log.rating === 'iyi').map((log) => log.recipeId)],
       disliked: state.cookLog.filter((log) => log.rating === 'kotu').map((log) => log.recipeId),
     }),
-    [state.prefs, state.pantry, state.plan, state.saved, state.cookLog],
+    [recipes, state.prefs, state.pantry, state.plan, state.saved, state.cookLog],
   );
 
   const value: Store = {
     ...state,
     ready,
+    recipes,
+    saveOwnRecipe: (recipe) => {
+      const clean = readOwnRecipe(recipe);
+      if (!clean) return false;
+      edit((s) => ({ ownRecipes: s.ownRecipes.some((r) => r.id === clean.id) ? s.ownRecipes.map((r) => (r.id === clean.id ? clean : r)) : [clean, ...s.ownRecipes] }));
+      return true;
+    },
+    removeOwnRecipe: (id) =>
+      edit((s) => {
+        const keep = (x: string) => x !== id;
+        const plan: Plan = {};
+        for (const [day, menu] of Object.entries(s.plan)) {
+          const dishes = menu.dishes.filter(keep);
+          if (dishes.length) plan[day] = { dishes };
+        }
+        return {
+          ownRecipes: s.ownRecipes.filter((r) => r.id !== id),
+          plan,
+          saved: s.saved.filter(keep),
+          recent: s.recent.filter(keep),
+          collections: s.collections.map((c) => ({ ...c, recipeIds: c.recipeIds.filter(keep) })),
+          gatherings: s.gatherings
+            .map((g) => ({ ...g, dishes: Object.fromEntries(Object.entries(g.dishes).filter(([, dish]) => dish !== id)) as GuestDishes }))
+            .filter((g) => Object.keys(g.dishes).length),
+        };
+      }),
+    addRecent: (id) => setState((s) => (s.recent[0] === id ? s : { ...s, recent: [id, ...s.recent.filter((x) => x !== id)].slice(0, RECENT_MAX) })),
+    addCollection: (name, recipeId) => {
+      const clean = name.trim().slice(0, COLLECTION_NAME_MAX).trim();
+      if (!clean) return null;
+      const old = state.collections.find((c) => c.name.toLocaleLowerCase('tr-TR') === clean.toLocaleLowerCase('tr-TR'));
+      const id = old?.id ?? uid();
+      edit((s) => ({
+        collections: old
+          ? s.collections.map((c) => (c.id === id && recipeId && !c.recipeIds.includes(recipeId) ? { ...c, recipeIds: [recipeId, ...c.recipeIds] } : c))
+          : [...s.collections, { id, name: clean, recipeIds: recipeId ? [recipeId] : [] }],
+      }));
+      return id;
+    },
+    renameCollection: (id, name) => {
+      const clean = name.trim().slice(0, COLLECTION_NAME_MAX).trim();
+      if (clean) edit((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, name: clean } : c)) }));
+    },
+    removeCollection: (id) => edit((s) => ({ collections: s.collections.filter((c) => c.id !== id) })),
+    toggleInCollection: (id, recipeId) =>
+      edit((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, recipeIds: c.recipeIds.includes(recipeId) ? c.recipeIds.filter((x) => x !== recipeId) : [recipeId, ...c.recipeIds] } : c)) })),
     fitTarget,
     menuContext,
     finishOnboarding: () => edit(() => ({ onboarded: true })),
@@ -275,7 +354,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     togglePrep: (id) => edit((s) => ({ prepDone: s.prepDone.includes(id) ? s.prepDone.filter((x) => x !== id) : [...s.prepDone, id].slice(-100) })),
     setNotify: (patch) => edit((s) => ({ notify: { ...s.notify, ...patch } })),
     setProfile: (patch) => edit((s) => ({ profile: { ...s.profile, ...patch } })),
-    replaceState: (raw) => setState((s) => ({ ...readState(raw), notify: s.notify })),
+    replaceState: (raw) => setState((s) => ({ ...readState(raw), notify: s.notify, recent: s.recent })),
     resetAll: () => setState({ ...EMPTY_STATE }),
   };
 
@@ -287,5 +366,5 @@ export function useStore(): Store {
   const hydrated = useHydrated();
   if (!value) throw new Error('StoreProvider eksik');
   // Web'de sayfa parçaları sonradan hydrate olur; o ilk çizim, veri okunmuş olsa bile statik HTML ile aynı kalmalı (React #418).
-  return hydrated ? value : { ...value, ...EMPTY_STATE, ready: false };
+  return hydrated ? value : { ...value, ...EMPTY_STATE, recipes: RECIPES, ready: false };
 }

@@ -6,7 +6,7 @@ import { Notice } from '@/src/components/parts';
 import { T } from '@/src/components/ui';
 import { allowedRecipes, menuNutrition, swapOptions } from '@/src/engine';
 import type { Menu, Recipe } from '@/src/engine';
-import { kcalText, RECIPES, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
+import { kcalText, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { radius } from '@/src/theme/tokens';
 
@@ -66,9 +66,9 @@ export function AllergyWarning({ recipes }: { recipes: Recipe[] }) {
 
 /** Menünün kişi başı kalorisi; eksik varsa hangi yemeğin hesaplanamadığını söyler. Fit kapalıysa boş. */
 export function MenuKcal({ menu }: { menu: Menu }) {
-  const { prefs } = useStore();
+  const { prefs, recipes } = useStore();
   if (!prefs.fitOn) return null;
-  const { total, complete, missing } = menuNutrition(RECIPES, menu);
+  const { total, complete, missing } = menuNutrition(recipes, menu);
   const names = missing.map((x) => recipeById(x)?.title ?? x).join(', ');
   const text = complete ? `Sofra toplamı kişi başı ${kcalText(total.kcal)}` : total.kcal > 0 ? `Hesaplanabilen kısım kişi başı ${kcalText(total.kcal)}. ${names} için kalori hesaplanamadı.` : 'Bu menünün kalorisi hesaplanamadı.';
   return (

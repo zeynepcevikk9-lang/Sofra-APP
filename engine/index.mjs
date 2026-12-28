@@ -11,6 +11,7 @@ export * from './kids.mjs';
 export * from './menu.mjs';
 export * from './notify.mjs';
 export * from './nutrition.mjs';
+export * from './own.mjs';
 export * from './pantry.mjs';
 export * from './prep.mjs';
 export * from './recipe-source.mjs';

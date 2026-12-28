@@ -4,13 +4,13 @@ import { AppState } from 'react-native';
 
 import { notificationPlan, timerNotification } from '@/src/engine';
 import { cancelByPrefix, cancelNotification, getPermission, listenNotificationTaps, notificationsSupported, scheduleNotification } from '@/src/lib/notify';
-import { recipeById, RECIPES } from '@/src/lib/recipes';
+import { recipeById } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { useTimers } from '@/src/state/timers';
 
 /** Ayar ya da veri değiştikçe telefondaki bekleyen bildirimleri yeniden kurar. Ekrana bir şey çizmez. */
 export function NotificationSync() {
-  const { ready, notify, plan, pantry, prefs, prepDone } = useStore();
+  const { ready, notify, plan, pantry, prefs, prepDone, recipes } = useStore();
   const { timers } = useTimers();
   const router = useRouter();
   const [wake, setWake] = useState(0);
@@ -36,10 +36,10 @@ export function NotificationSync() {
     run(async () => {
       await cancelByPrefix('sofra-plan-');
       if ((await getPermission()) !== 'granted') return;
-      const list = notificationPlan({ settings: notify, recipes: RECIPES, plan, pantry, people: prefs.people, prepDone, allergies: prefs.allergies });
+      const list = notificationPlan({ settings: notify, recipes, plan, pantry, people: prefs.people, prepDone, allergies: prefs.allergies });
       for (const item of list) await scheduleNotification(item);
     });
-  }, [ready, notify, plan, pantry, prefs.people, prefs.allergies, prepDone, wake]);
+  }, [ready, notify, plan, pantry, prefs.people, prefs.allergies, prepDone, recipes, wake]);
 
   // Yalnız bu oturumda kurulup kaldırılanlar iptal edilir: uygulama kapanıp açılırsa bekleyen alarm yine çalsın.
   useEffect(() => {

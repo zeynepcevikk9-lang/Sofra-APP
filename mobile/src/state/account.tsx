@@ -31,8 +31,8 @@ const META = 'sofra.cloud';
 const TABLE = 'user_state';
 const Ctx = createContext<Account | null>(null);
 
-/** Buluta giden alanlar: bildirim ayarları cihaza özeldir. */
-const snapshot = (s: AppState) => Object.fromEntries((Object.keys(EMPTY_STATE) as (keyof AppState)[]).filter((key) => key !== 'notify').map((key) => [key, s[key]])) as Omit<AppState, 'notify'>;
+/** Buluta giden alanlar: bildirim ayarları ve son bakılanlar cihaza özeldir. */
+const snapshot = (s: AppState) => Object.fromEntries((Object.keys(EMPTY_STATE) as (keyof AppState)[]).filter((key) => key !== 'notify' && key !== 'recent').map((key) => [key, s[key]])) as Omit<AppState, 'notify' | 'recent'>;
 
 const readMeta = async (): Promise<Meta | null> => {
   try {

@@ -4,7 +4,7 @@
  */
 export function hasUserData(state) {
   if (!state) return false;
-  return !!(state.onboarded || state.pantry?.length || state.saved?.length || state.cookLog?.length || Object.keys(state.plan ?? {}).length || state.extras?.length || state.gatherings?.length || Object.keys(state.prices ?? {}).length);
+  return !!(state.onboarded || state.pantry?.length || state.saved?.length || state.cookLog?.length || Object.keys(state.plan ?? {}).length || state.extras?.length || state.gatherings?.length || state.ownRecipes?.length || state.collections?.length || Object.keys(state.prices ?? {}).length);
 }
 
 /** 'upload' | 'restore' | 'none' | 'ask' */

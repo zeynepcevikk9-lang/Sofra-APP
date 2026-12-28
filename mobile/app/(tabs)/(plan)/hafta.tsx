@@ -12,7 +12,7 @@ import { SofraSaati } from '@/src/components/SofraSaati';
 import { BackLink, Button, IconButton, SearchRow, Skeleton, T } from '@/src/components/ui';
 import { allowedRecipes, menuNutrition, searchRecipes, suggestWeek } from '@/src/engine';
 import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
-import { kcalText, RECIPES, recipeById } from '@/src/lib/recipes';
+import { kcalText, recipeById } from '@/src/lib/recipes';
 import { useToday } from '@/src/lib/useToday';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
@@ -133,12 +133,12 @@ function Content() {
 
 function DayRow({ day, today, first, onPress }: { day: string; today: string; first: boolean; onPress: () => void }) {
   const p = usePalette();
-  const { plan, prefs } = useStore();
+  const { plan, prefs, recipes } = useStore();
   const menu = plan[day];
   const [main, ...sides] = menu ? menuRecipes(menu) : [];
   const isToday = day === today;
   const past = day < today;
-  const kcal = menu && prefs.fitOn ? menuNutrition(RECIPES, menu) : null;
+  const kcal = menu && prefs.fitOn ? menuNutrition(recipes, menu) : null;
   const meta = main ? [`${main.mins} dk`, kcal ? (kcal.complete ? kcalText(kcal.total.kcal) : 'kalori eksik') : null].filter(Boolean).join(' · ') : '';
   const sideText = sides.map((dish) => dish.title).join(', ');
   return (
@@ -253,9 +253,9 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
 const PAGE = 30;
 
 function AddDish({ taken, onPick }: { taken: string[]; onPick: (id: string) => void }) {
-  const { prefs } = useStore();
+  const { prefs, recipes } = useStore();
   const [query, setQuery] = useState('');
-  const allowed = useMemo(() => allowedRecipes(RECIPES, prefs).filter((recipe) => !taken.includes(recipe.id)), [prefs, taken]);
+  const allowed = useMemo(() => allowedRecipes(recipes, prefs).filter((recipe) => !taken.includes(recipe.id)), [recipes, prefs, taken]);
   const found = query.trim() ? searchRecipes(allowed, query) : allowed;
   if (!allowed.length) {
     return (
@@ -267,7 +267,7 @@ function AddDish({ taken, onPick }: { taken: string[]; onPick: (id: string) => v
   return (
     <>
       <SearchRow value={query} onChange={setQuery} placeholder="Yemek ya da malzeme ara" />
-      {found.length ? null : <T muted>{searchRecipes(RECIPES, query).length ? 'Bulduğumuz tarifler ya bu menüde ya da sevmediklerin arasında.' : 'Bu aramaya uyan tarif yok.'}</T>}
+      {found.length ? null : <T muted>{searchRecipes(recipes, query).length ? 'Bulduğumuz tarifler ya bu menüde ya da sevmediklerin arasında.' : 'Bu aramaya uyan tarif yok.'}</T>}
       {found.slice(0, PAGE).map((recipe) => (
         <DishRow key={recipe.id} recipe={recipe} hint="Menüye ekler" onPress={() => onPick(recipe.id)} />
       ))}

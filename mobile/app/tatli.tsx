@@ -9,7 +9,7 @@ import { PhotoCard, Rail } from '@/src/components/Rail';
 import { Chip, Empty, IconButton, SwitchRow, T } from '@/src/components/ui';
 import { allowedRecipes } from '@/src/engine';
 import { DESSERT_KINDS, DessertKind, isKind, isLight, LIGHT_KCAL } from '@/src/lib/desserts';
-import { kcalText, RECIPES, recipeById } from '@/src/lib/recipes';
+import { kcalText, recipeById } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { useScheme } from '@/src/theme/tokens';
@@ -22,12 +22,12 @@ export default function Desserts() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const dark = useScheme() === 'dark';
-  const { ready, prefs } = useStore();
+  const { ready, prefs, recipes } = useStore();
   const [kind, setKind] = useState<DessertKind | 'hepsi'>('hepsi');
   const [light, setLight] = useState(false);
   const bg = dark ? '#21171A' : '#FBF1EC';
 
-  const pool = useMemo(() => (ready ? allowedRecipes(RECIPES, prefs) : RECIPES).filter((r) => r.role === 'tatli'), [ready, prefs]);
+  const pool = useMemo(() => (ready ? allowedRecipes(recipes, prefs) : recipes).filter((r) => r.role === 'tatli'), [ready, prefs, recipes]);
   const list = pool.filter((r) => (kind === 'hepsi' || isKind(r, kind)) && (!light || isLight(r)));
   if (light) list.sort((a, b) => a.nutrition!.kcal - b.nutrition!.kcal);
   const hero = recipeById('recipe_kazandibi')!;

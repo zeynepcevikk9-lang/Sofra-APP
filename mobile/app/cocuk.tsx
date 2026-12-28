@@ -8,7 +8,6 @@ import { Notice, Segmented } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { BackLink, Skeleton, T } from '@/src/components/ui';
 import { allowedRecipes, kidNotes } from '@/src/engine';
-import { RECIPES } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
@@ -26,18 +25,18 @@ const AGES = [
 export default function Kids() {
   const p = usePalette();
   const router = useRouter();
-  const { ready, prefs, setPrefs } = useStore();
+  const { ready, prefs, setPrefs, recipes } = useStore();
   const age = prefs.kidAge;
   const list = useMemo(
     () =>
       age
-        ? allowedRecipes(RECIPES, prefs)
+        ? allowedRecipes(recipes, prefs)
             .filter((r) => (r.role === 'ana' || r.role === 'corba') && r.mins <= 45)
             .map((recipe) => ({ recipe, notes: kidNotes(recipe, age) }))
             .filter((row) => row.notes.length && !row.notes.some((n) => n.kind === 'verme'))
             .slice(0, 16)
         : [],
-    [age, prefs],
+    [age, prefs, recipes],
   );
 
   return (

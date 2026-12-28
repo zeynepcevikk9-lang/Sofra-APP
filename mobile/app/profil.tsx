@@ -18,6 +18,7 @@ import { BackLink, Button, Chip, SectionRow, Skeleton, Stepper, T } from '@/src/
 import { findIngredient } from '@/src/engine';
 import type { Allergen, Prefs } from '@/src/engine';
 import { fromKey, shortDate } from '@/src/lib/dates';
+import { clearOwnPhotos } from '@/src/lib/ownPhotos';
 import { suggestIngredients } from '@/src/lib/pantry';
 import { ALLERGEN_LABEL, capitalize, recipeById } from '@/src/lib/recipes';
 import { shareFeedback, shareText } from '@/src/lib/share';
@@ -84,11 +85,11 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
   const account = useAccount();
   const timers = useTimers();
   const theme = useContext(ThemeContext);
-  const [open, setOpen] = useState<'saved' | 'log' | 'about' | null>(null);
+  const [open, setOpen] = useState<'saved' | 'own' | 'collections' | 'recent' | 'log' | 'about' | null>(null);
   const [disliked, setDisliked] = useState('');
   const [deleting, setDeleting] = useState(false);
   const { prefs } = s;
-  const toggleOpen = (key: 'saved' | 'log' | 'about') => () => setOpen(open === key ? null : key);
+  const toggleOpen = (key: NonNullable<typeof open>) => () => setOpen(open === key ? null : key);
 
   const toggleDislike = (key: string) => {
     s.setPrefs({ dislikes: prefs.dislikes.includes(key) ? prefs.dislikes.filter((x) => x !== key) : [...prefs.dislikes, key] });
@@ -112,6 +113,7 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
     if (account.user) await account.signOut();
     for (const timer of timers.timers) timers.remove(timer.id);
     s.resetAll();
+    await clearOwnPhotos().catch(() => {});
     theme?.setPref('system');
     // Eski sürüm kaydı ve ekranların kendi küçük kayıtları da silinsin; ana kaydı mağaza boş olarak yazar.
     const keys = await AsyncStorage.getAllKeys().catch(() => [] as readonly string[]);
@@ -120,6 +122,8 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
   };
 
   const saved = s.saved.flatMap((id) => recipeById(id) ?? []);
+  const own = s.recipes.filter((recipe) => recipe.own);
+  const recent = s.recent.flatMap((id) => recipeById(id) ?? []);
 
   return (
     <>
@@ -129,6 +133,22 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
       <SectionRow title="Mutfağım" />
       <Collapse title={`Kaydettiğim tarifler (${saved.length})`} open={open === 'saved'} onToggle={toggleOpen('saved')}>
         {saved.length ? saved.map((recipe) => <DishRow key={recipe.id} recipe={recipe} onPress={() => router.push(`/recipe/${recipe.id}`)} />) : <T muted>Bir tarifin sayfasındaki kalbe dokununca burada birikir.</T>}
+      </Collapse>
+      <Collapse title={`Kendi tariflerim (${own.length})`} open={open === 'own'} onToggle={toggleOpen('own')}>
+        {own.map((recipe) => (
+          <DishRow key={recipe.id} recipe={recipe} onPress={() => router.push(`/recipe/${recipe.id}`)} />
+        ))}
+        <TextButton icon="add" label="Kendi tarifini ekle" onPress={() => router.push('/tarif-yaz')} />
+      </Collapse>
+      <Collapse title={`Koleksiyonlarım (${s.collections.length})`} open={open === 'collections'} onToggle={toggleOpen('collections')}>
+        {s.collections.length ? (
+          s.collections.map((c) => <TextButton key={c.id} icon="albums-outline" label={`${c.name} (${c.recipeIds.length})`} onPress={() => router.push({ pathname: '/tarifler', params: { liste: c.id } })} style={{ alignSelf: 'stretch' }} />)
+        ) : (
+          <T muted>Bir tarifin sayfasında “Koleksiyon”a dokunup “Ramazan” ya da “Misafirlik” gibi listeler kurabilirsin.</T>
+        )}
+      </Collapse>
+      <Collapse title={`Son baktıklarım (${recent.length})`} open={open === 'recent'} onToggle={toggleOpen('recent')}>
+        {recent.length ? recent.map((recipe) => <DishRow key={recipe.id} recipe={recipe} onPress={() => router.push(`/recipe/${recipe.id}`)} />) : <T muted>Açtığın tarifler burada görünür.</T>}
       </Collapse>
       <Collapse title={`Mutfak defterim (${s.cookLog.length})`} open={open === 'log'} onToggle={toggleOpen('log')}>
         {s.cookLog.length ? (
@@ -222,7 +242,11 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
 
       <SectionRow title="Verilerin" />
       <T muted>{account.user ? 'Yazdıkların bu cihazda durur ve hesabına yedeklenir.' : 'Yazdıkların yalnız bu cihazda durur.'}</T>
+      <T v="small" muted>
+        Dışa aktarmaya ve yedeğe tariflerinin fotoğrafları girmez.
+      </T>
       <View style={{ marginTop: 6 }}>
+        <TextButton icon="lock-closed-outline" label="Gizlilik: neler saklanır, neler gönderilir" onPress={() => router.push('/gizlilik')} />
         <TextButton icon="download-outline" label="Verilerimi metin olarak dışa aktar" onPress={exportData} />
         <TextButton icon="trash-outline" tone="danger" label="Her şeyi sil" onPress={() => setDeleting(true)} />
       </View>
@@ -230,7 +254,7 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
       <View style={{ marginTop: 24 }}>
         <Collapse title="Hakkında ve kaynaklar" open={open === 'about'} onToggle={toggleOpen('about')}>
           <View style={{ gap: 12 }}>
-            <T>Tarifleri kendimiz yazdık. Hepsi taslak: mutfakta denenip düzeltildikçe bu işaret kalkacak.</T>
+            <T>Uygulamadaki tarifleri kendimiz yazdık. Hepsi taslak: mutfakta denenip düzeltildikçe bu işaret kalkacak.</T>
             <T>Besin değerleri USDA FoodData Central verileriyle malzemelerden hesaplanır ve yaklaşıktır. Pişirme kaybı ve marka farkı dahil değildir.</T>
             <T>Market fiyatları yalnız senin yazdıklarındır. Sofra’nın hiçbir marketle ortaklığı yoktur.</T>
             <T>Sofra tıbbi ya da beslenme danışmanlığı vermez.</T>
@@ -243,7 +267,7 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
 
       <Sheet visible={deleting} onClose={() => setDeleting(false)} title="Her şey silinsin mi?">
         <View style={{ gap: 12 }}>
-          <T>Dolabın, planın, listen, fiyatların, kaydettiğin tarifler ve mutfak defterin bu cihazdan silinir. Geri alınamaz.{account.user ? ' Hesabından çıkış yapılır; buluttaki yedek silinmez, onu Hesap bölümünden silebilirsin.' : ''}</T>
+          <T>Dolabın, planın, listen, fiyatların, kendi tariflerin ve fotoğrafları, koleksiyonların, kaydettiğin tarifler ve mutfak defterin bu cihazdan silinir. Geri alınamaz.{account.user ? ' Hesabından çıkış yapılır; buluttaki yedek silinmez, onu Hesap bölümünden silebilirsin.' : ''}</T>
           <Button label="Evet, hepsini sil" kind="accent" onPress={deleteAll} style={{ marginTop: 8 }} />
           <Button label="Vazgeç" kind="ghost" onPress={() => setDeleting(false)} />
         </View>

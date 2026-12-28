@@ -22,7 +22,7 @@ function sumAmounts(entries) {
   for (const { text, factor } of entries) {
     const amount = parseAmount(text);
     if (!amount) {
-      if (!texts.includes(text)) texts.push(text);
+      if (text && !texts.includes(text)) texts.push(text);
       continue;
     }
     // Aralıkta üst sınır alınır; eksik kalmasın.

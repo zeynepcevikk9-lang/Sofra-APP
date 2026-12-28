@@ -1,4 +1,4 @@
-// OTOMATİK KOPYA: SOFRA-SAFETY-V1.mjs — elle düzenleme, `npm run sync-engine` ile yenile.
+// OTOMATİK KOPYA: engine/safety.mjs. Elle düzenleme; `npm run sync-engine` ile yenile.
 /**
  * Tarif güvenliği için deterministik profil ve değerlendirme yardımcıları.
  *

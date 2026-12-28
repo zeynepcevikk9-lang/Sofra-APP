@@ -1,4 +1,4 @@
-// OTOMATİK KOPYA: SOFRA-FIT-V1.mjs — elle düzenleme, `npm run sync-engine` ile yenile.
+// OTOMATİK KOPYA: engine/fit.mjs. Elle düzenleme; `npm run sync-engine` ile yenile.
 /**
  * Sofra Fit profilinin provider-neutral sözleşmesi.
  *

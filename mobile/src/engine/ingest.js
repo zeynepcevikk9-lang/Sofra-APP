@@ -1,57 +1,51 @@
-// OTOMATİK KOPYA: SOFRA-INGEST-V1.mjs — elle düzenleme, `npm run sync-engine` ile yenile.
-/** Deterministic pantry-note parser; model-assisted parsing can replace this behind the same shape. */
+// OTOMATİK KOPYA: engine/ingest.mjs. Elle düzenleme; `npm run sync-engine` ile yenile.
+/**
+ * "6 yumurta aldım, peynir azaldı" gibi bir notu dolap önizlemesine çevirir.
+ * Kaydetmez: kullanıcı önizlemeyi onaylamadan dolap değişmez. Miktar uydurmaz.
+ */
+import { detectIngredient, findIngredient, foldText } from './ingredients.js';
 
-const terms = [
-  ['yumurta', '🥚', ['yumurta', 'yumurtalar']], ['patates', '🥔', ['patates', 'patatesler']], ['peynir', '🧀', ['peynir', 'peynirler']], ['süt', '🥛', ['süt', 'sut']],
-  ['domates', '🍅', ['domates', 'domatesler']], ['soğan', '🧅', ['soğan', 'sogan', 'soğanlar']], ['yoğurt', '🥣', ['yoğurt', 'yogurt', 'yoğurtlar']], ['elma', '🍎', ['elma', 'elmalar']],
-  ['marul', '🥬', ['marul', 'marullar']], ['pirinç', '🍚', ['pirinç', 'pirinc']], ['makarna', '🍝', ['makarna', 'spagetti', 'spaghetti']], ['biber', '🫑', ['biber', 'biberler']],
-  ['salça', '🥫', ['salça', 'salca']], ['tavuk', '🍗', ['tavuk', 'tavuk eti']], ['mantar', '🍄', ['mantar', 'mantarlar']], ['roka', '🥬', ['roka', 'rokalar']],
-  ['patlıcan', '🍆', ['patlıcan', 'patlican', 'patlıcanlar']],
-];
-
-function normalize(value) {
-  return String(value || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/İ/g, 'i').trim();
-}
-
-function canonicalTerm(value) {
-  const normalized = normalize(value);
-  return terms.find(([, , aliases]) => aliases.some((alias) => normalized === normalize(alias) || normalized.includes(`${normalize(alias)} `)))?.[0] || normalized;
-}
+const UNITS = { kg: 'kg', kilo: 'kg', g: 'g', gr: 'g', gram: 'g', adet: 'adet', tane: 'adet', litre: 'l', l: 'l', ml: 'ml', paket: 'paket', kutu: 'kutu', demet: 'demet', bag: 'demet', sise: 'şişe', kavanoz: 'kavanoz', dilim: 'dilim', dis: 'diş' };
+const WORD_NUMBERS = { yarim: 0.5, bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 };
 
 function statusFor(chunk) {
-  return /\b(bitti|tükendi|yok)\b/i.test(chunk) ? 'finished' : /\b(azaldı|azald|az)\b/i.test(chunk) ? 'low' : 'available';
+  const text = foldText(chunk);
+  if (/(^| )(bitti|bitmis|tukendi|kalmadi|yok)( |$)/.test(text)) return 'finished';
+  if (/(^| )(azaldi|azalmis|az|biraz)( |$)/.test(text)) return 'low';
+  return 'available';
 }
 
-function quantityFor(chunk, term) {
-  const match = chunk.match(/\b(\d+(?:[,.]\d+)?)\s*(kg|kilo|gram|g|adet|litre|l|paket|kutu|demet)\b/i);
-  if (match) {
-    const unit = { kilo: 'kg', gram: 'g', litre: 'l' }[match[2].toLocaleLowerCase('tr-TR')] || match[2].toLocaleLowerCase('tr-TR');
-    return { text: `${match[1].replace(',', '.')} ${unit}`, value: Number(match[1].replace(',', '.')), unit };
-  }
-  const number = chunk.match(/\b\d+(?:[,.]\d+)?\b/)?.[0];
-  return number ? { text: `${number.replace(',', '.')} adet`, value: Number(number.replace(',', '.')), unit: 'adet' } : { text: null, value: null, unit: null };
+export function parseQuantityText(value) {
+  const text = foldText(value).replace(/(\d),(\d)/g, '$1.$2');
+  const match = text.match(/(?:^| )(\d+(?:\.\d+)?|yarim|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on)(?: ?([a-z]+))?/);
+  if (!match) return { text: null, value: null, unit: null };
+  const number = WORD_NUMBERS[match[1]] ?? Number(match[1]);
+  const unit = UNITS[match[2]] ?? 'adet';
+  return { text: `${String(number).replace('.', ',')} ${unit}`, value: number, unit };
 }
 
-export function canonicalizeIngredient(value) { return canonicalTerm(value); }
-export function parseQuantityText(value) { return quantityFor(String(value || ''), ''); }
+export function canonicalizeIngredient(value) {
+  return findIngredient(value)?.name ?? detectIngredient(value)?.name ?? foldText(value);
+}
 
 export function parsePantryNote(text) {
   const value = String(text || '').trim();
   if (!value) return { items: [], unparsed_text: '' };
-  const chunks = value.replace(/[;]/g, ',').split(/(?<!\d),(?!\d)|\s+ve\s+/i).map((chunk) => chunk.trim()).filter(Boolean);
+  // Ondalık virgülü (1,5 kg) ayırıcı virgülden korur.
+  const chunks = value.replace(/(\d),(?=\d)/g, '$1.').split(/[;\n,]|\s+ve\s+/i).map((chunk) => chunk.trim()).filter(Boolean);
   const items = [];
-  const parsedChunks = [];
+  const unparsed = [];
   for (const chunk of chunks) {
-    const normalized = normalize(chunk);
-    const match = terms.find(([, , aliases]) => aliases.some((alias) => normalized.includes(normalize(alias))));
-    if (!match) continue;
-    const [term, emoji] = match;
-    const existing = items.find((item) => item.canonical_name === term);
-    const quantity = quantityFor(chunk, term);
-    const item = { canonical_name: term, display_name: term, emoji, quantity_text: quantity.text, quantity_value: quantity.value, quantity_unit: quantity.unit, stock_state: statusFor(chunk), confidence: 1 };
+    const found = detectIngredient(chunk);
+    if (!found) {
+      unparsed.push(chunk);
+      continue;
+    }
+    const quantity = parseQuantityText(chunk);
+    const item = { canonical_name: found.name, display_name: found.name, emoji: found.emoji, quantity_text: quantity.text, quantity_value: quantity.value, quantity_unit: quantity.unit, stock_state: statusFor(chunk) };
+    const existing = items.find((entry) => entry.canonical_name === found.name);
     if (existing) Object.assign(existing, item);
     else items.push(item);
-    parsedChunks.push(chunk);
   }
-  return { items, unparsed_text: chunks.filter((chunk) => !parsedChunks.includes(chunk)).join(', ') };
+  return { items, unparsed_text: unparsed.join(', ') };
 }

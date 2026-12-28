@@ -1,0 +1,50 @@
+/**
+ * "6 yumurta aldım, peynir azaldı" gibi bir notu dolap önizlemesine çevirir.
+ * Kaydetmez: kullanıcı önizlemeyi onaylamadan dolap değişmez. Miktar uydurmaz.
+ */
+import { detectIngredient, findIngredient, foldText } from './ingredients.mjs';
+
+const UNITS = { kg: 'kg', kilo: 'kg', g: 'g', gr: 'g', gram: 'g', adet: 'adet', tane: 'adet', litre: 'l', l: 'l', ml: 'ml', paket: 'paket', kutu: 'kutu', demet: 'demet', bag: 'demet', sise: 'şişe', kavanoz: 'kavanoz', dilim: 'dilim', dis: 'diş' };
+const WORD_NUMBERS = { yarim: 0.5, bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 };
+
+function statusFor(chunk) {
+  const text = foldText(chunk);
+  if (/(^| )(bitti|bitmis|tukendi|kalmadi|yok)( |$)/.test(text)) return 'finished';
+  if (/(^| )(azaldi|azalmis|az|biraz)( |$)/.test(text)) return 'low';
+  return 'available';
+}
+
+export function parseQuantityText(value) {
+  const text = foldText(value).replace(/(\d),(\d)/g, '$1.$2');
+  const match = text.match(/(?:^| )(\d+(?:\.\d+)?|yarim|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on)(?: ?([a-z]+))?/);
+  if (!match) return { text: null, value: null, unit: null };
+  const number = WORD_NUMBERS[match[1]] ?? Number(match[1]);
+  const unit = UNITS[match[2]] ?? 'adet';
+  return { text: `${String(number).replace('.', ',')} ${unit}`, value: number, unit };
+}
+
+export function canonicalizeIngredient(value) {
+  return findIngredient(value)?.name ?? detectIngredient(value)?.name ?? foldText(value);
+}
+
+export function parsePantryNote(text) {
+  const value = String(text || '').trim();
+  if (!value) return { items: [], unparsed_text: '' };
+  // Ondalık virgülü (1,5 kg) ayırıcı virgülden korur.
+  const chunks = value.replace(/(\d),(?=\d)/g, '$1.').split(/[;\n,]|\s+ve\s+/i).map((chunk) => chunk.trim()).filter(Boolean);
+  const items = [];
+  const unparsed = [];
+  for (const chunk of chunks) {
+    const found = detectIngredient(chunk);
+    if (!found) {
+      unparsed.push(chunk);
+      continue;
+    }
+    const quantity = parseQuantityText(chunk);
+    const item = { canonical_name: found.name, display_name: found.name, emoji: found.emoji, quantity_text: quantity.text, quantity_value: quantity.value, quantity_unit: quantity.unit, stock_state: statusFor(chunk) };
+    const existing = items.find((entry) => entry.canonical_name === found.name);
+    if (existing) Object.assign(existing, item);
+    else items.push(item);
+  }
+  return { items, unparsed_text: unparsed.join(', ') };
+}

@@ -10,7 +10,7 @@ import { useTimers } from '@/src/state/timers';
 
 /** Ayar ya da veri değiştikçe telefondaki bekleyen bildirimleri yeniden kurar. Ekrana bir şey çizmez. */
 export function NotificationSync() {
-  const { ready, notify, plan, pantry, prefs, prepDone, recipes } = useStore();
+  const { ready, notify, plan, pantry, prefs, mealPeople, prepDone, recipes } = useStore();
   const { timers } = useTimers();
   const router = useRouter();
   const [wake, setWake] = useState(0);
@@ -36,10 +36,10 @@ export function NotificationSync() {
     run(async () => {
       await cancelByPrefix('sofra-plan-');
       if ((await getPermission()) !== 'granted') return;
-      const list = notificationPlan({ settings: notify, recipes, plan, pantry, people: prefs.people, prepDone, allergies: prefs.allergies });
+      const list = notificationPlan({ settings: notify, recipes, plan, pantry, people: prefs.people, peopleByDay: mealPeople, prepDone, allergies: prefs.allergies });
       for (const item of list) await scheduleNotification(item);
     });
-  }, [ready, notify, plan, pantry, prefs.people, prefs.allergies, prepDone, recipes, wake]);
+  }, [ready, notify, plan, pantry, prefs.people, prefs.allergies, mealPeople, prepDone, recipes, wake]);
 
   // Yalnız bu oturumda kurulup kaldırılanlar iptal edilir: uygulama kapanıp açılırsa bekleyen alarm yine çalsın.
   useEffect(() => {

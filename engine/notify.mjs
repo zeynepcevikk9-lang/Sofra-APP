@@ -30,7 +30,7 @@ const at = (day, time) => {
 };
 const upper = (text) => text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1);
 
-export function notificationPlan({ settings, recipes, plan = {}, pantry = [], people, prepDone = [], allergies = [], now = new Date(), days = 14 }) {
+export function notificationPlan({ settings, recipes, plan = {}, pantry = [], people, peopleByDay, prepDone = [], allergies = [], now = new Date(), days = 14 }) {
   const list = [];
   const add = (kind, day, time, title, body, path) => {
     const when = at(day, time);
@@ -49,7 +49,7 @@ export function notificationPlan({ settings, recipes, plan = {}, pantry = [], pe
 
   if (settings.prep) {
     const byDay = new Map();
-    for (const task of upcomingPrep({ recipes, plan, pantry, people, today: dayFrom(now, 0), days })) {
+    for (const task of upcomingPrep({ recipes, plan, pantry, people, peopleByDay, today: dayFrom(now, 0), days })) {
       if (task.optional || prepDone.includes(task.id)) continue;
       byDay.set(task.due, [...(byDay.get(task.due) ?? []), `${task.title} (${task.dish})`]);
     }

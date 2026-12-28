@@ -40,6 +40,8 @@ export function buildRecipe(draft: unknown): Recipe;
 export function allowedRecipes(recipes: Recipe[], prefs: Prefs): Recipe[];
 /** O günün akşam menüsü: 1 ana yemek + 1-2 uyumlu eşlikçi. Uygun tarif yoksa null. Aynı girdi ve seed → aynı sonuç. */
 export function suggestDinner(ctx: MenuContext, dateKey: string): { menu: Menu; reason: Reason } | null;
+/** Ana yemeğin yanına 1-2 uyumlu eşlikçinin kimlikleri. */
+export function suggestSides(ctx: MenuContext, dateKey: string, mainId: string): string[];
 /** Yalnız verilen günleri doldurur; ctx.plan'daki dolu günlere dokunmaz. Çeşit kuralları uygular. */
 export function suggestWeek(ctx: MenuContext, dateKeys: string[]): Plan;
 /** Menüdeki tek yemeği aynı görevdeki başka biriyle değiştirme seçenekleri (en uygun önce). */
@@ -56,7 +58,7 @@ export type ShoppingItem = {
   pantryNote: string | null;       // "Dolabında: 2 adet"
 };
 export type ShoppingSection = { key: string; label: string; emoji: string; items: ShoppingItem[] };
-export function buildShoppingList(input: { recipes: Recipe[]; plan: Plan; dateKeys: string[]; pantry: PantryItem[]; people: number }): { sections: ShoppingSection[]; maybeHave: ShoppingItem[]; staples: ShoppingItem[] };
+export function buildShoppingList(input: { recipes: Recipe[]; plan: Plan; dateKeys: string[]; pantry: PantryItem[]; people: number; peopleByDay?: Record<string, number> }): { sections: ShoppingSection[]; maybeHave: ShoppingItem[]; staples: ShoppingItem[] };
 export type Price = { price: number; packText: string; store: string; date: string }; // kullanıcının kendi girdiği fiyat
 /** Bilinmeyen fiyat 0 sayılmaz; kaç ürünün fiyatı bilindiği ayrıca döner. 45 günden eski fiyat 'stale'. */
 export function estimateBasket(names: string[], prices: Record<string, Price>, now?: Date): { total: number; known: number; count: number; stale: string[] };
@@ -126,7 +128,7 @@ export type PrepAction = { kind: PrepKind; recipeId: string; dish: string; title
 export function prepActions(recipe: Recipe, pantry?: PantryItem[], people?: number): PrepAction[];
 /** `due` işin yapılacağı akşam; `id` işaretleme anahtarı. */
 export type PrepTask = PrepAction & { id: string; mealDate: string; due: string };
-export function upcomingPrep(input: { recipes: Recipe[]; plan: Plan; pantry?: PantryItem[]; today: string; days?: number; people?: number }): PrepTask[];
+export function upcomingPrep(input: { recipes: Recipe[]; plan: Plan; pantry?: PantryItem[]; today: string; days?: number; people?: number; peopleByDay?: Record<string, number> }): PrepTask[];
 
 export type NotifySettings = { dinner: boolean; dinnerTime: string; prep: boolean; prepTime: string; timer: boolean; expiry: boolean };
 export const NOTIFY_DEFAULTS: NotifySettings;
@@ -134,7 +136,7 @@ export const EXPIRY_TIME: string;
 export function readNotify(raw: unknown): NotifySettings;
 /** `at` yerel zamana göre epoch ms; `path` dokununca açılacak ekran. */
 export type PlannedNotification = { id: string; kind: 'dinner' | 'prep' | 'expiry' | 'timer'; at: number; title: string; body: string; path: string };
-export function notificationPlan(input: { settings: NotifySettings; recipes: Recipe[]; plan?: Plan; pantry?: PantryItem[]; people?: number; prepDone?: string[]; allergies?: Allergen[]; now?: Date; days?: number }): PlannedNotification[];
+export function notificationPlan(input: { settings: NotifySettings; recipes: Recipe[]; plan?: Plan; pantry?: PantryItem[]; people?: number; peopleByDay?: Record<string, number>; prepDone?: string[]; allergies?: Allergen[]; now?: Date; days?: number }): PlannedNotification[];
 export function timerNotification(timer: { id: string; recipeId: string; step: number; label: string; endsAt: number }, dish?: string, now?: number): PlannedNotification | null;
 export function hasUserData(state: object | null | undefined): boolean;
 export function backupAction(input: { local: object; remoteStamp: string | null; lastStamp: string | null }): 'upload' | 'restore' | 'none' | 'ask' | 'paused';

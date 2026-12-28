@@ -4,6 +4,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SearchField } from '@/src/components/parts';
+import { CuisineRail } from '@/src/components/CuisineRail';
 import { CollectionBar } from '@/src/components/CollectionBar';
 import { hasPhoto } from '@/src/components/DishArt';
 import { RecipeCard } from '@/src/components/RecipeCard';
@@ -11,6 +12,7 @@ import { PhotoCard, Rail } from '@/src/components/Rail';
 import { Button, Chip, Empty, T } from '@/src/components/ui';
 import { allowedRecipes, cookFromPantry, searchRecipes } from '@/src/engine';
 import type { Recipe } from '@/src/engine';
+import { CUISINES, CuisineKey, inCuisine } from '@/src/lib/cuisine';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
@@ -45,7 +47,8 @@ export default function Recipes() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { ready, prefs, pantry, saved, menuContext, recipes, collections, recent } = useStore();
-  const params = useLocalSearchParams<{ q?: string; filtre?: string; liste?: string }>();
+  const params = useLocalSearchParams<{ q?: string; filtre?: string; liste?: string; mutfak?: string }>();
+  const [cuisine, setCuisine] = useState<CuisineKey | null>(null);
   const [listId, setListId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [role, setRole] = useState<RoleKey>('hepsi');
@@ -55,13 +58,14 @@ export default function Recipes() {
   // tariften geri dönünce de kullanıcının değiştirdiği arama ezilmesin.
   useFocusEffect(
     useCallback(() => {
-      if (params.q === undefined && params.filtre === undefined && params.liste === undefined) return;
+      if (params.q === undefined && params.filtre === undefined && params.liste === undefined && params.mutfak === undefined) return;
+      setCuisine(CUISINES.find((item) => item.key === params.mutfak)?.key ?? null);
       setListId(params.liste ? String(params.liste) : null);
       setRole('hepsi');
       setQuery(String(params.q ?? ''));
       setFilters(FILTERS.flatMap((filter) => (filter.key === params.filtre ? [filter.key] : [])));
-      router.setParams({ q: undefined, filtre: undefined, liste: undefined });
-    }, [params.q, params.filtre, params.liste, router]),
+      router.setParams({ q: undefined, filtre: undefined, liste: undefined, mutfak: undefined });
+    }, [params.q, params.filtre, params.liste, params.mutfak, router]),
   );
 
   const allergic = ready && prefs.allergies.length > 0;
@@ -82,6 +86,7 @@ export default function Recipes() {
       ({ recipe }) =>
         (!rank || rank.has(recipe.id)) &&
         (role === 'hepsi' || recipe.role === role) &&
+        (!cuisine || inCuisine(recipe, cuisine)) &&
         (!filters.includes('hizli') || recipe.mins <= 30) &&
         (!filters.includes('fit') || recipe.fit) &&
         (!filters.includes('kayitli') || saved.includes(recipe.id)) &&
@@ -89,7 +94,7 @@ export default function Recipes() {
         (!collection || collection.recipeIds.includes(recipe.id)),
     );
     return rank && !byPantry ? shown.sort((a, b) => rank.get(a.recipe.id)! - rank.get(b.recipe.id)!) : shown;
-  }, [pool, byPantry, menuContext, recipes, query, role, filters, saved, collection]);
+  }, [pool, byPantry, menuContext, recipes, query, role, filters, saved, collection, cuisine]);
 
   const toggle = (key: FilterKey) => setFilters((now) => (now.includes(key) ? now.filter((x) => x !== key) : [...now, key]));
   const clear = () => {
@@ -97,8 +102,9 @@ export default function Recipes() {
     setRole('hepsi');
     setFilters([]);
     setListId(null);
+    setCuisine(null);
   };
-  const filtered = !!query.trim() || role !== 'hepsi' || filters.length > 0 || !!collection;
+  const filtered = !!query.trim() || role !== 'hepsi' || filters.length > 0 || !!collection || !!cuisine;
   const lately = recent.flatMap((id) => pool.find((recipe) => recipe.id === id) ?? []);
 
   const header = (
@@ -108,6 +114,10 @@ export default function Recipes() {
       </T>
       <Button label="Kendi tarifini ekle" icon="add" kind="soft" onPress={() => router.push('/tarif-yaz')} style={{ marginBottom: 12 }} />
       <SearchField value={query} onChangeText={setQuery} placeholder="Yemek ya da malzeme ara" returnKeyType="search" />
+      <T v="h3" accessibilityRole="header" style={{ marginTop: 18, marginBottom: 8 }}>
+        Dünya mutfağı
+      </T>
+      <CuisineRail recipes={pool} selected={cuisine} onSelect={(key) => setCuisine(cuisine === key ? null : key)} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={{ paddingHorizontal: 20, gap: 22 }} accessibilityRole="tablist">
         {ROLES.map((item) => {
           const on = item.key === role;

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Banner } from '@/src/components/Banner';
 import { CookResults, PantryMenu } from '@/src/components/pantry/CookResults';
+import { DatePrompt } from '@/src/components/pantry/Expiry';
 import { ItemSheet, STATE_LABEL } from '@/src/components/pantry/ItemSheet';
 import { QuickAdd } from '@/src/components/pantry/QuickAdd';
 import { ReadyRail, useReady } from '@/src/components/pantry/ReadyRail';
@@ -60,6 +61,7 @@ function PantryList() {
       router.setParams({ gorunum: undefined });
     }, [gorunum, router]),
   );
+  const [dating, setDating] = useState<string | null>(null); // tarihi sorulan yeni ürün
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [toast, setToast] = useState<ToastState>(null);
@@ -103,6 +105,7 @@ function PantryList() {
     if (item) remove(item);
     else {
       s.addPantry(name);
+      setDating(name);
       done(`${capitalize(name)} eklendi.`);
     }
   };
@@ -113,11 +116,13 @@ function PantryList() {
     if (old) s.updatePantry(old.id, old.state === 'finished' ? { state: 'available', quantity: '', expiry: '' } : { state: 'available' });
     else s.addPantry(clean);
     setText('');
+    setDating(clean);
     done(old ? `${capitalize(clean)} zaten dolabındaydı, “Var” yapıldı.` : `${capitalize(clean)} eklendi.`);
   };
   const confirmNote = () => {
     if (!note) return;
     s.applyNote(note.items);
+    if (note.items.length === 1 && note.items[0].stock_state === 'available') setDating(note.items[0].canonical_name);
     setText(note.unparsed_text);
     done(`${note.items.length} ürün işlendi.`);
   };
@@ -200,6 +205,12 @@ function PantryList() {
             ) : null}
           </>
         )}
+
+        {dating && !text ? (
+          <View style={{ marginTop: 12 }}>
+            <DatePrompt name={dating} onClose={() => setDating(null)} />
+          </View>
+        ) : null}
 
         {empty && !text ? (
           <T muted style={{ marginTop: 20 }}>

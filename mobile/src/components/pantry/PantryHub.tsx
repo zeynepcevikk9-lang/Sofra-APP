@@ -4,13 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ReadyRail, useReady } from '@/src/components/pantry/ReadyRail';
+import { DatePrompt } from '@/src/components/pantry/Expiry';
 import { QuickAdd } from '@/src/components/pantry/QuickAdd';
-import { dayBadge } from '@/src/components/pantry/Shelves';
 import { Rail } from '@/src/components/Rail';
 import { T } from '@/src/components/ui';
-import { daysLeft } from '@/src/engine';
 import type { PantryItem } from '@/src/engine';
-import { COMMON, expiringSoon } from '@/src/lib/pantry';
+import { COMMON } from '@/src/lib/pantry';
 import { capitalize } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
@@ -23,7 +22,15 @@ export function PantryHub() {
   const router = useRouter();
   const s = useStore();
   const stocked = s.pantry.filter((item) => item.state !== 'finished');
-  const urgent: PantryItem[] = [...expiringSoon(s.pantry), ...stocked.filter((item) => item.state === 'low' && !item.expiry)];
+  // Tarihi yaklaşanlar ana sayfanın üstündeki hatırlatmadadır.
+  const urgent: PantryItem[] = stocked.filter((item) => item.state === 'low' && !item.expiry);
+  const [dating, setDating] = useState<string | null>(null);
+  const toggle = (name: string) => {
+    const item = s.pantry.find((entry) => entry.name === name);
+    if (item) return s.removePantry(item.id);
+    s.addPantry(name);
+    setDating(name);
+  };
   const { list, count } = useReady(s.menuContext);
 
   // Hızlı ekleme listesi ekrana gelince sabitlenir; dokundukça çipler kayıp yanlış dokunuşa yol açmasın.
@@ -60,20 +67,17 @@ export function PantryHub() {
       {urgent.length ? (
         <View style={{ gap: 8 }}>
           <T v="label" color={p.accentInk}>
-            Önce bunları kullan
+            Azalanlar
           </T>
           <Rail>
-            {urgent.slice(0, 6).map((item) => {
-              const days = daysLeft(item);
-              return (
+            {urgent.slice(0, 6).map((item) => (
                 <Pressable key={item.id} onPress={() => router.push('/dolap')} accessibilityRole="button" style={[styles.urgent, { backgroundColor: p.accentSoft, borderColor: p.accent }]}>
                   <T style={styles.urgentName}>{capitalize(item.name)}</T>
                   <T v="tiny" color={p.accentInk}>
-                    {days === null ? 'Azaldı' : dayBadge(days)}
+                    Azaldı
                   </T>
                 </Pressable>
-              );
-            })}
+            ))}
           </Rail>
         </View>
       ) : null}
@@ -102,7 +106,8 @@ export function PantryHub() {
         <T v="label" color={p.brandDark}>
           Tek dokunuşla ekle
         </T>
-        <QuickAdd names={quick} wrap={!stocked.length} />
+        <QuickAdd names={quick} wrap={!stocked.length} onToggle={toggle} />
+        <DatePrompt name={dating} onClose={() => setDating(null)} />
       </View>
     </View>
   );

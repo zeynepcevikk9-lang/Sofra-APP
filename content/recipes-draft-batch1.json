@@ -15,8 +15,7 @@
       "tags": [
         "sofra",
         "corba",
-        "pratik"
-      ],
+        "pratik", "turk"],
       "fit": true,
       "fitGoals": [
         "balanced",
@@ -72,8 +71,7 @@
       "tags": [
         "sofra",
         "pratik",
-        "kahvalti"
-      ],
+        "kahvalti", "turk"],
       "fit": true,
       "fitGoals": [
         "balanced",
@@ -123,8 +121,7 @@
       "servings": 4,
       "tags": [
         "sofra",
-        "mevsim"
-      ],
+        "mevsim", "turk"],
       "fit": false,
       "ingredients": [
         [
@@ -182,8 +179,7 @@
       "mins": 90,
       "servings": 4,
       "tags": [
-        "sofra"
-      ],
+        "sofra", "turk"],
       "fit": false,
       "ingredients": [
         [
@@ -232,8 +228,7 @@
       "servings": 4,
       "tags": [
         "sofra",
-        "yan"
-      ],
+        "yan", "turk"],
       "fit": false,
       "ingredients": [
         [
@@ -280,8 +275,7 @@
       "tags": [
         "sofra",
         "mevsim",
-        "sebze"
-      ],
+        "sebze", "turk"],
       "fit": true,
       "fitGoals": [
         "balanced",
@@ -341,8 +335,7 @@
       "tags": [
         "sofra",
         "mevsim",
-        "sebze"
-      ],
+        "sebze", "turk"],
       "fit": false,
       "ingredients": [
         [
@@ -397,8 +390,7 @@
       "servings": 4,
       "tags": [
         "sofra",
-        "corba"
-      ],
+        "corba", "turk"],
       "fit": true,
       "fitGoals": [
         "balanced"
@@ -463,8 +455,7 @@
       "servings": 4,
       "tags": [
         "sofra",
-        "corba"
-      ],
+        "corba", "turk"],
       "fit": false,
       "ingredients": [
         [
@@ -522,8 +513,7 @@
       "mins": 65,
       "servings": 4,
       "tags": [
-        "tatli"
-      ],
+        "tatli", "turk"],
       "fit": false,
       "ingredients": [
         [

@@ -1,12 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Banner } from '@/src/components/Banner';
+import { CuisineRail } from '@/src/components/CuisineRail';
 import { DishArt, hasPhoto, photoFirst } from '@/src/components/DishArt';
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
+import { AddDish, appendDish, MealControls, mealModeOf, UsedFromPantry, withSides } from '@/src/components/Meal';
+import { ExpiryReminder } from '@/src/components/pantry/Expiry';
 import { PantryHub } from '@/src/components/pantry/PantryHub';
 import { PrepCard } from '@/src/components/PrepCard';
 import { PhotoCard, Rail, Tile } from '@/src/components/Rail';
@@ -21,7 +24,7 @@ import { kcalText, recipeById } from '@/src/lib/recipes';
 import { suggestPictured } from '@/src/lib/suggest';
 import { useToday } from '@/src/lib/useToday';
 import { appScreenMetadata } from '@/src/seo/config';
-import { useStore } from '@/src/state/store';
+import { MealMode, useStore } from '@/src/state/store';
 import { font, onPhoto, onPhotoSoft, radius, shade, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
@@ -53,14 +56,22 @@ function Content() {
   const router = useRouter();
   const today = useToday();
   const s = useStore();
-  const [seed, setSeed] = useState(0);
-  const [seen, setSeen] = useState<string[]>([]); // bu oturumda gösterilen ana yemekler
+  const [seen, setSeen] = useState<string[]>([]); // "Başka öneri" ile geçilen ana yemekler
+  const [adding, setAdding] = useState(false);
   const [edited, setEdited] = useState<Menu | null>(null); // öneride elle yapılan değişiklik, henüz plana yazılmadı
   const [swapping, setSwapping] = useState<string | null>(null);
 
   const saved = s.plan[today] ?? null;
-  const suggestion = useMemo(() => (saved ? null : suggestPictured({ ...s.menuContext, seed }, today)), [saved, s.menuContext, seed, today]);
-  const menu = saved ?? edited ?? suggestion?.menu ?? null;
+  const suggestion = useMemo(() => {
+    if (saved) return null;
+    const context = s.menuContext;
+    // Geçilen yemekler tükenirse baştan başlanır.
+    return suggestPictured({ ...context, disliked: [...(context.disliked ?? []), ...seen] }, today) ?? suggestPictured(context, today);
+  }, [saved, s.menuContext, seen, today]);
+  const full = saved ?? edited ?? suggestion?.menu ?? null;
+  const mode = mealModeOf(saved?.dishes.length ?? 1, s.mealMode[today], saved ? 'tek' : 'menu');
+  const menu = full && mode === 'tek' ? { dishes: full.dishes.slice(0, 1) } : full;
+  const people = String(s.mealPeople[today] ?? s.prefs.people);
   const [main, ...sides] = menu ? menuRecipes(menu) : [];
   const cooked = !!main && s.cookLog.some((log) => log.date === today && log.recipeId === main.id);
   const allowed = useMemo(() => allowedRecipes(s.recipes, s.prefs), [s.recipes, s.prefs]);
@@ -68,20 +79,32 @@ function Content() {
   const another = () => {
     if (saved) s.setMenu(today, null);
     setEdited(null);
-    // Komşu tohumlar bazen aynı ana yemeği verir; bu oturumda gösterilmemiş olanı ara.
-    const shown = main ? [...seen, main.id] : seen;
-    const plan = { ...s.plan };
+    if (!main) return;
+    // Uygun yemek kalmadıysa geçilenler sıfırlanır.
+    const shown = [...seen, main.id];
+    const context = s.menuContext;
+    const plan = { ...context.plan };
     delete plan[today];
-    let next = seed + 1;
-    const fresh = (n: number) => !shown.includes(suggestPictured({ ...s.menuContext, plan, seed: n }, today)?.menu.dishes[0] ?? '');
-    while (next < seed + 20 && !fresh(next)) next++;
-    setSeen(fresh(next) ? shown : []);
-    setSeed(next);
+    setSeen(suggestPictured({ ...context, plan, disliked: [...(context.disliked ?? []), ...shown] }, today) ? shown : []);
   };
   const pick = (next: Menu) => {
     if (saved) s.setMenu(today, next);
     else setEdited(next);
     setSwapping(null);
+    setAdding(false);
+  };
+  const setMode = (next: MealMode) => {
+    s.setMealMode(today, next);
+    if (!full) return;
+    if (next === 'menu') {
+      const filled = withSides(s.menuContext, today, full);
+      if (filled !== full) pick(filled);
+    } else if (saved) pick({ dishes: full.dishes.slice(0, 1) });
+  };
+  const removeDish = (id: string) => {
+    if (!menu) return;
+    s.setMealMode(today, 'menu');
+    pick({ dishes: menu.dishes.filter((dish) => dish !== id) });
   };
 
   return (
@@ -95,13 +118,26 @@ function Content() {
       />
 
       <View style={{ paddingHorizontal: 20 }}>
+        <ExpiryReminder />
         <Entries />
-        <PantryHub />
 
         {menu && main ? (
           <View style={{ gap: 10 }}>
             <SectionRow title={saved ? 'Bu akşam sofrada' : 'Bu akşam için öneri'} />
-            <Tonight main={main} planned={!!saved} cooked={cooked} onSwap={() => setSwapping(main.id)} onAnother={another} onPlan={() => s.setMenu(today, menu)} />
+            <Tonight
+              main={main}
+              people={people}
+              planned={!!saved}
+              cooked={cooked}
+              onSwap={() => setSwapping(main.id)}
+              onAnother={another}
+              onPlan={() => {
+                s.setMealMode(today, mode);
+                s.setMenu(today, menu);
+              }}>
+              <MealControls day={today} mode={mode} onMode={setMode} />
+              <UsedFromPantry recipes={[main, ...sides]} />
+            </Tonight>
             {saved ? (
               <View accessibilityLiveRegion="polite" style={styles.line}>
                 <Ionicons name="checkmark-circle" size={18} color={p.ok} />
@@ -110,7 +146,7 @@ function Content() {
                 </T>
                 {cooked ? null : <TextLink label="Başka öner" icon="refresh" onPress={another} />}
               </View>
-            ) : !edited && suggestion?.reason.text ? (
+            ) : !edited && suggestion?.reason.text && !['expiry', 'low_stock', 'pantry'].includes(suggestion.reason.code) ? (
               <View style={styles.line}>
                 <Ionicons name="leaf-outline" size={18} color={p.brand} />
                 <T v="small" color={p.brandDark} style={{ flex: 1 }}>
@@ -119,20 +155,26 @@ function Content() {
               </View>
             ) : null}
             <AllergyWarning recipes={[main, ...sides]} />
-            {sides.length ? (
+            {mode === 'menu' ? (
               <View>
                 <T v="label" color={p.eyebrow} style={{ marginTop: 8, marginBottom: 2 }}>
-                  Yanında
+                  Menüde yanında
                 </T>
                 {sides.map((dish) => (
                   <DishRow
                     key={dish.id}
                     recipe={dish}
                     hint="Tarifi açar"
-                    onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: dish.id } })}
-                    right={<IconButton icon="swap-horizontal" label={`${dish.title} yerine başka yemek seç`} onPress={() => setSwapping(dish.id)} />}
+                    onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: dish.id, kisi: people } })}
+                    right={
+                      <>
+                        <IconButton icon="swap-horizontal" label={`${dish.title} yerine başka yemek seç`} onPress={() => setSwapping(dish.id)} />
+                        <IconButton icon="trash-outline" label={`${dish.title} yemeğini çıkar`} onPress={() => removeDish(dish.id)} />
+                      </>
+                    }
                   />
                 ))}
+                <Button label="Yemek ekle (çorba, salata, tatlı…)" icon="add" kind="soft" onPress={() => setAdding(true)} style={{ marginTop: 6 }} />
               </View>
             ) : null}
             <MenuKcal menu={menu} />
@@ -146,6 +188,13 @@ function Content() {
           <PrepCard today={today} tonight />
         </View>
 
+        <View style={{ marginTop: 20 }}>
+          <PantryHub />
+        </View>
+
+        <SectionRow title="Dünya mutfağı" right="Tarifler" onRight={() => router.push('/tarifler')} />
+        <CuisineRail recipes={allowed} onSelect={(mutfak) => router.push({ pathname: '/tarifler', params: { mutfak } })} />
+
         <Mood allowed={allowed} skip={main?.id} />
         {main && s.prefs.kidAge ? <KidSummary recipeId={main.id} /> : null}
         <Doors />
@@ -154,7 +203,10 @@ function Content() {
       </View>
 
       <Sheet visible={!!swapping && !!menu} onClose={() => setSwapping(null)} title="Yerine ne olsun?">
-        {swapping && menu ? <SwapList day={today} menu={menu} dishId={swapping} seed={seed} onPick={pick} /> : null}
+        {swapping && menu ? <SwapList day={today} menu={menu} dishId={swapping} onPick={pick} /> : null}
+      </Sheet>
+      <Sheet visible={adding && !!menu} onClose={() => setAdding(false)} title="Menüye yemek ekle">
+        {adding && menu ? <AddDish taken={menu.dishes} onPick={(id) => pick(appendDish(menu, id))} /> : null}
       </Sheet>
     </>
   );
@@ -189,7 +241,7 @@ function Entries() {
 }
 
 /** Bu akşamın yemeği: fotoğraf üstünde adı, altında yapılacaklar. */
-function Tonight({ main, planned, cooked, onSwap, onAnother, onPlan }: { main: Recipe; planned: boolean; cooked: boolean; onSwap: () => void; onAnother: () => void; onPlan: () => void }) {
+function Tonight({ main, people, children, planned, cooked, onSwap, onAnother, onPlan }: { main: Recipe; people: string; children: ReactNode; planned: boolean; cooked: boolean; onSwap: () => void; onAnother: () => void; onPlan: () => void }) {
   const p = usePalette();
   const router = useRouter();
   const { prefs } = useStore();
@@ -198,7 +250,7 @@ function Tonight({ main, planned, cooked, onSwap, onAnother, onPlan }: { main: R
   const meta = [`${main.mins} dk`, prefs.fitOn && main.nutrition ? kcalText(main.nutrition.kcal) : null, main.draft ? 'Taslak tarif' : null].filter(Boolean).join('  ·  ');
   return (
     <View style={[styles.tonight, { backgroundColor: p.surface, borderColor: p.line }]}>
-      <Pressable onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: main.id } })} accessibilityRole="link" accessibilityLabel={`${main.title} tarifini aç`} style={{ height: pictured ? 250 : 128 }}>
+      <Pressable onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: main.id, kisi: people } })} accessibilityRole="link" accessibilityLabel={`${main.title} tarifini aç`} style={{ height: pictured ? 250 : 128 }}>
         <DishArt recipe={main} strong style={StyleSheet.absoluteFill} />
         <LinearGradient colors={[shade(0), shade(0.1), shade(0.88)]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
         <View style={styles.tonightText}>
@@ -210,11 +262,12 @@ function Tonight({ main, planned, cooked, onSwap, onAnother, onPlan }: { main: R
           </T>
         </View>
       </Pressable>
+      <View style={{ gap: 12, paddingHorizontal: 14, paddingTop: 12 }}>{children}</View>
       <View style={{ flexDirection: 'row', gap: 8, padding: 10 }}>
         <Button
           kind="accent"
           label={planned ? (cooked ? 'Yeniden pişir' : 'Pişirmeye başla') : 'Bu akşam bunu yapalım'}
-          onPress={planned ? () => router.push({ pathname: '/pisir', params: { id: main.id } }) : onPlan}
+          onPress={planned ? () => router.push({ pathname: '/pisir', params: { id: main.id, people } }) : onPlan}
           style={{ flex: 1, paddingHorizontal: 8 }}
         />
         {planned ? (
@@ -306,7 +359,6 @@ function Doors() {
 const MOODS: { key: string; label: string; filtre?: string; match: (r: Recipe) => boolean }[] = [
   { key: 'hizli', label: '30 dakikada', filtre: 'hizli', match: (r) => r.mins <= 30 && r.role === 'ana' },
   { key: 'hafif', label: 'Hafif', filtre: 'fit', match: (r) => r.fit && (r.role === 'ana' || r.role === 'corba' || r.role === 'salata') },
-  { key: 'dunya', label: 'Dünya mutfağı', match: (r) => r.tags.includes('dunya') },
   { key: 'corba', label: 'Çorba', match: (r) => r.role === 'corba' },
   { key: 'kahvalti', label: 'Kahvaltı', match: (r) => r.role === 'kahvalti' },
 ];

@@ -51,7 +51,7 @@ const shift = (dateKey, days) => new Date(Date.parse(`${dateKey}T00:00:00Z`) + d
  * Bugünden sonraki `days` günün planlı yemekleri için yapılacaklar. `due` işin yapılacağı akşam (yemekten bir gün önce).
  * `id` işaretleme anahtarıdır.
  */
-export function upcomingPrep({ recipes, plan, pantry = [], today, days = 6, people }) {
+export function upcomingPrep({ recipes, plan, pantry = [], today, days = 6, people, peopleByDay = {} }) {
   const list = [];
   for (let ahead = 1; ahead <= days; ahead += 1) {
     const mealDate = shift(today, ahead);
@@ -59,7 +59,7 @@ export function upcomingPrep({ recipes, plan, pantry = [], today, days = 6, peop
       const recipe = recipes.find((item) => item.id === id);
       if (!recipe) continue;
       // Et yalnız yarınki yemek için çözdürülür; dolaptaki paket daha uzaktaki güne ayrılmaz.
-      for (const action of prepActions(recipe, pantry, people)) list.push({ ...action, id: `${mealDate}|${id}|${action.kind}`, mealDate, due: shift(mealDate, -1) });
+      for (const action of prepActions(recipe, pantry, peopleByDay[mealDate] ?? people)) list.push({ ...action, id: `${mealDate}|${id}|${action.kind}`, mealDate, due: shift(mealDate, -1) });
     }
   }
   return list;

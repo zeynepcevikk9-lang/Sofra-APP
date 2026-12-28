@@ -28,7 +28,7 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 export default function CookScreen() {
   const params = useLocalSearchParams<{ id?: string; people?: string; adim?: string }>();
   const router = useRouter();
-  const { ready, prefs } = useStore();
+  const { ready, prefs, plan, mealPeople } = useStore();
   const timer = useTimers();
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function CookScreen() {
   // Sofra Saati belli bir adıma gönderir.
   const wanted = Number(one(params.adim) ?? NaN);
   const initialStep = Number.isInteger(wanted) && wanted >= 0 && wanted < recipe.instructions.length ? wanted : null;
-  return <Cook key={recipe.id} recipe={recipe} timer={timer} initialStep={initialStep} initialPeople={Number.isInteger(asked) && asked > 0 && asked <= 12 ? asked : prefs.people} />;
+  return <Cook key={recipe.id} recipe={recipe} timer={timer} initialStep={initialStep} initialPeople={Number.isInteger(asked) && asked > 0 && asked <= 12 ? asked : ((plan[todayKey()]?.dishes.includes(recipe.id) ? mealPeople[todayKey()] : undefined) ?? prefs.people)} />;
 }
 
 function Cook({ recipe, initialPeople, initialStep, timer }: { recipe: Recipe; initialPeople: number; initialStep: number | null; timer: Timers }) {

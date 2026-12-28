@@ -52,10 +52,10 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
   const live = day === today ? scheduleNow(schedule, now) : null;
   const serve = parseClock(time)!;
   const step = (delta: number) => s.setMealTime(day, formatClock(serve + delta));
-  const pending = dishes.flatMap((recipe) => prepActions(recipe, s.pantry, s.prefs.people).map((action) => ({ ...action, id: `${day}|${recipe.id}|${action.kind}` }))).filter((action) => !action.optional && !s.prepDone.includes(action.id));
+  const pending = dishes.flatMap((recipe) => prepActions(recipe, s.pantry, s.mealPeople[day] ?? s.prefs.people).map((action) => ({ ...action, id: `${day}|${recipe.id}|${action.kind}` }))).filter((action) => !action.optional && !s.prepDone.includes(action.id));
   const cook = (target: ScheduleStep) => {
     onLeave?.();
-    router.push({ pathname: '/pisir', params: { id: target.recipeId, adim: String(target.index) } });
+    router.push({ pathname: '/pisir', params: { id: target.recipeId, adim: String(target.index), people: String(s.mealPeople[day] ?? s.prefs.people) } });
   };
   const target = live?.current ?? live?.waiting[0] ?? live?.next ?? schedule.steps[0];
   // Başlamak için geç kalındıysa: şimdi başlansa sofra en erken kaçta kurulur (çeyrek saate yuvarlanır).

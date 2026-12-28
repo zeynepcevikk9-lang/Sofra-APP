@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { setOwnPhoto } from '@/src/lib/ownPhotos';
 import { ALLERGEN_LABEL, capitalize, kcalText, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { useTimers } from '@/src/state/timers';
+import { useToday } from '@/src/lib/useToday';
 import { font, usePalette, onPhoto, onPhotoAccent, onPhotoSoft, shade } from '@/src/theme/tokens';
 
 const KID_LABEL: Record<NonNullable<Prefs['kidAge']>, string> = { '12-23ay': '12-23 aylık', '2-3yas': '2-3 yaş', '4+': '4 yaş ve üstü' };
@@ -30,6 +31,11 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const s = useStore();
+  const today = useToday();
+  // Ana sayfadan ya da plandan gelindiyse o akşamın kişi sayısı.
+  const { kisi } = useLocalSearchParams<{ kisi?: string }>();
+  const asked = Number(kisi);
+  const tonight = s.plan[today]?.dishes.includes(recipe.id) ? s.mealPeople[today] : undefined;
   const [chosen, setChosen] = useState<number | null>(null);
   const [planning, setPlanning] = useState(false);
   const [collecting, setCollecting] = useState(false);
@@ -52,7 +58,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
   const hideToast = useCallback(() => setToast(null), []);
 
   // Statik HTML tarifin kendi porsiyonuyla yazılır; cihaz verisi okununca kişi sayısına geçer.
-  const servings = chosen ?? (s.ready ? s.prefs.people : recipe.servings);
+  const servings = chosen ?? (s.ready ? (Number.isInteger(asked) && asked >= 1 && asked <= 12 ? asked : (tonight ?? s.prefs.people)) : recipe.servings);
   const factor = servings / recipe.servings;
   const stocked = s.ready ? s.pantry.filter((item) => item.state !== 'finished') : [];
   const inPantry = (name: string) => stocked.find((item) => sameIngredient(item.name, name));
@@ -70,6 +76,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
     setToast({ text: `${missing.length} eksik market listene eklendi.`, action: 'Listeyi aç', onAction: () => router.push('/market') });
   };
   const planFor = (day: string) => {
+    if (chosen !== null) s.setMealPeople(day, chosen);
     s.setMenu(day, nextMenu(recipe, s.plan[day]));
     setPlanning(false);
     setToast({ text: `${dayName(day)} akşamına eklendi.`, action: 'Haftamı aç', onAction: () => router.push('/hafta') });

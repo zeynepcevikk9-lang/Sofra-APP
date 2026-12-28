@@ -158,7 +158,8 @@ kabartma tozu|⚪
 maya|⚪
 nar ekşisi|🫙
 soya sosu|🫙
-salep|🥛`,
+salep|🥛
+tahin|🫙`,
 };
 
 /** Alışverişte "muhtemelen evde vardır" diye ayrı gösterilenler. */

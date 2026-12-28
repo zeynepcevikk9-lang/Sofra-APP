@@ -59,7 +59,7 @@ function pantryStatus(name, pantry, today) {
   return near ? { have: false, note: `Dolabında ${canonical(near.name)} var, işini görebilir` } : { have: false, note: null };
 }
 
-export function buildShoppingList({ recipes, plan, dateKeys, pantry = [], people, now = new Date() }) {
+export function buildShoppingList({ recipes, plan, dateKeys, pantry = [], people, peopleByDay = {}, now = new Date() }) {
   const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const needs = new Map();
@@ -67,7 +67,8 @@ export function buildShoppingList({ recipes, plan, dateKeys, pantry = [], people
     for (const id of plan[dateKey]?.dishes ?? []) {
       const recipe = byId.get(id);
       if (!recipe) continue;
-      const factor = people > 0 ? people / recipe.servings : 1;
+      const eaters = peopleByDay[dateKey] ?? people;
+      const factor = eaters > 0 ? eaters / recipe.servings : 1;
       for (const [text, raw] of recipe.ingredients) {
         const name = canonical(raw);
         if (findIngredient(name)?.hidden) continue;

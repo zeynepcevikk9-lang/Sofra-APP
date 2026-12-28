@@ -56,11 +56,11 @@ export function AllergyWarning({ recipes }: { recipes: Recipe[] }) {
   const { prefs } = useStore();
   if (!prefs.allergies.length) return null;
   const allowed = allowedRecipes(recipes, { ...prefs, dislikes: [] });
-  const risky = recipes.filter((recipe) => !allowed.includes(recipe));
+  const risky = [...new Set(recipes.filter((recipe) => !allowed.includes(recipe)))];
   if (!risky.length) return null;
   return (
     <Notice icon="warning-outline" tone="warm">
-      {`Alerji seçimin var. ${risky.map((recipe) => recipe.title).join(', ')} için alerjen bilgisi doğrulanmadı ya da seçtiğin alerjeni içeriyor; güvenli sayma.`}
+      {`Alerji seçimin var. ${risky.slice(0, 3).map((recipe) => recipe.title).join(', ')}${risky.length > 3 ? ` ve ${risky.length - 3} yemek daha` : ''} için alerjen bilgisi doğrulanmadı ya da seçtiğin alerjeni içeriyor; güvenli sayma.`}
     </Notice>
   );
 }

@@ -95,7 +95,7 @@
       "id": "recipe_kiymali_patates", "title": "Kıymalı patates yemeği", "emoji": "🥔",
       "mins": 40, "servings": 4, "tags": ["sofra"], "fit": false,
       "ingredients": [["4 adet", "patates"], ["200 g", "kıyma"], ["1 adet", "soğan"], ["1 yemek kaşığı", "salça"], ["2 yemek kaşığı", "sıvı yağ"], ["2 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["Soğanı yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir.", "Salçayı ilave edip çevir.", "Küp doğranmış patatesi ve sıcak suyu ekle.", "Patatesler yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
+      "instructions": ["Soğanı yağda kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Salçayı ilave edip çevir.", "Küp doğranmış patatesi ve sıcak suyu ekle.", "Patatesler yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
       "tip": "Patatesi küçük doğrarsan yemek daha çabuk hazır olur.",
       "safety": { "allergens": [] }
     },
@@ -103,7 +103,7 @@
       "id": "recipe_kiymali_ispanak", "title": "Kıymalı ıspanak", "emoji": "🥬",
       "mins": 40, "servings": 4, "tags": ["sofra", "sebze"], "fit": true, "fitGoals": ["balanced", "gain"],
       "ingredients": [["500 g", "ıspanak"], ["200 g", "kıyma"], ["1 adet", "soğan"], ["2 yemek kaşığı", "pirinç"], ["1 yemek kaşığı", "salça"], ["1 su bardağı", "sıcak su"], ["1 yemek kaşığı", "sıvı yağ"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["Soğanı yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir.", "Salça ve pirinci ilave edip birkaç dakika çevir.", "Doğranmış ıspanağı ve sıcak suyu ekle.", "Pirinç yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
+      "instructions": ["Soğanı yağda kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Salça ve pirinci ilave edip birkaç dakika çevir.", "Doğranmış ıspanağı ve sıcak suyu ekle.", "Pirinç yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
       "tip": "Yanına yoğurt yakışır; yoğurt süt içerir.",
       "safety": { "allergens": [] }
     },

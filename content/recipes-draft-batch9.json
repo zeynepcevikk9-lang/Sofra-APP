@@ -7,7 +7,7 @@
       "id": "recipe_revani", "title": "Revani", "emoji": "🍰",
       "mins": 85, "servings": 12, "tags": ["tatli"], "fit": false,
       "ingredients": [["1 su bardağı", "irmik"], ["1 su bardağı", "un"], ["1 su bardağı", "yoğurt"], ["3 su bardağı", "şeker"], ["3 adet", "yumurta"], ["1/2 su bardağı", "sıvı yağ"], ["1 paket", "kabartma tozu"], ["2,5 su bardağı", "su"]],
-      "instructions": ["Önce şerbeti yap: 2 su bardağı şekeri suyla kaynat, 5 dakika kısık ateşte tut, soğumaya bırak.", "Yumurtaları kalan 1 su bardağı şekerle köpürene kadar çırp, yoğurt ve yağı ekle; irmik, un ve kabartma tozunu karıştırıp kat.", "Yağlanmış tepside 180 derece fırında yaklaşık 35 dakika pişir.", "Kek fırından çıkınca 5 dakika beklet, dilimle, soğuk şerbeti sıcak keke gezdir.", "Şerbeti çekene kadar en az 30 dakika dinlendir."],
+      "instructions": ["Önce şerbeti yap: şekerin üçte ikisini suyla kaynat, 5 dakika kısık ateşte tut, soğumaya bırak.", "Yumurtaları kalan şekerle köpürene kadar çırp, yoğurt ve yağı ekle; irmik, un ve kabartma tozunu karıştırıp kat.", "Yağlanmış tepside 180 derece fırında yaklaşık 35 dakika pişir.", "Kek fırından çıkınca 5 dakika beklet, dilimle, soğuk şerbeti sıcak keke gezdir.", "Şerbeti çekene kadar en az 30 dakika dinlendir."],
       "tip": "Kek sıcak, şerbet soğuk olmalı.",
       "safety": { "allergens": ["gluten", "egg", "milk"] }
     },
@@ -199,7 +199,7 @@
       "id": "recipe_yogurtlu_patlican_kizartma", "title": "Yoğurtlu patlıcan kızartması", "emoji": "🍆",
       "mins": 50, "servings": 3, "tags": ["sofra", "yan", "sebze"], "fit": false,
       "ingredients": [["400 g", "patlıcan"], ["1 su bardağı", "yoğurt"], ["1 diş", "sarımsak"], ["2 adet", "domates"], ["3 yemek kaşığı", "sıvı yağ"], ["1/2 çay kaşığı", "tuz"]],
-      "instructions": ["2 orta boy patlıcanı (yaklaşık 400 g) alacalı soyup dilimle, tuzlu suda 15 dakika bekletip kurula.", "Yağın çoğuyla tavada kızart ya da yağlayıp 200 derece fırında 25 dakika pişir.", "Domatesi rendeleyip kalan yağda koyulaşana kadar pişir. Yoğurda ezilmiş sarımsak ve tuz ekle.", "Patlıcanları tabağa diz, yoğurt ve domates sosuyla servis et."],
+      "instructions": ["Patlıcanları alacalı soyup dilimle, tuzlu suda 15 dakika bekletip kurula.", "Yağın çoğuyla tavada kızart ya da yağlayıp 200 derece fırında 25 dakika pişir.", "Domatesi rendeleyip kalan yağda koyulaşana kadar pişir. Yoğurda ezilmiş sarımsak ve tuz ekle.", "Patlıcanları tabağa diz, yoğurt ve domates sosuyla servis et."],
       "tip": "Fırında pişirirsen daha az yağ çeker.",
       "safety": { "allergens": ["milk"] }
     }

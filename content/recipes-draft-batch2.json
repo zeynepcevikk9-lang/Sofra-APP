@@ -159,7 +159,7 @@
       "id": "recipe_kiymali_makarna", "title": "Kıymalı makarna", "emoji": "🍝",
       "mins": 30, "servings": 4, "tags": ["sofra", "dunya"], "fit": false,
       "ingredients": [["250 g", "makarna"], ["200 g", "kıyma"], ["1 adet", "soğan"], ["1 yemek kaşığı", "salça"], ["1 yemek kaşığı", "zeytinyağı"], ["1/2 su bardağı", "sıcak su"], ["1/2 çay kaşığı", "karabiber"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["Makarnayı bol tuzlu suda paket süresine göre haşla, süz.", "Soğanı zeytinyağında kavur, kıymayı ekle ve suyunu çekene kadar pişir.", "Salçayı, sıcak suyu, tuz ve karabiberi ekle; 5 dakika kaynat.", "Makarnayı sosla karıştırıp servis et."],
+      "instructions": ["Makarnayı bol tuzlu suda paket süresine göre haşla, süz.", "Soğanı zeytinyağında kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Salçayı, sıcak suyu, tuz ve karabiberi ekle; 5 dakika kaynat.", "Makarnayı sosla karıştırıp servis et."],
       "tip": "Makarna suyundan bir kepçe saklayıp sosu açmak için kullanabilirsin.",
       "safety": { "allergens": ["gluten"] }
     }

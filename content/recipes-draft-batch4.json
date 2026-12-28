@@ -15,7 +15,7 @@
       "id": "recipe_zeytinyagli_yaprak_sarma", "title": "Zeytinyağlı yaprak sarma", "emoji": "🍃",
       "mins": 110, "servings": 6, "tags": ["sofra", "yan"], "fit": false,
       "ingredients": [["40 adet", "asma yaprağı"], ["1 su bardağı", "pirinç"], ["2 adet", "soğan"], ["4 yemek kaşığı", "zeytinyağı"], ["1 yemek kaşığı", "nane"], ["1 adet", "limon"], ["2 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["Soğanları ince doğrayıp zeytinyağının yarısında kavur, yıkanmış pirinci ekle ve birkaç dakika çevir.", "Tuz, nane ve 1/2 su bardağı sıcak suyla iç harcı yarım pişir; tepsiye yayıp ılıt.", "Her yaprağın içine bir miktar harç koyup sıkıca sar.", "Tencereye diz; limon suyu, kalan zeytinyağı ve kalan sıcak suyu ekle. Üzerine tabak koyup kısık ateşte 40 dakika pişir."],
+      "instructions": ["Soğanları ince doğrayıp zeytinyağının yarısında kavur, yıkanmış pirinci ekle ve birkaç dakika çevir.", "Tuz, nane ve sıcak suyun dörtte biriyle iç harcı yarım pişir; tepsiye yayıp ılıt.", "Her yaprağın içine bir miktar harç koyup sıkıca sar.", "Tencereye diz; limon suyu, kalan zeytinyağı ve kalan sıcak suyu ekle. Üzerine tabak koyup kısık ateşte 40 dakika pişir."],
       "tip": "Salamura yaprağı önce sıcak suda haşlayıp tuzunu al. Pişen sarmayı 2 saat içinde buzdolabına koy.",
       "safety": { "allergens": [] }
     },
@@ -63,7 +63,7 @@
       "id": "recipe_patlican_salatasi", "title": "Közlenmiş patlıcan salatası", "emoji": "🍆",
       "mins": 50, "servings": 3, "tags": ["sofra", "yan", "sebze", "fit"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["600 g", "patlıcan"], ["2 diş", "sarımsak"], ["2 yemek kaşığı", "zeytinyağı"], ["1 adet", "limon"], ["1/2 demet", "maydanoz"], ["1/2 çay kaşığı", "tuz"]],
-      "instructions": ["3 orta boy patlıcanı (yaklaşık 600 g) bıçakla birkaç yerinden del; ocakta közle ya da 220 derece fırında içi tamamen yumuşayana kadar 35-40 dakika pişir.", "Kabuğunu soy, suyunu süz, ince doğra.", "Ezilmiş sarımsak, zeytinyağı, limon suyu ve tuzla karıştır.", "Üzerine maydanoz serp."],
+      "instructions": ["Patlıcanları bıçakla birkaç yerinden del; ocakta közle ya da 220 derece fırında içi tamamen yumuşayana kadar 35-40 dakika pişir.", "Kabuğunu soy, suyunu süz, ince doğra.", "Ezilmiş sarımsak, zeytinyağı, limon suyu ve tuzla karıştır.", "Üzerine maydanoz serp."],
       "tip": "Delmeden fırına verirsen patlıcan patlayabilir. Ocakta közlerken arada çevir.",
       "safety": { "allergens": [] }
     },
@@ -127,7 +127,7 @@
       "id": "recipe_etli_turlu", "title": "Etli türlü", "emoji": "🍲",
       "mins": 105, "servings": 5, "tags": ["sofra", "mevsim"], "fit": false,
       "ingredients": [["300 g", "dana kuşbaşı"], ["200 g", "patlıcan"], ["2 adet", "kabak"], ["2 adet", "sivri biber"], ["2 adet", "domates"], ["2 adet", "patates"], ["1 adet", "soğan"], ["2 yemek kaşığı", "sıvı yağ"], ["1,5 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["Eti yağda mühürle, soğanı ekle.", "Sıcak suyu ekleyip eti kapağı kapalı, yarı yumuşayana kadar yaklaşık 45 dakika pişir.", "1 orta boy patlıcanı (yaklaşık 200 g) ve diğer sebzeleri doğrayıp tencereye diz, domatesi üste koy.", "Kısık ateşte et ve sebzeler yumuşayana kadar yaklaşık 40 dakika pişir; tuzla."],
+      "instructions": ["Eti yağda mühürle, soğanı ekle.", "Sıcak suyu ekleyip eti kapağı kapalı, yarı yumuşayana kadar yaklaşık 45 dakika pişir.", "Patlıcanı ve diğer sebzeleri doğrayıp tencereye diz, domatesi üste koy.", "Kısık ateşte et ve sebzeler yumuşayana kadar yaklaşık 40 dakika pişir; tuzla."],
       "tip": "Patlıcanı önce tuzlu suda bekletirsen acılığı gider.",
       "safety": { "allergens": [] }
     },
@@ -175,7 +175,7 @@
       "id": "recipe_zeytinyagli_kereviz", "title": "Zeytinyağlı kereviz", "emoji": "🥬",
       "mins": 50, "servings": 4, "tags": ["sofra", "mevsim", "sebze", "fit"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["600 g", "kereviz"], ["2 adet", "havuç"], ["1 adet", "patates"], ["3 yemek kaşığı", "zeytinyağı"], ["1 adet", "limon"], ["1 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["2 orta boy kerevizi (soyulmuş yaklaşık 600 g) soyup küp doğra, yarım limonun suyunu kattığın suda beklet.", "Havuç ve patatesi doğra.", "Zeytinyağında kereviz ve diğer sebzeleri çevir, sıcak suyu, kalan limonun suyunu ve tuzu ekle.", "Kısık ateşte yumuşayana kadar yaklaşık 35 dakika pişir; soğuk servis et."],
+      "instructions": ["Kerevizi soyup küp doğra, yarım limonun suyunu kattığın suda beklet.", "Havuç ve patatesi doğra.", "Zeytinyağında kereviz ve diğer sebzeleri çevir, sıcak suyu, kalan limonun suyunu ve tuzu ekle.", "Kısık ateşte yumuşayana kadar yaklaşık 35 dakika pişir; soğuk servis et."],
       "tip": "Kereviz limonlu suda bekletilirse kararmaz.",
       "safety": { "allergens": [] }
     },

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, ScrollView, ScrollViewInstance, TextInput, Vibration, View } from 'react-native';
+import { Platform, Pressable, ScrollView, ScrollViewInstance, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DishArt } from '@/src/components/DishArt';
@@ -16,22 +16,20 @@ import { todayKey } from '@/src/lib/dates';
 import { capitalize, recipeById } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { CookLog, useStore } from '@/src/state/store';
+import { clock, Timers, useTimers, where } from '@/src/state/timers';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Pişirme', 'Adım adım, zamanlayıcılı pişirme ekranı.');
 }
 
-type Timer = { id: string; label: string; recipeId: string; step: number; minutes: number; endsAt: number };
-type Timers = ReturnType<typeof useTimers>;
-const where = (timer: Timer, current: string) => `${timer.recipeId === current ? '' : `${recipeById(timer.recipeId)?.title}, `}adım ${timer.step + 1}`;
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default function CookScreen() {
   const params = useLocalSearchParams<{ id?: string; people?: string }>();
   const router = useRouter();
   const { ready, prefs } = useStore();
-  const timer = useTimers(); // burada durur ki sofranın öbür yemeğine geçince de çalışmaya devam etsin
+  const timer = useTimers();
 
   useEffect(() => {
     const tag = 'sofra-pisir';
@@ -62,91 +60,18 @@ export default function CookScreen() {
   return <Cook key={recipe.id} recipe={recipe} timer={timer} initialPeople={Number.isInteger(asked) && asked > 0 && asked <= 12 ? asked : prefs.people} />;
 }
 
-const clock = (ms: number) => {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const mmss = `${String(Math.floor((total % 3600) / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-  return h ? `${h}:${mmss}` : mmss;
-};
-
-/** Web'de tarayıcı ses için önce dokunuş ister; zamanlayıcı başlatılırken hazırlanır. Telefonda titreşim kullanılır. */
-let audio: AudioContext | null = null;
-function prepareSound() {
-  if (Platform.OS !== 'web' || typeof AudioContext === 'undefined') return;
-  audio ??= new AudioContext();
-  audio.resume().catch(() => {});
-}
-function alarm() {
-  Vibration.vibrate(Platform.OS === 'ios' ? undefined : [0, 500, 250, 500, 250, 500]);
-  if (!audio) return;
-  for (let i = 0; i < 3; i++) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    const at = audio.currentTime + i * 0.45;
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.25, at);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.35);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(at);
-    osc.stop(at + 0.36);
-  }
-}
-
-function useTimers() {
-  const [timers, setTimers] = useState<Timer[]>([]);
-  const [now, setNow] = useState(() => Date.now());
-  const rung = useRef(new Set<string>());
-  const active = timers.some((timer) => timer.endsAt > now);
-
-  // Web'de sayfayı yenilemek ya da kapatmak zamanlayıcıyı siler; tarayıcı önce sorsun.
-  useEffect(() => {
-    if (!active || Platform.OS !== 'web') return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [active]);
-
-  useEffect(() => {
-    if (!active) return;
-    const tick = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(tick);
-  }, [active]);
-
-  useEffect(() => {
-    for (const timer of timers) {
-      if (timer.endsAt > now || rung.current.has(timer.id)) continue;
-      rung.current.add(timer.id);
-      alarm();
-      if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(`Süre doldu: ${timer.label}, ${where(timer, '')}`);
-    }
-  }, [timers, now]);
-
-  return {
-    timers,
-    now,
-    active,
-    start: (recipeId: string, step: number, minutes: number, label: string) => {
-      prepareSound();
-      const at = Date.now();
-      setNow(at);
-      setTimers((list) => [...list, { id: `${recipeId}-${step}-${minutes}-${at}`, recipeId, label, step, minutes, endsAt: at + minutes * 60000 }]);
-    },
-    remove: (id: string) => setTimers((list) => list.filter((timer) => timer.id !== id)),
-  };
-}
-
 function Cook({ recipe, initialPeople, timer }: { recipe: Recipe; initialPeople: number; timer: Timers }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [step, setStep] = useState(0);
+  // Zamanlayıcısı çalışan yemeğe dönülünce o adımdan devam edilir.
+  const [step, setStep] = useState(() => timer.timers.filter((t) => t.recipeId === recipe.id).at(-1)?.step ?? 0);
   const [people, setPeople] = useState(initialPeople);
-  const [sheet, setSheet] = useState<'malzeme' | 'cik' | null>(null);
+  const [sheet, setSheet] = useState<'malzeme' | null>(null);
   const [startedAt] = useState(() => Date.now());
   const scroll = useRef<ScrollViewInstance>(null);
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const askLeave = () => (timer.active ? setSheet('cik') : leave());
   const count = recipe.instructions.length;
   const done = step >= count;
   const go = (next: number) => {
@@ -160,7 +85,7 @@ function Cook({ recipe, initialPeople, timer }: { recipe: Recipe; initialPeople:
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <View style={{ flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}>
-          <IconButton icon="close" label="Pişirme ekranından çık" onPress={askLeave} />
+          <IconButton icon="close" label="Pişirme ekranından çık" onPress={leave} />
           <T accessibilityRole="header" numberOfLines={2} style={{ flex: 1, fontFamily: font.semi, lineHeight: 20 }}>
             {recipe.title}
           </T>
@@ -175,7 +100,7 @@ function Cook({ recipe, initialPeople, timer }: { recipe: Recipe; initialPeople:
         {timer.timers.length ? <TimerBar {...timer} current={recipe.id} /> : null}
 
         {done ? (
-          <Finish recipe={recipe} startedAt={startedAt} onBack={() => go(count - 1)} onLeave={askLeave} />
+          <Finish recipe={recipe} startedAt={startedAt} onBack={() => go(count - 1)} onLeave={leave} />
         ) : (
           <>
             <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 24, gap: 20 }}>
@@ -220,14 +145,6 @@ function Cook({ recipe, initialPeople, timer }: { recipe: Recipe; initialPeople:
         {people !== recipe.servings ? (
           <T v="small" muted style={{ marginTop: 12 }}>{`Tarif ${recipe.servings} kişiliktir; miktarlar ${people} kişiye göre çarpıldı. Adımlardaki süreler değişmez, kıvamı gözünle kontrol et.`}</T>
         ) : null}
-      </Sheet>
-
-      <Sheet visible={sheet === 'cik'} onClose={() => setSheet(null)} title="Zamanlayıcı çalışıyor">
-        <T muted>Çıkarsan çalışan zamanlayıcılar silinir.</T>
-        <View style={{ gap: 10, marginTop: 20 }}>
-          <Button label="Pişirmeye devam et" onPress={() => setSheet(null)} />
-          <Button label="Yine de çık" kind="ghost" onPress={leave} />
-        </View>
       </Sheet>
     </View>
   );

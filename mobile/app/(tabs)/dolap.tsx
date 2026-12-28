@@ -66,7 +66,7 @@ function PantryList() {
   );
   const toggleQuick = (name: string) => {
     const item = s.pantry.find((entry) => entry.name === name);
-    if (item) s.removePantry(item.id);
+    if (item) remove(item); // miktar ve tarih kaybolmasın diye “Geri al” çıkar
     else s.addPantry(name);
   };
   const current = s.pantry.find((item) => item.id === selected);

@@ -63,7 +63,7 @@
       "id": "recipe_kiymali_bezelye", "title": "Kıymalı bezelye", "emoji": "🫛",
       "mins": 40, "servings": 4, "tags": ["sofra", "mevsim"], "fit": false,
       "ingredients": [["250 g", "kıyma"], ["2 su bardağı", "bezelye"], ["1 adet", "soğan"], ["1 yemek kaşığı", "salça"], ["2 yemek kaşığı", "sıvı yağ"], ["1,5 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["Soğanı yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir.", "Salçayı ilave edip çevir.", "Bezelyeyi ve sıcak suyu ekle.", "Bezelye yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
+      "instructions": ["Soğanı yağda kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Salçayı ilave edip çevir.", "Bezelyeyi ve sıcak suyu ekle.", "Bezelye yumuşayana kadar yaklaşık 20 dakika pişir; tuzla."],
       "tip": "Pilavla servis edebilirsin.",
       "safety": { "allergens": [] }
     },
@@ -151,7 +151,7 @@
       "id": "recipe_spagetti_bolonez", "title": "Spagetti bolonez", "emoji": "🍝",
       "mins": 45, "servings": 4, "tags": ["sofra", "dunya"], "fit": false,
       "ingredients": [["300 g", "spagetti"], ["250 g", "kıyma"], ["1 adet", "soğan"], ["1 adet", "havuç"], ["4 adet", "domates"], ["2 diş", "sarımsak"], ["2 yemek kaşığı", "zeytinyağı"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
-      "instructions": ["Soğan, havuç ve sarımsağı ince doğrayıp zeytinyağında kavur.", "Kıymayı ekle, suyunu çekene kadar pişir.", "Rendelenmiş domatesi ekleyip tuz ve karabiberle tatlandır, kısık ateşte 25 dakika pişir.", "Spagettiyi tuzlu suda haşlayıp sosla servis et."],
+      "instructions": ["Soğan, havuç ve sarımsağı ince doğrayıp zeytinyağında kavur.", "Kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Rendelenmiş domatesi ekleyip tuz ve karabiberle tatlandır, kısık ateşte 25 dakika pişir.", "Spagettiyi tuzlu suda haşlayıp sosla servis et."],
       "tip": "Sosu ne kadar uzun pişirirsen o kadar lezzetli olur.",
       "safety": { "allergens": ["gluten"] }
     },
@@ -175,7 +175,7 @@
       "id": "recipe_kiymali_taco", "title": "Kıymalı tako", "emoji": "🌮",
       "mins": 30, "servings": 3, "tags": ["sofra", "dunya"], "fit": false,
       "ingredients": [["6 adet", "tortilla"], ["250 g", "kıyma"], ["1 adet", "soğan"], ["2 yaprak", "marul"], ["1 adet", "domates"], ["60 g", "kaşar peyniri"], ["1 çay kaşığı", "kimyon"], ["1 yemek kaşığı", "sıvı yağ"], ["1/2 çay kaşığı", "tuz"]],
-      "instructions": ["Soğanı yağda kavur, kıymayı ve kimyonu ekleyip suyunu çekene kadar pişir, tuzla.", "Tortillaları kuru tavada ısıt.", "İçine kıymayı, doğranmış marul ve domatesi koy.", "Rendelenmiş kaşarla servis et."],
+      "instructions": ["Soğanı yağda kavur, kıymayı ve kimyonu ekleyip pembe yeri kalmayana kadar, suyunu çekene dek pişir, tuzla.", "Tortillaları kuru tavada ısıt.", "İçine kıymayı, doğranmış marul ve domatesi koy.", "Rendelenmiş kaşarla servis et."],
       "tip": "Sos olarak yoğurt ve sarımsak karışımı iyi gider.",
       "safety": { "allergens": ["gluten", "milk"] }
     },

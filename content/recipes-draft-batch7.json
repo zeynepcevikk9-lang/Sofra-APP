@@ -15,7 +15,7 @@
       "id": "recipe_patlican_musakka", "title": "Patlıcan musakka", "emoji": "🍆",
       "mins": 80, "servings": 4, "tags": ["sofra", "mevsim"], "fit": false,
       "ingredients": [["600 g", "patlıcan"], ["250 g", "kıyma"], ["2 adet", "domates"], ["2 adet", "sivri biber"], ["1 adet", "soğan"], ["3 yemek kaşığı", "sıvı yağ"], ["1/2 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
-      "instructions": ["3 orta boy patlıcanı (yaklaşık 600 g) alacalı soy, dilimle, tuzlu suda 15 dakika bekletip kurula. Yağın çoğuyla tavada kızart ya da yağlayıp 200 derece fırında 25 dakika pişir.", "Soğanı kalan yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir; domates ve biberi ilave et, tuz ve karabiberle tatlandır.", "Patlıcanları tepsiye diz, kıymalı harcı üzerine koy.", "Sıcak suyu ekleyip 180 derece fırında 25 dakika pişir."],
+      "instructions": ["Patlıcanları alacalı soy, dilimle, tuzlu suda 15 dakika bekletip kurula. Yağın çoğuyla tavada kızart ya da yağlayıp 200 derece fırında 25 dakika pişir.", "Soğanı kalan yağda kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir; domates ve biberi ilave et, tuz ve karabiberle tatlandır.", "Patlıcanları tepsiye diz, kıymalı harcı üzerine koy.", "Sıcak suyu ekleyip 180 derece fırında 25 dakika pişir."],
       "tip": "Patlıcanı fırında pişirirsen daha az yağ çeker.",
       "safety": { "allergens": [] }
     },
@@ -23,7 +23,7 @@
       "id": "recipe_kiymali_karnabahar", "title": "Kıymalı karnabahar yemeği", "emoji": "🥦",
       "mins": 45, "servings": 4, "tags": ["sofra", "sebze"], "fit": false,
       "ingredients": [["1 adet", "karnabahar"], ["200 g", "kıyma"], ["1 adet", "soğan"], ["2 adet", "domates"], ["2 yemek kaşığı", "sıvı yağ"], ["1 su bardağı", "sıcak su"], ["1 çay kaşığı", "tuz"]],
-      "instructions": ["Karnabaharı çiçeklerine ayır, yıka.", "Soğanı yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir.", "Domatesi ve karnabaharı ilave et, sıcak suyu ekle.", "Kapağı kapalı yaklaşık 25 dakika pişir; tuzla."],
+      "instructions": ["Karnabaharı çiçeklerine ayır, yıka.", "Soğanı yağda kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir.", "Domatesi ve karnabaharı ilave et, sıcak suyu ekle.", "Kapağı kapalı yaklaşık 25 dakika pişir; tuzla."],
       "tip": "Karnabaharı fazla pişirirsen dağılır; diri kalsın.",
       "safety": { "allergens": [] }
     },
@@ -175,7 +175,7 @@
       "id": "recipe_kiymali_sigara_boregi", "title": "Kıymalı yufka böreği", "emoji": "🥟",
       "mins": 65, "servings": 5, "tags": ["sofra"], "fit": false,
       "ingredients": [["4 adet", "yufka"], ["250 g", "kıyma"], ["1 adet", "soğan"], ["1 adet", "yumurta"], ["1/2 su bardağı", "sıvı yağ"], ["1 çay kaşığı", "tuz"], ["1/2 çay kaşığı", "karabiber"]],
-      "instructions": ["Soğanı 1 kaşık yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir; tuz ve karabiberle tatlandır, soğut.", "Yufkaları kalan yağla hafifçe yağla, üçgen kes, içine harç koy, rulo ya da üçgen kapat.", "Üzerine yumurta sür.", "Yağlı tepside 180 derece fırında altın rengi olana kadar yaklaşık 30 dakika pişir."],
+      "instructions": ["Soğanı 1 kaşık yağda kavur, kıymayı ekle; pembe yeri kalmayıp suyunu çekene kadar pişir; tuz ve karabiberle tatlandır, soğut.", "Yufkaları kalan yağla hafifçe yağla, üçgen kes, içine harç koy, rulo ya da üçgen kapat.", "Üzerine yumurta sür.", "Yağlı tepside 180 derece fırında altın rengi olana kadar yaklaşık 30 dakika pişir."],
       "tip": "Harcı soğutmadan sarma; yufka yırtılır.",
       "safety": { "allergens": ["gluten", "egg"] }
     },

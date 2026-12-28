@@ -5,13 +5,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AisleTitle, Collapse, Field, SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
+import { AllergyWarning, menuRecipes } from '@/src/components/MenuCard';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
 import { buildShoppingList, estimateBasket, findIngredient, sameIngredient } from '@/src/engine';
 import type { Price, ShoppingItem } from '@/src/engine';
 import { fromKey, shortDate, todayKey } from '@/src/lib/dates';
-import { formatPrice, listAsText, marketDays, openMarketSearch, openPriceComparison, parsePrice, possessive } from '@/src/lib/market';
+import { formatPrice, listAsText, marketDays, openMarketSearch, openPriceComparison, parsePrice, possessive, shopHint } from '@/src/lib/market';
 import { suggestIngredients } from '@/src/lib/pantry';
 import { capitalize, RECIPES, recipeById } from '@/src/lib/recipes';
 import { shareFeedback, shareText } from '@/src/lib/share';
@@ -168,6 +169,10 @@ function MarketList() {
           </View>
         ) : null}
 
+        <View style={{ marginTop: 12 }}>
+          <AllergyWarning recipes={days.flatMap((day) => menuRecipes(s.plan[day]))} />
+        </View>
+
         {sections.map((section) => (
           <View key={section.label}>
             <AisleTitle>{section.label}</AisleTitle>
@@ -255,13 +260,14 @@ function MarketList() {
 function Row({ line, first, checked, price, onToggle, onDetails }: { line: Line; first: boolean; checked: boolean; price?: Price; onToggle: () => void; onDetails: () => void }) {
   const p = usePalette();
   const amount = line.amounts.join(' + ');
+  const hint = shopHint(line.name, line.amounts);
   return (
     <View style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: p.line }]}>
       <Pressable
         onPress={onToggle}
         accessibilityRole="checkbox"
         aria-checked={checked}
-        accessibilityLabel={[capitalize(line.name), amount, line.usedIn && `${line.usedIn} için`].filter(Boolean).join(', ')}
+        accessibilityLabel={[capitalize(line.name), amount, hint, line.usedIn && `${line.usedIn} için`].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={[styles.box, { borderColor: checked ? p.brand : p.inkMuted, backgroundColor: checked ? p.brand : 'transparent' }]}>{checked ? <Ionicons name="checkmark" size={19} color={p.brandInk} /> : null}</View>
         <View style={{ flex: 1 }}>
@@ -269,6 +275,11 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Line;
             {capitalize(line.name)}
             {amount ? <T style={{ color: p.inkMuted }}>{`  ${amount}`}</T> : null}
           </T>
+          {hint && !checked ? (
+            <T v="small" color={p.brandDark}>
+              {hint}
+            </T>
+          ) : null}
           {line.usedIn && !checked ? (
             <T v="small" muted numberOfLines={1}>
               {line.usedIn}

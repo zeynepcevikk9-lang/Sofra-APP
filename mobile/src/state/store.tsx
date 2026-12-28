@@ -142,15 +142,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     (async () => {
+      let raw: string | null = null;
       try {
-        const raw = await AsyncStorage.getItem(KEY);
+        raw = await AsyncStorage.getItem(KEY);
         if (raw) setState(readState(JSON.parse(raw)));
         else {
           const old = await AsyncStorage.getItem(OLD_KEY);
           if (old) setState(migrateV1(JSON.parse(old)));
         }
       } catch {
-        // Okunamayan kayıt uygulamayı kilitlemesin; boş durumla açılır.
+        // Okunamayan kayıt uygulamayı kilitlemesin; boş durumla açılır, eski hali yedeklenir.
+        if (raw) await AsyncStorage.setItem(`${KEY}.bozuk`, raw).catch(() => {});
       }
       loaded.current = true;
       setReady(true);

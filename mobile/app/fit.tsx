@@ -150,8 +150,8 @@ function FitBody() {
           <T style={{ fontFamily: font.semi }}>{dinner.dishes.map((id) => recipeById(id)?.title).filter(Boolean).join(', ')}</T>
           {tonight.total.kcal > 0 ? (
             <>
-              <Share label="Kalori" value={tonight.total.kcal} text={kcalText(tonight.total.kcal)} of={target?.targetKcal} complete={tonight.complete} />
-              <Share label="Protein" value={tonight.total.protein_g} text={`~${Math.round(tonight.total.protein_g)} g`} of={target?.proteinTargetG} complete={tonight.complete} />
+              <Share label="Kalori" value={tonight.total.kcal} text={kcalText(tonight.total.kcal)} of={tonight.complete ? target?.targetKcal : undefined} complete={tonight.complete} />
+              <Share label="Protein" value={tonight.total.protein_g} text={`~${Math.round(tonight.total.protein_g)} g`} of={tonight.complete ? target?.proteinTargetG : undefined} complete={tonight.complete} />
             </>
           ) : null}
           <T v="small" muted>

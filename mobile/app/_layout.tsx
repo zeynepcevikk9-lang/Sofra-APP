@@ -9,7 +9,9 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { TimerPill } from '@/src/components/TimerPill';
 import { StoreProvider, useStore } from '@/src/state/store';
+import { TimersProvider } from '@/src/state/timers';
 import { ThemeProvider } from '@/src/theme/ThemeContext';
 import { dark, light, useScheme } from '@/src/theme/tokens';
 
@@ -38,6 +40,7 @@ function Shell() {
         <Stack.Screen name="hosgeldin" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="pisir" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
       </Stack>
+      <TimerPill />
     </>
   );
 }
@@ -61,7 +64,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <StoreProvider>
-          <Shell />
+          <TimersProvider>
+            <Shell />
+          </TimersProvider>
         </StoreProvider>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -35,10 +35,23 @@ export function possessive(n: number): string {
   return `${n}’${ones || tens || 'ü'}`;
 }
 
+/** Ortalama boyla bir kiloya giren adet; yalnız yaklaşık tartı ipucu içindir. */
+const PER_KILO: Record<string, number> = { domates: 8, soğan: 8, patates: 6, havuç: 12, salatalık: 7, limon: 8 };
+
+/** Tarif ölçüsünü tezgâhta alınacak şeye çevirmeye yardım eder; emin olunmayan yerde boş kalır. */
+export function shopHint(name: string, amounts: string[]): string {
+  if (name.startsWith('haşlanmış ')) return 'Konservesi olur; kurusu bu ölçünün yarısından azı yeter';
+  if (name === 'limon suyu') return 'Limondan da sıkabilirsin';
+  const pieces = Number(amounts.join(' ').match(/(\d+) adet/)?.[1] ?? 0);
+  if (PER_KILO[name] && pieces >= 5) return `Tartıyla yaklaşık ${String(Math.round((pieces / PER_KILO[name]) * 2) / 2).replace('.', ',')} kg`;
+  if (amounts.length && amounts.every((amount) => /(yemek|tatlı|çay) kaşığı$/.test(amount))) return 'Az miktar lazım; en küçük boy yeter';
+  return '';
+}
+
 export function listAsText(title: string, sections: { label: string; items: Pick<ShoppingItem, 'name' | 'amounts'>[] }[], checked: Set<string>): string {
   const blocks = sections
     .map((section) => ({ ...section, items: section.items.filter((item) => !checked.has(item.name)) }))
     .filter((section) => section.items.length)
-    .map((section) => `${section.label}\n${section.items.map((item) => `- ${capitalize(item.name)}${item.amounts.length ? ` (${item.amounts.join(' + ')})` : ''}`).join('\n')}`);
+    .map((section) => `${section.label}\n${section.items.map((item) => `- ${capitalize(item.name)}${item.amounts.length ? ` (${item.amounts.join(' + ')})` : ''}${shopHint(item.name, item.amounts) ? `: ${shopHint(item.name, item.amounts)}` : ''}`).join('\n')}`);
   return [title, ...blocks].join('\n\n');
 }

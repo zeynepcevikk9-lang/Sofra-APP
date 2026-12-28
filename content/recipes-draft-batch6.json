@@ -199,7 +199,7 @@
       "id": "recipe_pazi_sote", "title": "Limonlu pazı sote", "emoji": "🥬",
       "mins": 20, "servings": 3, "tags": ["sofra", "pratik", "sebze", "fit"], "fit": true, "fitGoals": ["balanced", "lose"],
       "ingredients": [["500 g", "pazı"], ["1 adet", "soğan"], ["2 yemek kaşığı", "zeytinyağı"], ["1/2 adet", "limon"], ["1/2 çay kaşığı", "tuz"]],
-      "instructions": ["1 büyük demet pazıyı (yaklaşık 500 g) yıka, sapları ve yaprakları ayrı ayrı doğra.", "Soğanı zeytinyağında kavur, önce sapları ekle.", "Yaprakları ilave edip solana kadar pişir.", "Limon ve tuzla tatlandır."],
+      "instructions": ["Pazıyı yıka, sapları ve yaprakları ayrı ayrı doğra.", "Soğanı zeytinyağında kavur, önce sapları ekle.", "Yaprakları ilave edip solana kadar pişir.", "Limon ve tuzla tatlandır."],
       "tip": "Saplar yapraklardan geç piştiği için önce onları ekle.",
       "safety": { "allergens": [] }
     }

@@ -1,0 +1,10 @@
+// OTOMATİK: `npm run sync-engine`
+export * from './amounts.js';
+export * from './dishes.js';
+export * from './fit.js';
+export * from './ingest.js';
+export * from './ingredients.js';
+export * from './kids.js';
+export * from './menu.js';
+export * from './safety.js';
+export * from './shopping.js';

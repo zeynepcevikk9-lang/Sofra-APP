@@ -1,235 +1,260 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Redirect, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
-import { TileGrid } from '@/src/components/FoodTile';
+import { DishArt } from '@/src/components/DishArt';
+import { MenuCard, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
 import { Screen } from '@/src/components/Screen';
-import { Button, Card, Chip, Eyebrow, Photo, SearchRow, SectionRow, T, WhiteButton } from '@/src/components/ui';
-import { heroPhoto, isDraft, kindLabel, MODE_LABEL, Mode, REASONS } from '@/src/lib/recipes';
+import { Sheet } from '@/src/components/Sheet';
+import { Button, Empty, IconButton, SectionRow, Skeleton, T } from '@/src/components/ui';
+import { cookFromPantry, kidNotes, suggestDinner } from '@/src/engine';
+import type { Menu } from '@/src/engine';
+import { dayShort, fromKey, weekKeys } from '@/src/lib/dates';
+import { recipeById } from '@/src/lib/recipes';
+import { useToday } from '@/src/lib/useToday';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
-  return appScreenMetadata('Bugün ne pişirsek?', 'Sofra: dolabındaki malzemelere, süreye ve hedefine göre yemek önerisi.');
+  return appScreenMetadata('Bugün ne pişirsek?', 'Dolabına, vaktine ve damak zevkine göre bu akşamın menüsü.');
 }
 
-type ChipKey = 'senin' | 'pratik' | 'dunya' | 'fit' | 'mevsim';
-const CHIPS: { key: ChipKey; label: string }[] = [
-  { key: 'senin', label: '✦ Senin için' },
-  { key: 'pratik', label: '⚡ 30 dakikada' },
-  { key: 'dunya', label: '🌍 Dünya mutfağı' },
-  { key: 'fit', label: '🥬 Hafif' },
-  { key: 'mevsim', label: '🌱 Mevsimlik' },
-];
-const MODES: Mode[] = ['sofra', 'fit', 'tatli'];
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export default function Today() {
+  const { ready, onboarded } = useStore();
+  const router = useRouter();
+  if (ready && !onboarded) return <Redirect href="/hosgeldin" />;
+  return (
+    <Screen>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 20 }}>
+        <T v="headline" accessibilityRole="header" style={{ flex: 1 }}>
+          Bugün ne pişirsek?
+        </T>
+        <IconButton icon="person-outline" tone="soft" label="Profil ve tercihler" onPress={() => router.push('/profil')} />
+      </View>
+      {ready ? <Content /> : <Skeleton heights={[400, 52, 24, 120]} />}
+    </Screen>
+  );
 }
 
-export default function Home() {
+function Content() {
   const p = usePalette();
   const router = useRouter();
+  const today = useToday();
   const s = useStore();
-  const [q, setQ] = useState('');
-  const [chip, setChip] = useState<ChipKey>('senin');
-  const [skip, setSkip] = useState(0);
+  const [seed, setSeed] = useState(0);
+  const [seen, setSeen] = useState<string[]>([]); // bu oturumda gösterilen ana yemekler
+  const [edited, setEdited] = useState<Menu | null>(null); // öneride elle yapılan değişiklik, henüz plana yazılmadı
+  const [swapping, setSwapping] = useState<string | null>(null);
 
-  const list = useMemo(() => {
-    const all = s.ranked as any[];
-    switch (chip) {
-      case 'pratik':
-        return all.filter((r) => r.mins <= 30);
-      case 'dunya':
-        return all.filter((r) => r.tags.includes('dunya'));
-      case 'fit':
-        return all.filter((r) => r.fit);
-      case 'mevsim':
-        return all.filter((r) => r.tags.includes('mevsim'));
-      default:
-        return all;
-    }
-  }, [s.ranked, chip]);
+  const saved = s.plan[today] ?? null;
+  const suggestion = useMemo(() => (saved ? null : suggestDinner({ ...s.menuContext, seed }, today)), [saved, s.menuContext, seed, today]);
+  const menu = saved ?? edited ?? suggestion?.menu ?? null;
+  const main = menu ? menuRecipes(menu)[0] : null;
+  const cooked = !!main && s.cookLog.some((log) => log.date === today && log.recipeId === main.id);
 
-  const pick = list.length ? list[skip % list.length] : null;
-  const more = useMemo(() => list.filter((r) => r.id !== pick?.id).slice(0, 4), [list, pick?.id]);
-  const dessert = useMemo(() => (s.ranked as any[]).find((r) => r.tags.includes('tatli')) ?? null, [s.ranked]);
-
-  const known = s.pantry.filter((i) => i.stock_state !== 'finished');
-  const names = known.map((i) => i.display_name);
-  const planned = Object.keys(s.plan).length;
-  const open = (id: string) => {
-    s.seen(id);
-    router.push(`/recipe/${id}`);
+  const another = () => {
+    if (saved) s.setMenu(today, null);
+    setEdited(null);
+    // Komşu tohumlar bazen aynı ana yemeği verir; bu oturumda gösterilmemiş olanı ara.
+    const shown = main ? [...seen, main.id] : seen;
+    const plan = { ...s.plan };
+    delete plan[today];
+    let next = seed + 1;
+    const fresh = (n: number) => !shown.includes(suggestDinner({ ...s.menuContext, plan, seed: n }, today)?.menu.dishes[0] ?? '');
+    while (next < seed + 20 && !fresh(next)) next++;
+    setSeen(fresh(next) ? shown : []);
+    setSeed(next);
   };
-
-  const sentence = (n: string[]) => {
-    const l = n.map((x, i) => (i === 0 ? x : x.toLocaleLowerCase('tr-TR')));
-    return l.length <= 1 ? `${l[0]} var.` : `${l.slice(0, -1).join(', ')} ve ${l[l.length - 1]} var.`;
+  const pick = (next: Menu) => {
+    if (saved) s.setMenu(today, next);
+    else setEdited(next);
+    setSwapping(null);
   };
 
   return (
-    <Screen>
-      <Eyebrow>Mutfağından güzel şeyler çıkar</Eyebrow>
-      <T v="headline" style={{ marginBottom: 11 }}>
-        Bugün ne{'\n'}
-        <T v="headline" color={p.brand}>
-          pişirsek?
-        </T>
-      </T>
-      <T v="small" color={p.subtitle} style={{ lineHeight: 22, marginBottom: 24, maxWidth: 320 }}>
-        Lezzetli bir fikir için uzağa bakma.{'\n'}İlham, tam da mutfağında.
-      </T>
-
-      <SearchRow
-        value={q}
-        onChange={setQ}
-        placeholder="Tarif veya malzeme ara..."
-        label="Tarif ara"
-        onSubmit={() => router.push({ pathname: '/recipes', params: { q } })}
-        onMic={() => router.push('/pantry')}
-      />
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 4 }} style={{ marginBottom: 14 }}>
-        {CHIPS.map((c) => (
-          <Chip key={c.key} label={c.label} selected={chip === c.key} onPress={() => { setChip(c.key); setSkip(0); }} />
-        ))}
-      </ScrollView>
-
-      {/* Bugün sofrada ne olsun? */}
-      <View style={{ marginTop: 10 }}>
-        <T v="h2" style={{ marginBottom: 5 }}>
-          Bugün sofrada ne olsun?
-        </T>
-        <T v="small" color={p.subtitle} style={{ marginBottom: 12 }}>
-          İstersen tek tarif seç, istersen bütün sofrayı birlikte kuralım.
-        </T>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {[
-            { icon: '🍽️', title: 'Tek tarif', sub: 'Canın ne çekiyorsa', href: '/recipes' as const },
-            { icon: '📋', title: 'Menü oluştur', sub: 'Sofranı birlikte kur', href: '/plan' as const },
-            { icon: '🗄️', title: 'Dolabımdan bul', sub: 'Elindekilerle başla', href: '/pantry' as const },
-          ].map((c) => (
-            <Pressable key={c.title} onPress={() => router.push(c.href)} accessibilityRole="button" style={{ flex: 1, minHeight: 82, borderWidth: 1, borderColor: p.line, backgroundColor: p.surface, borderRadius: 15, paddingVertical: 11, paddingHorizontal: 9 }}>
-              <Text style={{ fontSize: 17, marginBottom: 5 }}>{c.icon}</Text>
-              <Text style={{ fontFamily: font.heavy, fontSize: 11.5, color: p.ink }}>{c.title}</Text>
-              <Text style={{ fontFamily: font.medium, fontSize: 9.5, color: p.inkMuted, marginTop: 3 }}>{c.sub}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
-      {/* Dolap durumu */}
-      <Card tone="soft" style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 14 }}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          {known.length >= 2 ? (
-            <>
-              <T v="tiny" color={p.brand}>🗄️ Dolabında neler var?</T>
-              <T v="h3" style={{ marginVertical: 6 }}>{sentence(names.slice(0, 4))}</T>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginBottom: 6 }}>
-                {names.slice(0, 5).map((n) => (
-                  <View key={n} style={{ borderRadius: 99, backgroundColor: p.surface, borderWidth: 1, borderColor: p.brandBorder, paddingHorizontal: 8, paddingVertical: 4 }}>
-                    <Text style={{ fontFamily: font.heavy, fontSize: 10, color: p.chipText }}>{n}</Text>
-                  </View>
-                ))}
+    <>
+      {menu && main ? (
+        <MenuCard menu={menu} onSwap={setSwapping}>
+          {!saved && !edited && suggestion?.reason.text ? (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Ionicons name="leaf-outline" size={18} color={p.brand} style={{ marginTop: 1 }} />
+              <T v="small" color={p.brandDark} style={{ flex: 1 }}>
+                {suggestion.reason.text}
+              </T>
+            </View>
+          ) : null}
+          <MenuKcal menu={menu} />
+          {saved ? (
+            <View style={{ gap: 10, marginTop: 8 }}>
+              <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                <Ionicons name="checkmark-circle" size={18} color={p.ok} />
+                <T v="small" color={p.brandDark}>
+                  {cooked ? 'Bugün pişirdin. Afiyet olsun!' : 'Bu akşamın menüsü hazır.'}
+                </T>
               </View>
-              <T v="tiny" color={p.subtitle} style={{ fontFamily: font.medium }}>Bildiğimiz ürünlerle bir sofra kurabiliriz; eksikleri birlikte tamamlarız.</T>
-            </>
-          ) : known.length === 1 ? (
-            <>
-              <T v="tiny" color={p.brand}>🗄️ Dolabından küçük bir ipucu</T>
-              <T v="h3" style={{ marginVertical: 6 }}>1 malzemeni biliyoruz.</T>
-              <T v="tiny" color={p.subtitle} style={{ fontFamily: font.medium }}>Daha iyi öneri için biraz daha ekleyebilirsin; şart değil.</T>
-            </>
+              <Button label={cooked ? 'Yeniden pişir' : 'Pişirmeye başla'} kind={cooked ? 'soft' : 'primary'} onPress={() => router.push({ pathname: '/pisir', params: { id: main.id } })} />
+              <Button label="Eksikleri gör" icon="basket-outline" kind="soft" onPress={() => router.push('/market')} />
+              {cooked ? null : <TextLink label="Vazgeçtim, başka öner" onPress={another} />}
+            </View>
           ) : (
-            <>
-              <T v="tiny" color={p.brand}>🗄️ Dolabını doldurmak şart değil</T>
-              <T v="h3" style={{ marginVertical: 6 }}>Genel önerilerle başlayalım.</T>
-              <T v="tiny" color={p.subtitle} style={{ fontFamily: font.medium }}>Süre ve moduna göre sana uygun sofralar bulalım. Eklemediğin ürünü “yok” saymayız.</T>
-            </>
+            <View style={{ gap: 4, marginTop: 8 }}>
+              <Button label="Bu akşam bunu yapalım" onPress={() => s.setMenu(today, menu)} />
+              <TextLink label="Başka öneri" icon="refresh" onPress={another} />
+            </View>
           )}
-        </View>
-        <Button label={known.length >= 2 ? 'Menü kur ↗' : known.length === 1 ? 'Hızlı ekle ↗' : 'Dolap ekle ↗'} onPress={() => router.push(known.length >= 2 ? '/plan' : '/pantry')} style={{ height: 38, paddingHorizontal: 12 }} />
-      </Card>
-
-      <SectionRow title="Bugünün ilhamı" right="Özenle seçildi" />
-      {pick ? (
-        <>
-          <Pressable onPress={() => open(pick.id)} accessibilityRole="button" accessibilityLabel={`${pick.title} tarifini aç`} style={{ height: 227, borderRadius: 21, overflow: 'hidden' }}>
-            <Photo uri={heroPhoto(pick.id, 1000)} emoji={pick.emoji} emojiSize={90} tint="warm" round={21} style={{ ...{ height: 227 } }} />
-            <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.62)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }} />
-            <View style={{ position: 'absolute', left: 16, right: 52, bottom: 14 }}>
-              <View style={{ alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 40, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 9 }}>
-                <Text style={{ fontFamily: font.heavy, fontSize: 10.5, color: '#304D37' }}>✦ Bugünün tarifi{isDraft(pick.id) ? ' · Taslak' : ''}</Text>
-              </View>
-              <Text style={{ fontFamily: font.display, fontSize: 26, lineHeight: 28, letterSpacing: -0.8, color: '#FFFFFF', marginBottom: 6 }}>{pick.title}</Text>
-              <Text style={{ fontFamily: font.medium, fontSize: 11.5, color: 'rgba(255,255,255,0.92)' }}>◷ {pick.mins} dk  ·  {kindLabel(pick.tags)}</Text>
-              <Text style={{ fontFamily: font.medium, fontSize: 10.5, color: 'rgba(255,251,220,0.88)', marginTop: 5 }}>
-                {REASONS[pick.reasonCode] ?? REASONS.general}
-                {pick.matchedCount > 0 && pick.missing.length ? ` · ${pick.missing.length} malzeme gerekebilir` : ''}
-              </Text>
-            </View>
-            <View style={{ position: 'absolute', right: 12, bottom: 12, width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 16 }}>↗</Text>
-            </View>
-          </Pressable>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-            <WhiteButton label="↻ Başka fikir" onPress={() => { s.rate(pick.id, 'not_helpful'); setSkip((n) => n + 1); }} />
-            <WhiteButton label="👍 İşe yaradı" onPress={() => s.rate(pick.id, 'helpful')} />
-            <WhiteButton label="＋ Planıma ekle" onPress={() => { s.planDay(todayKey(), pick.id); router.push('/plan'); }} />
-          </View>
-        </>
+        </MenuCard>
       ) : (
-        <Card tone="soft"><T v="body" muted>Bu filtreyle tarif yok. Başka bir seçenek dene.</T></Card>
+        <NoSuggestion />
       )}
 
-      {/* Plan özeti */}
-      <Card onPress={() => router.push('/plan')} style={{ marginTop: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12 }}>
-        <View style={{ flex: 1 }}>
-          <T v="tiny" color={p.eyebrow}>Bu haftanın planı</T>
-          <T v="small" style={{ fontFamily: font.heavy, marginVertical: 3 }}>{planned ? `${planned} gün planlandı.` : 'İlk sofranı birlikte kuralım.'}</T>
-          <T v="tiny" color={p.inkMuted} style={{ fontFamily: font.medium }}>{planned ? 'Alışveriş adayların hazır.' : 'Henüz plan yok · 2 dakikada hazır'}</T>
+      {main && s.prefs.kidAge ? <KidSummary recipeId={main.id} /> : null}
+      <FromPantry />
+      <WeekTeaser today={today} />
+
+      <Sheet visible={!!swapping && !!menu} onClose={() => setSwapping(null)} title="Yerine ne olsun?">
+        {swapping && menu ? <SwapList day={today} menu={menu} dishId={swapping} seed={seed} onPick={pick} /> : null}
+      </Sheet>
+    </>
+  );
+}
+
+function TextLink({ label, icon, onPress }: { label: string; icon?: 'refresh'; onPress: () => void }) {
+  const p = usePalette();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+      {icon ? <Ionicons name={icon} size={18} color={p.brand} /> : null}
+      <T color={p.brand} style={{ fontFamily: font.semi, fontSize: 15 }}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+function NoSuggestion() {
+  const router = useRouter();
+  const { prefs } = useStore();
+  const allergy = prefs.allergies.length > 0;
+  return (
+    <Empty
+      icon={allergy ? 'shield-checkmark-outline' : 'options-outline'}
+      title={allergy ? 'Şimdilik öneri yapmıyoruz' : 'Tercihlerine uyan yemek kalmadı'}
+      text={
+        allergy
+          ? 'Alerji seçtin. Bu durumda yalnız denenip doğrulanmış tarifleri öneriyoruz ve henüz böyle bir tarifimiz yok. Riske atmak yerine boş bırakmayı seçtik.'
+          : 'Sevmediklerin arasından birkaçını çıkarırsan ya da süreyi biraz uzatırsan yeniden önerebiliriz.'
+      }>
+      <Button label="Tercihlerimi aç" onPress={() => router.push('/profil')} style={{ marginTop: 8 }} />
+    </Empty>
+  );
+}
+
+const AGE_LABEL = { '12-23ay': '12-23 aylık çocuk için', '2-3yas': '2-3 yaş için', '4+': '4 yaş ve üstü için' } as const;
+
+function KidSummary({ recipeId }: { recipeId: string }) {
+  const p = usePalette();
+  const router = useRouter();
+  const { prefs } = useStore();
+  const recipe = recipeById(recipeId);
+  const notes = recipe && prefs.kidAge ? kidNotes(recipe, prefs.kidAge) : [];
+  if (!notes.length || !prefs.kidAge) return null;
+  const first = notes.find((note) => note.kind === 'verme') ?? notes[0];
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipeId } })}
+      accessibilityRole="button"
+      accessibilityHint="Tarifi ve bütün notları açar"
+      style={({ pressed }) => ({ marginTop: 20, padding: 18, borderRadius: radius.xl, backgroundColor: p.accentSoft, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.85 : 1 })}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <T v="small" color={p.accentInk} style={{ fontFamily: font.bold }}>
+          {AGE_LABEL[prefs.kidAge]}
+        </T>
+        <T style={{ fontSize: 15, lineHeight: 22 }}>{first.text}</T>
+        {notes.length > 1 ? <T v="small" color={p.accentInk}>{`${notes.length - 1} not daha tarifte`}</T> : null}
+      </View>
+      <Ionicons name="chevron-forward" size={20} color={p.accentInk} />
+    </Pressable>
+  );
+}
+
+function FromPantry() {
+  const p = usePalette();
+  const router = useRouter();
+  const { menuContext, pantry } = useStore();
+  const options = useMemo(() => cookFromPantry(menuContext, 8).filter((option) => option.have.length > 0), [menuContext]);
+  const stocked = pantry.some((item) => item.state !== 'finished');
+  if (stocked && !options.length) return null;
+  return (
+    <View>
+      <SectionRow title="Elindekilerle" right={stocked ? 'Dolabım' : undefined} onRight={() => router.push('/dolap')} />
+      {!stocked ? (
+        <View style={{ gap: 12 }}>
+          <T muted>Evde ne olduğunu söylersen önce onları değerlendiren yemekler öneririz.</T>
+          <Button label="Dolabıma ekle" icon="add" kind="soft" onPress={() => router.push('/dolap')} />
         </View>
-        <WhiteButton label="Planım ↗" onPress={() => router.push('/plan')} />
-      </Card>
-
-      {more.length > 0 ? (
-        <>
-          <SectionRow title="Bir de bunlara bak" right="Tüm tarifler →" onRight={() => router.push('/recipes')} />
-          <TileGrid items={more} onOpen={open} />
-        </>
-      ) : null}
-
-      {/* Tatlı keşfi */}
-      {dessert ? (
-        <Card tone="terra" style={{ marginTop: 24, borderRadius: 20, padding: 16 }}>
-          <T v="label" color={p.accent} style={{ marginBottom: 6, letterSpacing: 1.2 }}>Tatlıya da yer var</T>
-          <T v="h2" style={{ marginBottom: 4 }}>Bugünün tatlı keşfi</T>
-          <T v="small" color={p.subtitle}>{dessert.title}{isDraft(dessert.id) ? ' · Taslak' : ''}</T>
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-            <Pressable onPress={() => open(dessert.id)} style={{ flex: 1, backgroundColor: p.accent, borderRadius: 11, paddingVertical: 11, alignItems: 'center' }}>
-              <Text style={{ fontFamily: font.heavy, fontSize: 11.5, color: '#fff' }}>Tarifi aç ↗</Text>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingBottom: 4 }}>
+          {options.map(({ recipe, have, missing }) => (
+            <Pressable
+              key={recipe.id}
+              onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+              accessibilityRole="button"
+              accessibilityHint="Tarifi açar"
+              style={({ pressed }) => ({ width: 164, gap: 4, opacity: pressed ? 0.8 : 1 })}>
+              <DishArt recipe={recipe} size={78} style={{ height: 112, borderRadius: radius.xl, marginBottom: 6 }} />
+              <T numberOfLines={2} style={{ fontFamily: font.semi, lineHeight: 21 }}>
+                {recipe.title}
+              </T>
+              <T v="small" color={p.brandDark} numberOfLines={2}>
+                {`Dolabında: ${have.join(', ')}`}
+              </T>
+              {/* "Yok" denmez: dolaba yazılmamış olabilir. */}
+              <T v="small" muted numberOfLines={2}>
+                {missing.length ? `Ayrıca: ${missing.join(', ')}` : 'Gerekenlerin hepsi kayıtlı'}
+              </T>
             </Pressable>
-            <Pressable onPress={() => router.push('/fit')} style={{ flex: 1, backgroundColor: p.surface, borderRadius: 11, borderWidth: 1, borderColor: p.line, paddingVertical: 11, alignItems: 'center' }}>
-              <Text style={{ fontFamily: font.heavy, fontSize: 11.5, color: p.chipText }}>Fit tarifleri ↗</Text>
-            </Pressable>
-          </View>
-        </Card>
-      ) : null}
-
-      {/* Sofra modu */}
-      <Card style={{ marginTop: 21, borderRadius: radius.lg }}>
-        <T v="label" color={p.eyebrow} style={{ marginBottom: 4 }}>Sofra modu</T>
-        <T v="small" color={p.subtitle} style={{ marginBottom: 10 }}>Nasıl ilerleyelim? Bunu istediğin zaman değiştirebilirsin.</T>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {MODES.map((m) => (
-            <Chip key={m} label={`${m === 'sofra' ? '🍲' : m === 'fit' ? '🌿' : '🧁'} ${MODE_LABEL[m]}`} selected={s.mode === m} onPress={() => { s.setMode(m); setSkip(0); }} />
           ))}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+function WeekTeaser({ today }: { today: string }) {
+  const p = usePalette();
+  const router = useRouter();
+  const { plan } = useStore();
+  const days = weekKeys(0, fromKey(today));
+  const count = days.filter((day) => plan[day]).length;
+  return (
+    <View>
+      <SectionRow title="Bu hafta" right="Haftam" onRight={() => router.push('/hafta')} />
+      <Pressable
+        onPress={() => router.push('/hafta')}
+        accessibilityRole="button"
+        accessibilityLabel={count ? `Bu hafta ${count} akşam planlı. Haftamı aç` : 'Bu hafta planlı akşam yok. Haftamı kur'}
+        style={({ pressed }) => ({ gap: 14, opacity: pressed ? 0.8 : 1 })}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {days.map((day) => {
+            const main = plan[day] ? recipeById(plan[day].dishes[0]) : null;
+            const isToday = day === today;
+            return (
+              <View key={day} style={{ alignItems: 'center', gap: 8 }}>
+                <T v="tiny" color={isToday ? p.brandDark : p.inkMuted} style={isToday ? { fontFamily: font.heavy } : null}>
+                  {dayShort(day)}
+                </T>
+                {main ? (
+                  <DishArt recipe={main} size={30} style={{ width: 42, height: 42, borderRadius: 21, borderWidth: isToday ? 2 : 0, borderColor: p.brand }} />
+                ) : (
+                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: p.surfaceAlt, borderWidth: isToday ? 2 : 0, borderColor: p.brand }} />
+                )}
+              </View>
+            );
+          })}
         </View>
-      </Card>
-    </Screen>
+        <T muted>{count ? `${count} akşam planlı.` : 'Henüz plan yok. Haftanın akşamlarını tek dokunuşla kurabilirsin.'}</T>
+      </Pressable>
+    </View>
   );
 }

@@ -1,38 +1,43 @@
-// Kök dizindeki Sofra motorunu (tek doğruluk kaynağı) ve taslak tarif içeriğini uygulamaya kopyalar.
-// Çalıştır: npm run sync-engine
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Kökteki motoru (engine/) ve tarifleri (content/) uygulamaya kopyalar. Tek doğruluk kaynağı kök dizindir.
+// Çalıştır: npm run sync-engine          Denetle: npm run sync-engine -- --check
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { buildRecipe } from '../../engine/index.mjs';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
-const engineOut = join(here, '..', 'src', 'engine');
-const contentOut = join(here, '..', 'src', 'content');
-mkdirSync(engineOut, { recursive: true });
-mkdirSync(contentOut, { recursive: true });
+const src = join(here, '..', 'src');
+const check = process.argv.includes('--check');
+const stale = [];
 
-const files = [
-  ['SOFRA-ALGORITHM-V1.mjs', 'algorithm.js'],
-  ['SOFRA-SAFETY-V1.mjs', 'safety.js'],
-  ['SOFRA-FIT-V1.mjs', 'fit.js'],
-  ['SOFRA-INGEST-V1.mjs', 'ingest.js'],
-];
-for (const [src, dst] of files) {
-  let code = readFileSync(join(root, src), 'utf8');
-  code = code.replace(/'\.\/SOFRA-SAFETY-V1\.mjs'/g, "'./safety.js'");
-  const banner = `// OTOMATİK KOPYA: ${src} — elle düzenleme, \`npm run sync-engine\` ile yenile.\n`;
-  writeFileSync(join(engineOut, dst), banner + code);
+function put(path, text) {
+  if (check) {
+    if (!existsSync(path) || readFileSync(path, 'utf8').replace(/\r\n/g, '\n') !== text) stale.push(path);
+    return;
+  }
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
 }
+const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 
-// Taslak tarifler: content/recipes-draft-batch*.json → tek dosya.
-const batches = readdirSync(join(root, 'content'))
-  .filter((name) => /^recipes-draft-batch\d+\.json$/.test(name))
-  .sort();
-const merged = { status: 'draft_unverified', recipes: [] };
-for (const name of batches) {
-  merged.recipes.push(...JSON.parse(readFileSync(join(root, 'content', name), 'utf8')).recipes);
+// Besin tablosu uygulamaya gitmez: besin değerleri aşağıda tarif başına hesaplanıp yazılır.
+const NOT_IN_APP = new Set(['index.mjs', 'nutrition.mjs', 'recipe-source.mjs', 'catalog.mjs']);
+const modules = readdirSync(join(root, 'engine')).filter((name) => name.endsWith('.mjs') && !NOT_IN_APP.has(name)).sort();
+for (const name of modules) {
+  const code = read(join(root, 'engine', name)).replace(/(from\s+['"]\.\/[\w-]+)\.mjs(['"])/g, '$1.js$2');
+  put(join(src, 'engine', name.replace('.mjs', '.js')), `// OTOMATİK KOPYA: engine/${name}. Elle düzenleme; \`npm run sync-engine\` ile yenile.\n${code}`);
 }
-writeFileSync(join(contentOut, 'recipes-draft.json'), `${JSON.stringify(merged, null, 2)}\n`);
+put(join(src, 'engine', 'index.js'), `// OTOMATİK: \`npm run sync-engine\`\n${modules.map((name) => `export * from './${name.replace('.mjs', '.js')}';`).join('\n')}\n`);
+put(join(src, 'engine', 'index.d.ts'), `// OTOMATİK KOPYA: engine/index.d.mts\n${read(join(root, 'engine', 'index.d.mts')).replace(/^.*buildRecipe.*\n/m, '')}`);
 
-console.log('engine senkronlandı:', files.map((f) => f[1]).join(', '));
-console.log(`taslak tarif: ${merged.recipes.length} adet, ${batches.length} dosya`);
+const batches = readdirSync(join(root, 'content')).filter((name) => /^recipes-draft-batch\d+\.json$/.test(name)).sort();
+const recipes = batches.flatMap((name) => JSON.parse(read(join(root, 'content', name))).recipes.map(buildRecipe));
+put(join(src, 'content', 'recipes.json'), `${JSON.stringify(recipes)}\n`);
+
+if (stale.length) {
+  console.error(`SYNC_STALE: ${stale.join(', ')}\nÇöz: npm run sync-engine`);
+  process.exit(1);
+}
+console.log(`SYNC_OK modül=${modules.length} tarif=${recipes.length} kalorili=${recipes.filter((r) => r.nutrition).length}`);

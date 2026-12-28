@@ -28,7 +28,7 @@ Miktarlar tariflerdeki ölçülerin toplamıdır; aynı birimde olanlar topland�
 - [ ] **kuru fasulye** — 2 su bardağı _(Kuru fasulye)_
 - [ ] **limon** — 3 adet _(Çoban salata, Kısır, Fırında limonlu somon)_
 - [ ] **maydanoz** — 1 demet _(Çoban salata, Kısır)_
-- [ ] **nişasta** — 1 yemek kaşığı _(Fırın sütlaç)_
+- [ ] **nişasta** — 2 yemek kaşığı _(Fırın sütlaç)_
 - [ ] **patates** — 1 adet _(Kırmızı mercimek çorbası)_
 - [ ] **pirinç** — 0,5 su bardağı _(Fırın sütlaç)_
 - [ ] **salatalık** — 2 adet _(Çoban salata)_
@@ -44,17 +44,18 @@ Miktarlar tariflerdeki ölçülerin toplamıdır; aynı birimde olanlar topland�
 - [ ] **un** — 4,5 su bardağı _(Ev yapımı mantı, Havuçlu kek)_
 - [ ] **vanilya** — 1 paket _(Fırın sütlaç)_
 - [ ] **yoğurt** — 1 su bardağı _(Ev yapımı mantı)_
-- [ ] **yumurta** — 6 adet _(Menemen, Ev yapımı mantı, Havuçlu kek)_
+- [ ] **yumurta** — 7 adet _(Menemen, Ev yapımı mantı, Havuçlu kek)_
 
 ### Evde var mı kontrol et (kiler)
 
+- [ ] **karabiber** — 0,5 çay kaşığı _(Ev yapımı mantı)_
 - [ ] **kekik** — 1 çay kaşığı _(Tavuk sote)_
-- [ ] **pul biber** — 1 çay kaşığı _(Ev yapımı mantı)_
-- [ ] **sıcak su** — 1 su bardağı _(Kısır)_
+- [ ] **pul biber** — 2 çay kaşığı _(Kısır, Ev yapımı mantı)_
+- [ ] **sıcak su** — 6 su bardağı _(Kısır, Kuru fasulye)_
 - [ ] **sıvı yağ** — 2 yemek kaşığı + 0,5 su bardağı _(Tavuk sote, Havuçlu kek)_
-- [ ] **su** — 5 su bardağı _(Kırmızı mercimek çorbası)_
+- [ ] **su** — 8 su bardağı _(Kırmızı mercimek çorbası, Fırın sütlaç, Ev yapımı mantı)_
 - [ ] **şeker** — 1,75 su bardağı _(Fırın sütlaç, Havuçlu kek)_
-- [ ] **tuz** — 1 tatlı kaşığı + 3 çay kaşığı _(Kırmızı mercimek çorbası, Menemen, Kuru fasulye, Fırında limonlu somon)_
+- [ ] **tuz** — 7 çay kaşığı _(Çoban salata, Kırmızı mercimek çorbası, Kısır, Menemen, Kuru fasulye, Tavuk sote, Fırında limonlu somon, Ev yapımı mantı)_
 - [ ] **zeytinyağı** — 7 yemek kaşığı _(Çoban salata, Kırmızı mercimek çorbası, Kısır, Fırında limonlu somon)_
 
 ## Seans A — hafif, sebze ve tatlı
@@ -74,6 +75,7 @@ Taslak süre: 10 dk · 3 porsiyon · Alerjen beyanı: yok
 - 1/2 demet maydanoz
 - 2 yemek kaşığı zeytinyağı
 - 1 adet limon
+- 1/2 çay kaşığı tuz
 
 **Adımlar**
 
@@ -101,8 +103,8 @@ Taslak süre: 35 dk · 4 porsiyon · Alerjen beyanı: yok
 - 1 adet havuç
 - 1 adet patates
 - 1 yemek kaşığı zeytinyağı
-- 5 su bardağı su
-- 1 tatlı kaşığı tuz
+- 6 su bardağı su
+- 1,5 çay kaşığı tuz
 
 **Adımlar**
 
@@ -111,7 +113,7 @@ Taslak süre: 35 dk · 4 porsiyon · Alerjen beyanı: yok
 3. Mercimeği ve suyu ekle, sebzeler yumuşayana kadar yaklaşık 25 dakika pişir.
 4. Blenderdan geçir, tuzunu ayarla ve sıcak servis et.
 
-_Taslak notu:_ Servis ederken limon sıkarsan tadı dengelenir.
+_Taslak notu:_ Koyu gelirse biraz sıcak su ekle; servis ederken limon sıkarsan tadı dengelenir.
 
 **Kayıt kartı (pişirirken doldur)**
 
@@ -134,6 +136,8 @@ Taslak süre: 30 dk · 4 porsiyon · Alerjen beyanı: gluten
 - 1/2 demet maydanoz
 - 3 yemek kaşığı zeytinyağı
 - 1 adet limon
+- 1 çay kaşığı tuz
+- 1 çay kaşığı pul biber
 
 **Adımlar**
 
@@ -153,7 +157,7 @@ _Taslak notu:_ Marul yaprağına sararak servis etmek klasik bir sunumdur.
 
 ### Menemen `recipe_menemen`
 
-Taslak süre: 15 dk · 2 porsiyon · Alerjen beyanı: egg, milk
+Taslak süre: 20 dk · 2 porsiyon · Alerjen beyanı: egg, milk
 
 **Malzemeler**
 
@@ -161,14 +165,14 @@ Taslak süre: 15 dk · 2 porsiyon · Alerjen beyanı: egg, milk
 - 3 adet domates
 - 2 adet sivri biber
 - 1 yemek kaşığı tereyağı
-- 1 çay kaşığı tuz
+- 1/2 çay kaşığı tuz
 
 **Adımlar**
 
 1. Biberleri ince doğra, tavada tereyağında yumuşat.
 2. Rendelenmiş veya küçük doğranmış domatesi ekle, suyunu çekene kadar pişir.
 3. Yumurtaları kır, tuzla ve hafifçe karıştır.
-4. Yumurta istediğin kıvama gelince ocaktan al.
+4. Yumurtanın akı ve sarısı tamamen pişince ocaktan al.
 
 _Taslak notu:_ Yumurtayı fazla karıştırırsan menemen lapa olur; az karıştır.
 
@@ -181,24 +185,25 @@ _Taslak notu:_ Yumurtayı fazla karıştırırsan menemen lapa olur; az karışt
 
 ### Fırın sütlaç `recipe_sutlac`
 
-Taslak süre: 50 dk · 4 porsiyon · Alerjen beyanı: milk
+Taslak süre: 65 dk · 4 porsiyon · Alerjen beyanı: milk
 
 **Malzemeler**
 
 - 1/2 su bardağı pirinç
 - 1 litre süt
 - 3/4 su bardağı şeker
-- 1 yemek kaşığı nişasta
+- 2 yemek kaşığı nişasta
 - 1 paket vanilya
+- 1,5 su bardağı su
 
 **Adımlar**
 
-1. Pirinci biraz suda yumuşayana kadar haşla.
+1. Pirinci suda yumuşayana ve suyunu çekene kadar haşla.
 2. Sütü ve şekeri ekle, kaynayana kadar karıştır.
-3. Nişastayı az soğuk sütle açıp karışıma kat, kıvam alana kadar pişir.
-4. Kaselere paylaştır; üstü kızarana kadar fırında ya da ocakta soğut.
+3. Nişastayı az soğuk sütle açıp karışıma kat, vanilyayı ekle; kıvam alana kadar karıştırarak pişir.
+4. Isıya dayanıklı kaselere paylaştır, içine su konmuş tepsiye diz; 220 derece fırında üstü kızarana kadar 10-15 dakika tut.
 
-_Taslak notu:_ Soğuk servis edilirse kıvamı oturur.
+_Taslak notu:_ Ilıyınca, en geç 2 saat içinde buzdolabına al; soğudukça kıvamı oturur.
 
 **Kayıt kartı (pişirirken doldur)**
 
@@ -222,15 +227,16 @@ Taslak süre: 90 dk · 4 porsiyon · Alerjen beyanı: milk
 - 1 yemek kaşığı salça
 - 1 yemek kaşığı tereyağı
 - 1 çay kaşığı tuz
+- 5 su bardağı sıcak su
 
 **Adımlar**
 
-1. Fasulyeyi bir gece suda beklet, suyunu at.
+1. Fasulyeyi bir gece (en az 8 saat) bol suda beklet, suyunu at, yıka.
 2. Soğanı tereyağında kavur, salçayı ekle ve çevir.
-3. Fasulyeyi ve üzerini aşacak kadar sıcak su ekle.
-4. Kısık ateşte yumuşayana kadar pişir; en sonda tuzla.
+3. Fasulyeyi ve sıcak suyu ekle; kaynamaya başlayınca 10 dakika yüksek ateşte fokur fokur kaynat.
+4. Kısık ateşte fasulye tamamen yumuşayana kadar yaklaşık 1 saat pişir; en sonda tuzla.
 
-_Taslak notu:_ Tuzu başta atarsan fasulye geç yumuşar.
+_Taslak notu:_ Bir gecelik ıslatma toplam süreye dahil değil. Fasulye diri kalmamalı; su azalırsa sıcak su ekle.
 
 **Kayıt kartı (pişirirken doldur)**
 
@@ -251,15 +257,16 @@ Taslak süre: 30 dk · 3 porsiyon · Alerjen beyanı: yok
 - 1 adet soğan
 - 2 yemek kaşığı sıvı yağ
 - 1 çay kaşığı kekik
+- 1 çay kaşığı tuz
 
 **Adımlar**
 
 1. Tavuğu küçük küp doğra.
 2. Sıvı yağda tavuğu yüksek ateşte suyunu çekene kadar kavur.
 3. Soğan ve biberi ekleyip birkaç dakika çevir, domatesi ilave et.
-4. Kekik ve tuzla tatlandır, tavuk tamamen piştikten sonra ocaktan al.
+4. Kekik ve tuzla tatlandır, kapağı kapalı 8-10 dakika pişir; en iri parçanın içi 74 °C olmalı.
 
-_Taslak notu:_ Tavuğun içi pembe kalmamalı; pişirme süresini kısaltma.
+_Taslak notu:_ Tavuğu tavaya sıkışık koyma; suyunu salıp haşlanır.
 
 **Kayıt kartı (pişirirken doldur)**
 
@@ -279,14 +286,14 @@ Taslak süre: 25 dk · 2 porsiyon · Alerjen beyanı: fish
 - 1 adet limon
 - 1 yemek kaşığı zeytinyağı
 - 1 tutam dereotu
-- 1 çay kaşığı tuz
+- 1/2 çay kaşığı tuz
 
 **Adımlar**
 
 1. Fırını 200 dereceye ısıt.
 2. Somonları yağlı kağıt serili tepsiye koy; zeytinyağı, tuz ve limon suyu gezdir.
 3. Üzerine limon dilimleri ve dereotu koy.
-4. 12-15 dakika pişir; balık çatalla kolayca ayrılmalı.
+4. 12-15 dakika pişir; en kalın yerinin içi 63 °C olmalı, et opaklaşıp çatalla kolay ayrılmalı.
 
 _Taslak notu:_ Balığı fazla pişirirsen kuru olur; kalınlığa göre süreyi ayarla.
 
@@ -300,7 +307,7 @@ _Taslak notu:_ Balığı fazla pişirirsen kuru olur; kalınlığa göre süreyi
 
 ### Ev yapımı mantı `recipe_ev_manti`
 
-Taslak süre: 100 dk · 4 porsiyon · Alerjen beyanı: gluten, egg, milk
+Taslak süre: 130 dk · 4 porsiyon · Alerjen beyanı: gluten, egg, milk
 
 **Malzemeler**
 
@@ -312,13 +319,16 @@ Taslak süre: 100 dk · 4 porsiyon · Alerjen beyanı: gluten, egg, milk
 - 1 diş sarımsak
 - 1 yemek kaşığı tereyağı
 - 1 çay kaşığı pul biber
+- 1/2 su bardağı su
+- 1 çay kaşığı tuz
+- 1/2 çay kaşığı karabiber
 
 **Adımlar**
 
-1. Un, yumurta, su ve tuzla sert bir hamur yoğur, 30 dakika dinlendir.
-2. Kıymayı rendelenmiş soğan ve baharatla karıştır.
+1. Un, yumurta ve tuzun yarısını karıştır; suyu azar azar, gerektiği kadar ekleyerek sert bir hamur yoğur, 30 dakika dinlendir.
+2. Kıymayı rendeleyip suyunu sıktığın soğan, karabiber ve kalan tuzla karıştır.
 3. Hamuru ince aç, küçük karelere kes, içlerine harç koyup birleştir.
-4. Tuzlu kaynar suda yüzene kadar haşla.
+4. Tuzlu kaynar suda haşla; mantılar yüzeye çıktıktan sonra 5-6 dakika daha kaynat, birini kesip kıymanın tamamen piştiğini (74 °C) kontrol et.
 5. Yoğurda sarımsak karıştır; mantıyı sosla, tereyağında yakılmış pul biberle servis et.
 
 _Taslak notu:_ Hamur sert olmalı; yumuşak olursa mantı dağılır.
@@ -338,7 +348,7 @@ Taslak süre: 55 dk · 8 porsiyon · Alerjen beyanı: egg, gluten
 **Malzemeler**
 
 - 2 adet havuç
-- 2 adet yumurta
+- 3 adet yumurta
 - 1 su bardağı şeker
 - 1/2 su bardağı sıvı yağ
 - 2 su bardağı un

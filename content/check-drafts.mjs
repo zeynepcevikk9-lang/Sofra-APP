@@ -6,8 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { catalog } from '../SOFRA-ALGORITHM-V1.mjs';
-import { SAFETY_KEYS } from '../SOFRA-SAFETY-V1.mjs';
+import { SAFETY_KEYS } from '../engine/safety.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const files = readdirSync(here).filter((f) => /^recipes-draft-batch\d+\.json$/.test(f)).sort();
@@ -16,7 +15,7 @@ const files = readdirSync(here).filter((f) => /^recipes-draft-batch\d+\.json$/.t
 const HINTS = [
   [/yumurta/, 'egg'],
   [/süt|yoğurt|peynir|kaşar|tereyağı|krema|kefir|kaymak|labne|salep/, 'milk'],
-  [/\bun\b|ekmek|makarna|bulgur|şehriye|galeta|yufka|irmik|tarhana|noodle|yulaf|hamur|kuskus|erişte|lavaş|tortilla|lazanya|spagetti|penne|kadayıf|mantı|pide|arpa|buğday|çavdar|bisküvi/, 'gluten'],
+  [/(^|\| )un( \||$)|ekmek|makarna|bulgur|şehriye|galeta|yufka|irmik|tarhana|noodle|yulaf|hamur|kuskus|erişte|lavaş|tortilla|lazanya|spagetti|penne|kadayıf|mantı|pide|arpa|buğday|çavdar|bisküvi/, 'gluten'],
   [/ceviz|fındık|badem|antep fıstığı|çam fıstığı|kaju|kestane/, 'nuts'],
   [/yer fıstığı|fıstık ezmesi/, 'peanut'],
   [/balık|somon|levrek|hamsi|ton |çipura|sardalya|alabalık|palamut|istavrit|uskumru|lüfer|mezgit/, 'fish'],
@@ -25,7 +24,7 @@ const HINTS = [
 ];
 const norm = (s) => s.toLocaleLowerCase('tr-TR');
 
-const ids = new Set(catalog.map((r) => r.id));
+const ids = new Set();
 let count = 0;
 const problems = [];
 

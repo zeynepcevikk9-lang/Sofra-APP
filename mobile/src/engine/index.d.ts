@@ -1,0 +1,81 @@
+// OTOMATİK KOPYA: engine/index.d.mts
+// Motorun ortak sözleşmesi. Uygulama yalnızca buradaki tiplere ve işlevlere güvenir.
+export type Allergen = 'milk' | 'egg' | 'peanut' | 'nuts' | 'fish' | 'shellfish' | 'soy' | 'gluten';
+export type Role = 'ana' | 'corba' | 'yan' | 'salata' | 'kahvalti' | 'tatli' | 'icecek';
+export type Base = 'et' | 'kiyma' | 'tavuk' | 'balik' | 'bakliyat' | 'sebze' | 'hamur' | 'yumurta' | 'diger';
+export type Nutrition = { kcal: number; protein_g: number; carbs_g: number; fat_g: number; fiber_g: number };
+export type Recipe = {
+  id: string; title: string; mins: number; servings: number; emoji: string;
+  role: Role; base: Base; tags: string[]; fit: boolean; fitGoals: string[];
+  ingredients: [string, string][]; // [miktar, ad]
+  instructions: string[]; tip: string | null;
+  safety: { allergens: Allergen[]; verified: boolean; crossContamination: 'controlled' | 'unknown' };
+  /** Porsiyon başına; malzemelerden biri bile kaynaklı değilse null. */
+  nutrition: Nutrition | null;
+  draft: boolean;
+};
+export type StockState = 'available' | 'low' | 'finished';
+export type PantryItem = { id: string; name: string; quantity: string; state: StockState; expiry: string; addedAt: string };
+
+export type Prefs = {
+  people: number;
+  kidAge: null | '12-23ay' | '2-3yas' | '4+';
+  weekdayMinutes: number;          // 0 = sınır yok; yalnız ana yemeğin süresi
+  dislikes: string[];              // alerji DEĞİL: "sevmiyoruz" listesi. Malzeme adı ya da 'grup:balik' | 'grup:kirmizi-et' | 'grup:tavuk'
+  allergies: Allergen[];           // safety.mjs kapısı: doğrulanmamış tarif hiç önerilmez
+  fitOn: boolean;
+  fitGoal: 'balanced' | 'lose' | 'gain';
+};
+export type Menu = { dishes: string[] };           // tarif kimlikleri, ilki ana yemek
+export type Plan = Record<string, Menu>;           // 'YYYY-MM-DD' → akşam menüsü
+export type MenuContext = { recipes: Recipe[]; prefs: Prefs; pantry: PantryItem[]; plan?: Plan; liked?: string[]; disliked?: string[]; seed?: number; now?: Date };
+export type Reason = { code: 'expiry' | 'low_stock' | 'pantry' | 'quick' | 'variety' | 'fit' | 'liked' | 'general'; text: string };
+
+/** Taslak JSON kaydını Recipe'e çevirir (rol, ana malzeme türü, besin hesabı dahil). */
+/** Tercih, alerji ve sevmediklere göre önerilebilir tarifler. Alerji seçiliyse yalnız doğrulanmış tarifler kalır. */
+export function allowedRecipes(recipes: Recipe[], prefs: Prefs): Recipe[];
+/** O günün akşam menüsü: 1 ana yemek + 1-2 uyumlu eşlikçi. Uygun tarif yoksa null. Aynı girdi ve seed → aynı sonuç. */
+export function suggestDinner(ctx: MenuContext, dateKey: string): { menu: Menu; reason: Reason } | null;
+/** Yalnız verilen günleri doldurur; ctx.plan'daki dolu günlere dokunmaz. Çeşit kuralları uygular. */
+export function suggestWeek(ctx: MenuContext, dateKeys: string[]): Plan;
+/** Menüdeki tek yemeği aynı görevdeki başka biriyle değiştirme seçenekleri (en uygun önce). */
+export function swapOptions(ctx: MenuContext, dateKey: string, menu: Menu, dishId: string, limit?: number): Recipe[];
+/** "Elindekilerle": dolaba göre sıralı tarifler ve eksikleri (tuz/su sayılmaz). */
+export function cookFromPantry(ctx: MenuContext, limit?: number): { recipe: Recipe; have: string[]; missing: string[] }[];
+export function searchRecipes(recipes: Recipe[], query: string): Recipe[];
+
+export type ShoppingItem = {
+  name: string; emoji: string; aisle: string;
+  amounts: string[];               // ölçeklenmiş ve toplanmış: ["3 adet", "200 g"]
+  recipeIds: string[];
+  status: 'need' | 'maybe_have' | 'staple'; // dolapta kayıtlı / evde muhtemelen var
+  pantryNote: string | null;       // "Dolabında: 2 adet"
+};
+export type ShoppingSection = { key: string; label: string; emoji: string; items: ShoppingItem[] };
+export function buildShoppingList(input: { recipes: Recipe[]; plan: Plan; dateKeys: string[]; pantry: PantryItem[]; people: number }): { sections: ShoppingSection[]; maybeHave: ShoppingItem[]; staples: ShoppingItem[] };
+export type Price = { price: number; packText: string; store: string; date: string }; // kullanıcının kendi girdiği fiyat
+/** Bilinmeyen fiyat 0 sayılmaz; kaç ürünün fiyatı bilindiği ayrıca döner. 45 günden eski fiyat 'stale'. */
+export function estimateBasket(names: string[], prices: Record<string, Price>, now?: Date): { total: number; known: number; count: number; stale: string[] };
+
+/** Menünün kişi başı besin toplamı. Bir yemeğin değeri yoksa complete=false ve missing dolu; toplam yalnız bilinenlerdir. */
+export function menuNutrition(recipes: Recipe[], menu: Menu): { total: Nutrition; complete: boolean; missing: string[] };
+export type KidNote = { kind: 'ayir' | 'doku' | 'dikkat' | 'verme'; text: string };
+/** Yaşa göre hazırlama notları. Genel bilgidir, tıbbi tavsiye değildir. */
+export function kidNotes(recipe: Recipe, age: NonNullable<Prefs['kidAge']>): KidNote[];
+/** "yaklaşık 25 dakika pişir" → [{ minutes: 25, label: '25 dk' }]; aralıkta (8-10) alt sınır. */
+export function stepTimers(text: string): { minutes: number; label: string }[];
+/** "1/2 su bardağı" × çarpan, okunur Türkçe miktar. Çözülemezse aynen döner. */
+export function scaleQuantity(text: string, factor: number): string;
+
+export type FitProfile = { age: string; heightCm: string; weightKg: string; gender: 'female' | 'male' | 'unspecified'; activityFactor: number; goal: Prefs['fitGoal'] };
+export type FitTarget = { ready: boolean; targetKcal: number | null; proteinTargetG: number | null; warning: string };
+export function calculateFitTarget(input: FitProfile): FitTarget;
+
+export type ParsedItem = { canonical_name: string; display_name: string; emoji: string; quantity_text: string | null; stock_state: StockState };
+export function parsePantryNote(text: string): { items: ParsedItem[]; unparsed_text: string };
+export type Ingredient = { name: string; emoji: string; aisle: string; group: string; staple: boolean; hidden: boolean };
+export const INGREDIENTS: readonly Ingredient[];
+export const AISLES: readonly { key: string; label: string; emoji: string }[];
+export function findIngredient(value: string): Ingredient | null;
+export function sameIngredient(a: string, b: string): boolean;
+export function foldText(value: string): string;

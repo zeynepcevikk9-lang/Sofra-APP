@@ -4,7 +4,7 @@
   "source": {
     "source_type": "editorial_owned",
     "attribution": "Sofra Editoryal (taslak)",
-    "recipe_revision_id": "batch1-r0"
+    "recipe_revision_id": "batch1-r1"
   },
   "recipes": [
     {
@@ -44,11 +44,11 @@
           "zeytinyağı"
         ],
         [
-          "5 su bardağı",
+          "6 su bardağı",
           "su"
         ],
         [
-          "1 tatlı kaşığı",
+          "1,5 çay kaşığı",
           "tuz"
         ]
       ],
@@ -58,7 +58,7 @@
         "Mercimeği ve suyu ekle, sebzeler yumuşayana kadar yaklaşık 25 dakika pişir.",
         "Blenderdan geçir, tuzunu ayarla ve sıcak servis et."
       ],
-      "tip": "Servis ederken limon sıkarsan tadı dengelenir.",
+      "tip": "Koyu gelirse biraz sıcak su ekle; servis ederken limon sıkarsan tadı dengelenir.",
       "safety": {
         "allergens": []
       },
@@ -67,7 +67,7 @@
     {
       "id": "recipe_menemen",
       "title": "Menemen",
-      "mins": 15,
+      "mins": 20,
       "servings": 2,
       "tags": [
         "sofra",
@@ -97,7 +97,7 @@
           "tereyağı"
         ],
         [
-          "1 çay kaşığı",
+          "1/2 çay kaşığı",
           "tuz"
         ]
       ],
@@ -105,7 +105,7 @@
         "Biberleri ince doğra, tavada tereyağında yumuşat.",
         "Rendelenmiş veya küçük doğranmış domatesi ekle, suyunu çekene kadar pişir.",
         "Yumurtaları kır, tuzla ve hafifçe karıştır.",
-        "Yumurta istediğin kıvama gelince ocaktan al."
+        "Yumurtanın akı ve sarısı tamamen pişince ocaktan al."
       ],
       "tip": "Yumurtayı fazla karıştırırsan menemen lapa olur; az karıştır.",
       "safety": {
@@ -119,7 +119,7 @@
     {
       "id": "recipe_karniyarik",
       "title": "Karnıyarık",
-      "mins": 60,
+      "mins": 75,
       "servings": 4,
       "tags": [
         "sofra",
@@ -128,7 +128,7 @@
       "fit": false,
       "ingredients": [
         [
-          "4 adet",
+          "800 g",
           "patlıcan"
         ],
         [
@@ -154,13 +154,21 @@
         [
           "1 çay kaşığı",
           "tuz"
+        ],
+        [
+          "1/2 su bardağı",
+          "sıcak su"
+        ],
+        [
+          "1/2 çay kaşığı",
+          "karabiber"
         ]
       ],
       "instructions": [
-        "Patlıcanları alacalı soy, tuzlu suda biraz beklet, kurula ve yağda kızart ya da fırında pişir.",
-        "Soğanı kavur, kıymayı ekle ve suyunu çekene kadar pişir; doğranmış biberi ve domatesi ilave et.",
-        "Patlıcanları ortadan yarıp iç harcı doldur.",
-        "Üzerine domates dilimi koy, tepsiye diz, az sıcak su ekleyip 180 derece fırında 20 dakika pişir."
+        "4 orta boy patlıcanı (yaklaşık 800 g) alacalı soy, tuzlu suda 15 dakika beklet, kurula. Yağın çoğuyla tavada çevirerek kızart ya da yağlayıp 200 derece fırında 25 dakika yumuşat.",
+        "Soğanı kalan yağda kavur, kıymayı ekle ve suyunu çekene kadar pişir; doğranmış biberi ve bir domatesi ilave et, tuz ve karabiberle tatlandır.",
+        "Patlıcanların ortasını boydan yar (altını kesme), iç harcı doldur.",
+        "Kalan domatesi dilimleyip üzerlerine koy, tepsiye diz, sıcak suyu ekleyip 180 derece fırında 20-25 dakika pişir."
       ],
       "tip": "Patlıcanı tuzlu suda bekletmek acılığını alır.",
       "safety": {
@@ -197,15 +205,19 @@
         [
           "1 çay kaşığı",
           "tuz"
+        ],
+        [
+          "5 su bardağı",
+          "sıcak su"
         ]
       ],
       "instructions": [
-        "Fasulyeyi bir gece suda beklet, suyunu at.",
+        "Fasulyeyi bir gece (en az 8 saat) bol suda beklet, suyunu at, yıka.",
         "Soğanı tereyağında kavur, salçayı ekle ve çevir.",
-        "Fasulyeyi ve üzerini aşacak kadar sıcak su ekle.",
-        "Kısık ateşte yumuşayana kadar pişir; en sonda tuzla."
+        "Fasulyeyi ve sıcak suyu ekle; kaynamaya başlayınca 10 dakika yüksek ateşte fokur fokur kaynat.",
+        "Kısık ateşte fasulye tamamen yumuşayana kadar yaklaşık 1 saat pişir; en sonda tuzla."
       ],
-      "tip": "Tuzu başta atarsan fasulye geç yumuşar.",
+      "tip": "Bir gecelik ıslatma toplam süreye dahil değil. Fasulye diri kalmamalı; su azalırsa sıcak su ekle.",
       "safety": {
         "allergens": [
           "milk"
@@ -216,7 +228,7 @@
     {
       "id": "recipe_sehriyeli_pilav",
       "title": "Şehriyeli pirinç pilavı",
-      "mins": 30,
+      "mins": 45,
       "servings": 4,
       "tags": [
         "sofra",
@@ -263,7 +275,7 @@
     {
       "id": "recipe_imam_bayildi",
       "title": "İmam bayıldı",
-      "mins": 60,
+      "mins": 80,
       "servings": 4,
       "tags": [
         "sofra",
@@ -277,7 +289,7 @@
       ],
       "ingredients": [
         [
-          "4 adet",
+          "800 g",
           "patlıcan"
         ],
         [
@@ -303,12 +315,16 @@
         [
           "1 çay kaşığı",
           "tuz"
+        ],
+        [
+          "1/2 su bardağı",
+          "sıcak su"
         ]
       ],
       "instructions": [
-        "Patlıcanları alacalı soy ve ortasını yar.",
-        "Soğanı zeytinyağında közle, sarımsağı ve domatesi ekleyip iç harcı pişir.",
-        "Harcı patlıcanlara doldur, tepsiye diz, az su ekle.",
+        "4 orta boy patlıcanı (yaklaşık 800 g) alacalı soy, yağın yarısıyla yağla ve 200 derece fırında 25 dakika yumuşat; ortasını boydan yar.",
+        "Soğanı kalan zeytinyağında kısık ateşte yumuşat; sarımsağı, doğranmış domatesi, şekeri ve tuzu ekleyip iç harcı pişir.",
+        "Harcı patlıcanlara doldur, tepsiye diz, sıcak suyu ekle.",
         "180 derece fırında yaklaşık 40 dakika pişir; soğuk ya da ılık servis et."
       ],
       "tip": "Bir gün dinlenen imam bayıldı daha lezzetli olur.",
@@ -320,7 +336,7 @@
     {
       "id": "recipe_mucver",
       "title": "Mücver",
-      "mins": 35,
+      "mins": 45,
       "servings": 3,
       "tags": [
         "sofra",
@@ -338,7 +354,7 @@
           "yumurta"
         ],
         [
-          "3 yemek kaşığı",
+          "5 yemek kaşığı",
           "un"
         ],
         [
@@ -352,13 +368,17 @@
         [
           "1 çay kaşığı",
           "tuz"
+        ],
+        [
+          "3 yemek kaşığı",
+          "sıvı yağ"
         ]
       ],
       "instructions": [
-        "Kabakları rendele, tuzla ve suyunu iyice sık.",
+        "Kabakları rendele, tuzla, 10 dakika beklet ve suyunu iyice sık.",
         "Yumurta, un, ufalanmış peynir ve doğranmış dereotuyla karıştır.",
-        "Kaşıkla sıcak yağa ya da yağlı kağıtlı tepsiye al.",
-        "Her iki yüzü kızarana kadar pişir."
+        "Tavada yağı kızdırıp harcı kaşıkla dök ya da yağla karıştırıp yağlı kağıtlı tepsiye yay.",
+        "Tavada her iki yüzünü orta ateşte kızart; fırında 200 derecede yaklaşık 25 dakika pişir. İçi sulu kalmasın."
       ],
       "tip": "Kabağın suyunu iyi sıkmazsan mücver dağılır.",
       "safety": {
@@ -385,7 +405,7 @@
       ],
       "ingredients": [
         [
-          "1/2 su bardağı",
+          "1 su bardağı",
           "kırmızı mercimek"
         ],
         [
@@ -405,18 +425,26 @@
           "tereyağı"
         ],
         [
-          "5 su bardağı",
+          "6 su bardağı",
           "su"
         ],
         [
           "1 çay kaşığı",
           "nane"
+        ],
+        [
+          "2 yemek kaşığı",
+          "pirinç"
+        ],
+        [
+          "1 çay kaşığı",
+          "tuz"
         ]
       ],
       "instructions": [
         "Soğanı tereyağında kavur, salçayı ekle ve çevir.",
-        "Mercimek, bulgur ve suyu ilave et.",
-        "Mercimek ve bulgur yumuşayana kadar yaklaşık 30 dakika pişir.",
+        "Yıkanmış mercimek ve pirinci, bulguru ve suyu ilave et.",
+        "Mercimek, pirinç ve bulgur yumuşayana kadar yaklaşık 30 dakika pişir.",
         "Tuz ve naneyle tatlandırıp servis et."
       ],
       "tip": "İstersen nane ve pul biberi tereyağında yakıp üzerine gezdir.",
@@ -444,7 +472,7 @@
           "pirinç"
         ],
         [
-          "1 kase",
+          "1,5 su bardağı",
           "yoğurt"
         ],
         [
@@ -452,7 +480,7 @@
           "yumurta"
         ],
         [
-          "1 yemek kaşığı",
+          "2 yemek kaşığı",
           "un"
         ],
         [
@@ -466,13 +494,17 @@
         [
           "1 çay kaşığı",
           "nane"
+        ],
+        [
+          "1 çay kaşığı",
+          "tuz"
         ]
       ],
       "instructions": [
         "Pirinci suda yumuşayana kadar haşla.",
-        "Yoğurt, yumurta ve unu çırp; çorbadan azar azar sıcak ekleyerek ısıt.",
+        "Yoğurt, yumurta ve unu çırp; çorbanın sıcak suyundan azar azar ekleyerek ısıt.",
         "Karışımı yavaş yavaş çorbaya kat, sürekli karıştır.",
-        "Kaynama noktasına gelince al; tereyağında yakılmış naneyle servis et."
+        "Kaynayınca kısık ateşte 5 dakika daha pişir, tuzla; tereyağında yakılmış naneyle servis et."
       ],
       "tip": "Sürekli karıştırmazsan yoğurt kesilir.",
       "safety": {
@@ -487,7 +519,7 @@
     {
       "id": "recipe_sutlac",
       "title": "Fırın sütlaç",
-      "mins": 50,
+      "mins": 65,
       "servings": 4,
       "tags": [
         "tatli"
@@ -507,21 +539,25 @@
           "şeker"
         ],
         [
-          "1 yemek kaşığı",
+          "2 yemek kaşığı",
           "nişasta"
         ],
         [
           "1 paket",
           "vanilya"
+        ],
+        [
+          "1,5 su bardağı",
+          "su"
         ]
       ],
       "instructions": [
-        "Pirinci biraz suda yumuşayana kadar haşla.",
+        "Pirinci suda yumuşayana ve suyunu çekene kadar haşla.",
         "Sütü ve şekeri ekle, kaynayana kadar karıştır.",
-        "Nişastayı az soğuk sütle açıp karışıma kat, kıvam alana kadar pişir.",
-        "Kaselere paylaştır; üstü kızarana kadar fırında ya da ocakta soğut."
+        "Nişastayı az soğuk sütle açıp karışıma kat, vanilyayı ekle; kıvam alana kadar karıştırarak pişir.",
+        "Isıya dayanıklı kaselere paylaştır, içine su konmuş tepsiye diz; 220 derece fırında üstü kızarana kadar 10-15 dakika tut."
       ],
-      "tip": "Soğuk servis edilirse kıvamı oturur.",
+      "tip": "Ilıyınca, en geç 2 saat içinde buzdolabına al; soğudukça kıvamı oturur.",
       "safety": {
         "allergens": [
           "milk"

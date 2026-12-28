@@ -1,0 +1,9 @@
+{
+  "name": "sofra",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"engine/test/*.test.mjs\" && node content/check-drafts.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

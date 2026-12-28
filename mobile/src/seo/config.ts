@@ -6,7 +6,7 @@
 //   SOFRA_INDEXING=on     indekslemeyi açar (yine de yalnızca verified-ids.json'daki tarifler indekslenir)
 //   SOFRA_SITE_URL=https://…   canonical ve sitemap için kök adres (indeksleme açıkken zorunlu)
 //
-// Neden beyaz liste: indeksleme kararı insan imzası ister (bkz. SOFRA-RECIPE-VERIFICATION-PLAN.md).
+// Neden beyaz liste: indeksleme kararı insan imzası ister (bkz. docs/tarif-dogrulama-plani.md).
 // Bir tarif, pişirilip alerjen/besin doğrulaması yapılınca `src/seo/verified-ids.json` listesine eklenir.
 import type { Metadata } from 'expo-router/server';
 

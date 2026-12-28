@@ -1,0 +1,267 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
+import { Screen } from '@/src/components/Screen';
+import { Sheet } from '@/src/components/Sheet';
+import { BackLink, Button, IconButton, SearchRow, Skeleton, T } from '@/src/components/ui';
+import { allowedRecipes, menuNutrition, searchRecipes, suggestWeek } from '@/src/engine';
+import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
+import { kcalText, RECIPES, recipeById } from '@/src/lib/recipes';
+import { useToday } from '@/src/lib/useToday';
+import { appScreenMetadata } from '@/src/seo/config';
+import { useStore } from '@/src/state/store';
+import { font, usePalette } from '@/src/theme/tokens';
+
+export function generateMetadata() {
+  return appScreenMetadata('Haftam', 'Haftanın akşam menülerini tek dokunuşla kur, dilediğini değiştir.');
+}
+
+export default function Week() {
+  const { ready } = useStore();
+  return (
+    <Screen>
+      <T v="title" accessibilityRole="header" style={{ marginBottom: 12 }}>
+        Haftam
+      </T>
+      {ready ? <Content /> : <Skeleton heights={[44, 72, 72, 72, 72, 72, 72, 72]} />}
+    </Screen>
+  );
+}
+
+const weekName = (offset: number) => (offset === 0 ? 'Bu hafta' : offset === 1 ? 'Gelecek hafta' : offset === -1 ? 'Geçen hafta' : offset > 0 ? `${offset} hafta sonra` : `${-offset} hafta önce`);
+
+function Content() {
+  const p = usePalette();
+  const router = useRouter();
+  const today = useToday();
+  const s = useStore();
+  const [offset, setOffset] = useState(0);
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  const days = useMemo(() => weekKeys(offset, fromKey(today)), [offset, today]);
+  const ahead = days.filter((day) => day >= today); // geçmiş günler hiçbir zaman otomatik doldurulmaz
+  const empty = ahead.filter((day) => !s.plan[day]);
+  const planned = days.length - days.filter((day) => !s.plan[day]).length;
+
+  const move = (step: number) => {
+    setOffset((n) => n + step);
+    setNotice('');
+  };
+  const fill = (targets: string[], freshSeed?: number) => {
+    const plan = { ...s.plan };
+    if (freshSeed) for (const day of targets) delete plan[day];
+    const next = suggestWeek({ ...s.menuContext, plan, seed: freshSeed ?? 0 }, targets);
+    const made = targets.filter((day) => next[day]?.dishes.length);
+    s.mergePlan(Object.fromEntries(made.map((day) => [day, next[day]])));
+    setNotice(
+      made.length === targets.length
+        ? `${made.length} akşam hazır. Beğenmediğin güne dokunup değiştirebilirsin.`
+        : made.length
+          ? `${targets.length} günden ${made.length} tanesini kurabildik. Tercihlerine uyan başka yemek kalmadı.`
+          : s.prefs.allergies.length
+            ? 'Alerji seçtiğin için yalnız denenip doğrulanmış tarifleri önerebiliriz; henüz böyle bir tarifimiz yok.'
+            : 'Tercihlerine uyan yemek bulamadık. Profilden sevmediklerini veya süreyi gözden geçirebilirsin.',
+    );
+  };
+
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+        <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+          <T style={{ fontFamily: font.semi }}>{weekName(offset)}</T>
+          <T v="small" muted>{`${shortDate(days[0])} – ${shortDate(days[6])}`}</T>
+        </View>
+        {offset !== 0 ? <Button label="Bugün" kind="ghost" onPress={() => move(-offset)} style={{ minHeight: 44, paddingVertical: 4, marginRight: 4 }} /> : null}
+        <IconButton icon="chevron-back" label="Önceki hafta" onPress={() => move(-1)} />
+        <IconButton icon="chevron-forward" label="Sonraki hafta" onPress={() => move(1)} />
+      </View>
+
+      {ahead.length ? (
+        <View style={{ marginBottom: 12, gap: 10 }}>
+          {empty.length ? <Button label={empty.length === ahead.length ? 'Haftamı kur' : 'Boş günleri doldur'} icon="sparkles-outline" onPress={() => fill(empty)} /> : null}
+          {notice ? (
+            <T v="small" color={p.brandDark} accessibilityLiveRegion="polite">
+              {notice}
+            </T>
+          ) : null}
+        </View>
+      ) : null}
+
+      <View>
+        {days.map((day, i) => (
+          <DayRow key={day} day={day} today={today} first={i === 0} onPress={() => setOpenDay(day)} />
+        ))}
+      </View>
+
+      {planned > 0 ? (
+        <View style={{ marginTop: 24, gap: 10 }}>
+          {ahead.length ? <Button label="Haftanın market listesi" icon="basket-outline" kind={empty.length ? 'soft' : 'primary'} onPress={() => router.push('/market')} /> : null}
+          {ahead.some((day) => s.plan[day]) ? <Button label="Baştan kur" icon="refresh" kind="ghost" onPress={() => setConfirm(true)} /> : null}
+        </View>
+      ) : null}
+
+      <DaySheet key={openDay ?? 'kapali'} day={openDay} today={today} onClose={() => setOpenDay(null)} />
+
+      <Sheet visible={confirm} onClose={() => setConfirm(false)} title="Haftayı baştan kuralım mı?">
+        <T muted>{`${ahead.length === 1 ? dayName(ahead[0]) : `${dayName(ahead[0])} gününden ${dayName(ahead[ahead.length - 1])} gününe kadar`} planladığın menüler yenileriyle değişecek. Geçmiş günlere dokunulmaz.`}</T>
+        <View style={{ gap: 10, marginTop: 20 }}>
+          <Button
+            label="Evet, baştan kur"
+            onPress={() => {
+              setConfirm(false);
+              fill(ahead, Date.now() % 100000);
+            }}
+          />
+          <Button label="Vazgeç" kind="ghost" onPress={() => setConfirm(false)} />
+        </View>
+      </Sheet>
+    </>
+  );
+}
+
+function DayRow({ day, today, first, onPress }: { day: string; today: string; first: boolean; onPress: () => void }) {
+  const p = usePalette();
+  const { plan, prefs } = useStore();
+  const menu = plan[day];
+  const [main, ...sides] = menu ? menuRecipes(menu) : [];
+  const isToday = day === today;
+  const past = day < today;
+  const kcal = menu && prefs.fitOn ? menuNutrition(RECIPES, menu) : null;
+  const meta = main ? [`${main.mins} dk`, kcal ? (kcal.complete ? kcalText(kcal.total.kcal) : 'kalori eksik') : null].filter(Boolean).join(' · ') : '';
+  const sideText = sides.map((dish) => dish.title).join(', ');
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${isToday ? 'Bugün, ' : ''}${dayName(day)} ${shortDate(day)}: ${main ? `${main.title}${sideText ? `, yanında ${sideText}` : ''}, ${meta}` : 'boş'}`}
+      accessibilityHint={main ? 'Menüyü açar' : 'Yemek eklemek için açar'}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 76, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: p.line, opacity: pressed ? 0.6 : 1 })}>
+      <View style={{ width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.brand : 'transparent' }}>
+        <T v="tiny" color={isToday ? p.brandInk : p.inkMuted}>
+          {dayShort(day)}
+        </T>
+        <T v="h3" color={isToday ? p.brandInk : past ? p.inkMuted : p.ink}>
+          {fromKey(day).getDate()}
+        </T>
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        {main ? (
+          <>
+            <T color={past ? p.inkMuted : p.ink} style={{ fontFamily: font.semi, lineHeight: 22 }}>
+              {main.title}
+            </T>
+            {sideText ? (
+              <T v="small" muted>
+                {sideText}
+              </T>
+            ) : null}
+            <T v="small" muted>
+              {meta}
+            </T>
+          </>
+        ) : (
+          <T muted>{past ? 'Plan yoktu' : 'Boş'}</T>
+        )}
+      </View>
+      <Ionicons name={main || past ? 'chevron-forward' : 'add'} size={22} color={p.inkMuted} />
+    </Pressable>
+  );
+}
+
+function DaySheet({ day, today, onClose }: { day: string | null; today: string; onClose: () => void }) {
+  const router = useRouter();
+  const s = useStore();
+  const [mode, setMode] = useState<'gun' | 'ekle' | { swap: string }>('gun');
+  if (!day) return null;
+  const menu = s.plan[day] ?? { dishes: [] };
+  const dishes = menuRecipes(menu);
+  const back = () => setMode('gun');
+  const go = (open: () => void) => {
+    onClose();
+    open();
+  };
+  const title = mode === 'ekle' ? 'Yemek ekle' : typeof mode === 'object' ? 'Yerine ne olsun?' : `${dayName(day)}, ${shortDate(day)}`;
+
+  return (
+    <Sheet visible onClose={onClose} title={title}>
+      {mode !== 'gun' ? <BackLink label="Günün menüsü" onPress={back} /> : null}
+      {mode === 'ekle' ? (
+        <AddDish
+          taken={menu.dishes}
+          onPick={(id) => {
+            // Menünün ilki ana yemektir; sonradan eklenen ana yemek başa geçer.
+            const lead = recipeById(id)?.role === 'ana' && recipeById(menu.dishes[0] ?? '')?.role !== 'ana';
+            s.setMenu(day, { dishes: lead ? [id, ...menu.dishes] : [...menu.dishes, id] });
+            back();
+          }}
+        />
+      ) : typeof mode === 'object' ? (
+        <SwapList
+          day={day}
+          menu={menu}
+          dishId={mode.swap}
+          onPick={(next) => {
+            s.setMenu(day, next);
+            back();
+          }}
+        />
+      ) : (
+        <>
+          {dishes.length ? null : <T muted>Bu akşam için henüz bir şey seçmedin.</T>}
+          {dishes.map((dish) => (
+            <DishRow
+              key={dish.id}
+              recipe={dish}
+              hint="Tarifi açar"
+              onPress={() => go(() => router.push({ pathname: '/recipe/[id]', params: { id: dish.id } }))}
+              right={
+                <>
+                  <IconButton icon="swap-horizontal" label={`${dish.title} yerine başka yemek seç`} onPress={() => setMode({ swap: dish.id })} />
+                  <IconButton icon="trash-outline" label={`${dish.title} yemeğini çıkar`} onPress={() => s.setMenu(day, { dishes: menu.dishes.filter((id) => id !== dish.id) })} />
+                </>
+              }
+            />
+          ))}
+          {dishes.length ? <MenuKcal menu={menu} /> : null}
+          <View style={{ gap: 10, marginTop: 20 }}>
+            {dishes.length && day === today ? <Button label="Pişirmeye başla" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
+            <Button label="Yemek ekle" icon="add" kind={dishes.length ? 'soft' : 'primary'} onPress={() => setMode('ekle')} />
+            {dishes.length && day !== today ? <Button label="Şimdi pişir" kind="soft" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
+            {dishes.length ? <Button label="Bu günü boşalt" kind="ghost" onPress={() => s.setMenu(day, null)} /> : null}
+          </View>
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+const PAGE = 30;
+
+function AddDish({ taken, onPick }: { taken: string[]; onPick: (id: string) => void }) {
+  const { prefs } = useStore();
+  const [query, setQuery] = useState('');
+  const allowed = useMemo(() => allowedRecipes(RECIPES, prefs).filter((recipe) => !taken.includes(recipe.id)), [prefs, taken]);
+  const found = query.trim() ? searchRecipes(allowed, query) : allowed;
+  if (!allowed.length) {
+    return (
+      <T muted>
+        {prefs.allergies.length ? 'Alerji seçtiğin için yalnız denenip doğrulanmış tarifler eklenebilir; henüz böyle bir tarifimiz yok.' : 'Tercihlerine uyan tarif kalmadı. Profilden sevmediklerini gözden geçirebilirsin.'}
+      </T>
+    );
+  }
+  return (
+    <>
+      <SearchRow value={query} onChange={setQuery} placeholder="Yemek ya da malzeme ara" />
+      {found.length ? null : <T muted>{searchRecipes(RECIPES, query).length ? 'Bulduğumuz tarifler ya bu menüde ya da sevmediklerin arasında.' : 'Bu aramaya uyan tarif yok.'}</T>}
+      {found.slice(0, PAGE).map((recipe) => (
+        <DishRow key={recipe.id} recipe={recipe} hint="Menüye ekler" onPress={() => onPick(recipe.id)} />
+      ))}
+      {found.length > PAGE ? <T v="small" muted style={{ marginTop: 8 }}>{`${found.length - PAGE} tarif daha var, aramayı daraltabilirsin.`}</T> : null}
+    </>
+  );
+}

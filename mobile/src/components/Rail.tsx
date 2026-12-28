@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleProp, StyleSheet, View, ViewStyle } from 'r
 import { DishArt } from '@/src/components/DishArt';
 import { T } from '@/src/components/ui';
 import type { Recipe } from '@/src/engine';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, onPhoto, onPhotoAccent, onPhotoSoft, shade, usePalette } from '@/src/theme/tokens';
 
 /** Yatay, kenardan kenara kayan şerit. 20'lik sayfa boşluğu içinde kullanılır. */
 export function Rail({ children }: { children: ReactNode }) {
@@ -47,19 +47,19 @@ export function PhotoCard({ recipe, meta, note, width = 164, height, style }: { 
 export function Tile({ recipe, eyebrow, title, text, height = 168, onPress, style }: { recipe: Recipe; eyebrow?: string; title: string; text?: string; height?: number; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={[title, text].filter(Boolean).join('. ')} style={({ pressed }) => [{ height, borderRadius: 26, overflow: 'hidden', opacity: pressed ? 0.9 : 1 }, style]}>
-      <DishArt recipe={recipe} plain size={height} style={StyleSheet.absoluteFill} />
-      <LinearGradient colors={['rgba(24,14,10,0.05)', 'rgba(24,14,10,0.78)']} style={StyleSheet.absoluteFill} />
+      <DishArt recipe={recipe} strong style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[shade(0.05), shade(0.82)]} style={StyleSheet.absoluteFill} />
       <View style={styles.tileText}>
         {eyebrow ? (
-          <T v="label" color="#FFE9CC">
+          <T v="label" color={onPhotoAccent}>
             {eyebrow}
           </T>
         ) : null}
-        <T v="h2" color="#FFF8EC" accessibilityRole="header">
+        <T v="h2" color={onPhoto} accessibilityRole="header">
           {title}
         </T>
         {text ? (
-          <T v="small" color="#F3E6D4">
+          <T v="small" color={onPhotoSoft}>
             {text}
           </T>
         ) : null}

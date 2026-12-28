@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useState } from 'react';
-import { Image, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextProps, TextStyle, View, ViewStyle } from 'react-native';
+import { ReactNode } from 'react';
+import { Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextProps, TextStyle, View, ViewStyle } from 'react-native';
 
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -204,21 +203,6 @@ export function Skeleton({ heights = [220, 24, 64, 64] }: { heights?: number[] }
       {heights.map((height, i) => (
         <View key={i} style={{ height, width: height < 40 ? '60%' : '100%', borderRadius: height < 40 ? 8 : radius.xl, backgroundColor: p.surfaceAlt }} />
       ))}
-    </View>
-  );
-}
-
-/** Fotoğraf; yoksa/yüklenemezse eski prototipteki gibi sıcak degrade + büyük emoji. */
-export function Photo({ uri, emoji, style, round, emojiSize = 44, tint = 'sage' }: { uri?: string | null; emoji?: string; style?: StyleProp<ViewStyle>; round?: number; emojiSize?: number; tint?: 'sage' | 'warm' }) {
-  const p = usePalette();
-  const [failed, setFailed] = useState(false);
-  const colors: [string, string] = tint === 'warm' ? [p.heroA, p.heroC] : ['#B8BFA3', '#E7C7A2'];
-  const showImage = !!uri && !failed;
-  return (
-    <View style={[{ overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderRadius: round ?? 15 }, style]}>
-      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      {!showImage ? <Text style={{ fontSize: emojiSize }}>{emoji ?? '🍽️'}</Text> : null}
-      {showImage ? <Image source={{ uri: uri! }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(true)} accessibilityIgnoresInvertColors /> : null}
     </View>
   );
 }

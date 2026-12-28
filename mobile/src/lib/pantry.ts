@@ -2,6 +2,9 @@ import { AISLES, findIngredient, foldText, INGREDIENTS, parsePantryNote } from '
 import type { Ingredient, PantryItem } from '@/src/engine';
 import { dateKey, dayName, fromKey, shortDate, todayKey } from '@/src/lib/dates';
 
+/** Hızlı ekleme düğmeleri: evlerde en sık bulunanlar. */
+export const COMMON = ['yumurta', 'süt', 'domates', 'soğan', 'patates', 'yoğurt', 'beyaz peynir', 'ekmek', 'sivri biber', 'salatalık', 'limon', 'sarımsak', 'havuç', 'maydanoz', 'tereyağı', 'kıyma', 'tavuk göğsü', 'makarna', 'pirinç', 'bulgur', 'kırmızı mercimek'];
+
 /** Yazarken önerilen malzemeler: önce adın başı, sonra içindeki kelime başı tutanlar. */
 export function suggestIngredients(text: string, limit = 5): Ingredient[] {
   const query = foldText(text);

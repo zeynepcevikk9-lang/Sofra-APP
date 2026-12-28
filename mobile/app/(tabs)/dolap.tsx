@@ -1,20 +1,23 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Banner } from '@/src/components/Banner';
 import { CookResults, PantryMenu } from '@/src/components/pantry/CookResults';
 import { ItemSheet, STATE_LABEL } from '@/src/components/pantry/ItemSheet';
+import { QuickAdd } from '@/src/components/pantry/QuickAdd';
+import { ReadyRail, useReady } from '@/src/components/pantry/ReadyRail';
 import { RescueStrip, Shelves } from '@/src/components/pantry/Shelves';
 import { SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
+import { Tile } from '@/src/components/Rail';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Card, Chip, IconButton, SectionRow, Skeleton, T } from '@/src/components/ui';
 import { cookIdeas, findIngredient, rescueIdeas } from '@/src/engine';
 import type { PantryItem } from '@/src/engine';
-import { readNote, suggestIngredients } from '@/src/lib/pantry';
-import { capitalize } from '@/src/lib/recipes';
+import { COMMON, readNote, suggestIngredients } from '@/src/lib/pantry';
+import { capitalize, recipeById } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useSpeech } from '@/src/lib/speech';
 import { useStore } from '@/src/state/store';
@@ -23,8 +26,6 @@ import { font, usePalette } from '@/src/theme/tokens';
 export function generateMetadata() {
   return appScreenMetadata('Dolabım', 'Evdeki malzemeleri kaydet; öneriler sana göre şekillensin.');
 }
-
-const COMMON = ['yumurta', 'süt', 'ekmek', 'yoğurt', 'beyaz peynir', 'domates', 'soğan', 'patates', 'sivri biber', 'salatalık', 'limon', 'sarımsak', 'havuç', 'maydanoz', 'tereyağı', 'kıyma', 'tavuk göğsü', 'makarna', 'pirinç', 'bulgur', 'kırmızı mercimek'];
 
 export default function Pantry() {
   const { ready } = useStore();
@@ -50,6 +51,15 @@ function PantryList() {
   const [text, setText] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<'shelves' | 'cook'>('shelves');
+  // "Dolabımdan bul" girişi doğrudan "Ne pişer?" görünümünü açar.
+  const { gorunum } = useLocalSearchParams<{ gorunum?: string }>();
+  useFocusEffect(
+    useCallback(() => {
+      if (gorunum !== 'pisir') return;
+      setView('cook');
+      router.setParams({ gorunum: undefined });
+    }, [gorunum, router]),
+  );
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [toast, setToast] = useState<ToastState>(null);
@@ -63,6 +73,7 @@ function PantryList() {
   const chosen = useMemo(() => picked.filter((name) => s.pantry.some((item) => item.name === name && item.state !== 'finished')), [picked, s.pantry]);
   const ideas = useMemo(() => cookIdeas(context, chosen), [context, chosen]);
   const empty = !s.pantry.length;
+  const cookable = useReady(context);
 
   // Hızlı ekleme listesi ekrana gelince sabitlenir; dokundukça ürünler yer değiştirip yanlış dokunuşa yol açmasın.
   const names = useRef<string[]>([]);
@@ -126,13 +137,10 @@ function PantryList() {
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
-      <Screen>
-        <T v="title" accessibilityRole="header">
-          Dolabım
-        </T>
-        <T muted style={{ marginBottom: 14 }}>
-          {empty ? 'Evde olanı söyle, ne pişeceğini gör.' : `${s.pantry.filter((item) => item.state !== 'finished').length} ürün · ${ideas.ready.length} tarif hemen yapılır`}
-        </T>
+      <Screen padTop={false}>
+        <View style={{ marginHorizontal: -20, marginTop: -12, marginBottom: 16 }}>
+          <Banner image="mutfak" title="Dolabım" sub={empty ? 'Evde olanı söyle, ne pişeceğini gör.' : `${s.pantry.filter((item) => item.state !== 'finished').length} ürün · ${ideas.ready.length} tarif hemen yapılır`} />
+        </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}>
             <SearchField icon="add" value={text} onChangeText={setText} placeholder={speech.listening ? 'Dinliyorum…' : 'Ne aldın, ne bitti?'} returnKeyType="done" submitBehavior="submit" onSubmitEditing={() => (note ? confirmNote() : add(text))} />
@@ -185,20 +193,10 @@ function PantryList() {
                 </View>
               </View>
             ) : null}
-            {quick.grid ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -4, marginTop: 12 }}>
-                {quick.names.slice(0, 16).map((name) => (
-                  <View key={name} style={{ width: '25%', padding: 4 }}>
-                    <Quick name={name} tall on={s.pantry.some((item) => item.name === name)} onPress={() => toggleQuick(name)} />
-                  </View>
-                ))}
+            {quick.names.length ? (
+              <View style={{ marginTop: 12 }}>
+                <QuickAdd names={quick.names.slice(0, quick.grid ? 16 : undefined)} wrap={quick.grid} onToggle={toggleQuick} />
               </View>
-            ) : quick.names.length ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -20, marginTop: 10, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
-                {quick.names.map((name) => (
-                  <Quick key={name} name={name} on={s.pantry.some((item) => item.name === name)} onPress={() => toggleQuick(name)} />
-                ))}
-              </ScrollView>
             ) : null}
           </>
         )}
@@ -213,6 +211,13 @@ function PantryList() {
           <>
             <SectionRow title="Önce bunu kullan" />
             <RescueStrip list={rescue} onItem={open} onRecipe={goRecipe} />
+          </>
+        ) : null}
+
+        {!empty && view === 'shelves' && !picking && cookable.list.length ? (
+          <>
+            <SectionRow title="Şimdi pişirebilirsin" right="Tümü" onRight={() => setView('cook')} />
+            <ReadyRail list={cookable.list} />
           </>
         ) : null}
 
@@ -238,16 +243,7 @@ function PantryList() {
           </View>
         ) : null}
 
-        <Card tone="terra" onPress={() => router.push('/misafir')} style={{ marginTop: 28, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <T style={{ fontSize: 30, lineHeight: 38 }}>🍽️</T>
-          <View style={{ flex: 1 }}>
-            <T v="h3">Misafirin mi var?</T>
-            <T v="small" muted>
-              Çorbadan tatlıya sofra, alışveriş ve hazırlık saati.
-            </T>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={p.accentInk} />
-        </Card>
+        <Tile recipe={recipeById('recipe_karniyarik')!} title="Misafirin mi var?" text="Çorbadan tatlıya sofra, alışveriş ve hazırlık saati." height={150} style={{ marginTop: 28 }} onPress={() => router.push('/misafir')} />
       </Screen>
       {picking && chosen.length ? (
         <View style={[styles.pickBar, { backgroundColor: p.surface, borderTopColor: p.line }]}>
@@ -283,27 +279,6 @@ function PantryList() {
   );
 }
 
-/** Tek dokunuşla ekle, bir daha dokununca geri al. */
-function Quick({ name, on, tall, onPress }: { name: string; on: boolean; tall?: boolean; onPress: () => void }) {
-  const p = usePalette();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="checkbox"
-      aria-checked={on}
-      accessibilityLabel={capitalize(name)}
-      style={({ pressed }) => [tall ? styles.tile : styles.quick, { backgroundColor: on ? p.brandSoft : p.surface, borderColor: on ? p.brand : p.chipBorder, opacity: pressed ? 0.6 : 1 }]}>
-      <T style={tall ? { fontSize: 26, lineHeight: 34 } : { fontSize: 18, lineHeight: 24 }}>{findIngredient(name)?.emoji}</T>
-      <T numberOfLines={2} style={{ fontFamily: font.medium, fontSize: tall ? 13 : 15, lineHeight: tall ? 16 : 20, textAlign: 'center' }}>
-        {capitalize(name)}
-      </T>
-      {on ? <Ionicons name="checkmark-circle" size={18} color={p.brand} style={tall ? { position: 'absolute', top: 5, right: 5 } : undefined} /> : null}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  tile: { height: 88, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 18, borderWidth: 1, paddingHorizontal: 4 },
-  quick: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1 },
   pickBar: { borderTopWidth: 1, padding: 12, alignItems: 'center' },
 });

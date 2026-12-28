@@ -7,7 +7,7 @@ import { font } from '@/src/theme/tokens';
 
 const DURATION = 2900;
 // Sistem açılış ekranıyla aynı zemin ve logo boyu: geçiş kesintisiz görünür.
-const CREAM = '#FAF8F4';
+const CREAM = '#FFF6E8';
 const LOGO = 240;
 const FLOATERS = [
   { emoji: '🍅', x: -132, y: -150, delay: 250 },
@@ -50,8 +50,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
     <Pressable onPress={() => done.current()} accessibilityRole="button" accessibilityLabel="Sofra açılıyor. Geçmek için dokun" style={{ flex: 1, backgroundColor: CREAM }}>
       <Animated.View style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, page]}>
         <Animated.View style={[{ width: LOGO, height: LOGO, alignItems: 'center', justifyContent: 'center' }, stage]}>
-          <Animated.View style={[{ position: 'absolute', width: 330, height: 330, borderRadius: 165, borderWidth: 1.5, borderColor: '#D48C75' }, outer]} />
-          <Animated.View style={[{ position: 'absolute', width: 286, height: 286, borderRadius: 143, backgroundColor: '#FFFEFA' }, outer]} />
+          <Animated.View style={[{ position: 'absolute', width: 330, height: 330, borderRadius: 165, borderWidth: 1.5, borderColor: '#E4573B' }, outer]} />
+          <Animated.View style={[{ position: 'absolute', width: 286, height: 286, borderRadius: 143, backgroundColor: '#FFFDF8' }, outer]} />
           {FLOATERS.map((item) => (
             <Floater key={item.emoji} {...item} />
           ))}
@@ -60,11 +60,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
           </Animated.View>
         </Animated.View>
         <Animated.View style={[{ alignItems: 'center', paddingHorizontal: 32 }, text]}>
-          <T color="#395B42" style={{ fontFamily: font.display, fontSize: 24, lineHeight: 32, textAlign: 'center' }}>
+          <T color="#14492C" style={{ fontFamily: font.display, fontSize: 24, lineHeight: 32, textAlign: 'center' }}>
             Soframız hazırlanıyor
           </T>
           <View style={{ height: 6 }} />
-          <T color="#5F665F" style={{ fontSize: 15, textAlign: 'center' }}>
+          <T color="#655243" style={{ fontSize: 15, textAlign: 'center' }}>
             Tarif, plan, market ve dolap tek yerde
           </T>
         </Animated.View>

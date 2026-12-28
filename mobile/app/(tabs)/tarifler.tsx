@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SearchField } from '@/src/components/parts';
 import { CollectionBar } from '@/src/components/CollectionBar';
+import { hasPhoto } from '@/src/components/DishArt';
 import { RecipeCard } from '@/src/components/RecipeCard';
 import { PhotoCard, Rail } from '@/src/components/Rail';
 import { Button, Chip, Empty, T } from '@/src/components/ui';
@@ -65,7 +66,7 @@ export default function Recipes() {
 
   const allergic = ready && prefs.allergies.length > 0;
   // Kendi tarifleri listenin başında durur.
-  const pool = useMemo(() => [...(allergic ? allowedRecipes(recipes, prefs) : recipes)].sort((a, b) => Number(!!b.own) - Number(!!a.own)), [allergic, recipes, prefs]);
+  const pool = useMemo(() => [...(allergic ? allowedRecipes(recipes, prefs) : recipes)].sort((a, b) => Number(!!b.own) - Number(!!a.own) || Number(hasPhoto(b.id)) - Number(hasPhoto(a.id))), [allergic, recipes, prefs]);
   const collection = collections.find((c) => c.id === listId);
   const byPantry = filters.includes('dolap');
   const rows = useMemo<Row[]>(() => {

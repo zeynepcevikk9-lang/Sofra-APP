@@ -3,7 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 
 import { calculateFitTarget, findIngredient, sameIngredient } from '@/src/engine';
 import type { FitProfile, FitTarget, Menu, MenuContext, PantryItem, ParsedItem, Plan, Prefs, Price, StockState } from '@/src/engine';
-import { RECIPES } from '@/src/lib/recipes';
+import { recipeById, RECIPES } from '@/src/lib/recipes';
 import { useHydrated } from '@/src/theme/tokens';
 
 export type CookLog = { id: string; recipeId: string; date: string; rating: 'iyi' | 'orta' | 'kotu'; minutes: number | null; note: string };
@@ -37,22 +37,68 @@ export const EMPTY_STATE: AppState = {
 
 const KEY = 'sofra.state.v2';
 const OLD_KEY = 'sofra.state.v1';
+/** Elle yazılan ürün adı ekranı taşırmasın. */
+const NAME_MAX = 60;
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+const isObject = (value: unknown): value is Record<string, any> => !!value && typeof value === 'object' && !Array.isArray(value);
+const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
+const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Bozuk ya da yarım kayıt ekranları çökertmesin: biçimi tutmayan alan ve satır atılır, sağlam olan kalır. */
+function readState(raw: unknown): AppState {
+  const saved: Record<string, any> = isObject(raw) ? raw : {};
+  const prefs = { ...EMPTY_STATE.prefs, ...(isObject(saved.prefs) ? saved.prefs : {}) };
+  prefs.people = Number.isInteger(prefs.people) && prefs.people >= 1 && prefs.people <= 12 ? prefs.people : EMPTY_STATE.prefs.people;
+  prefs.dislikes = list(prefs.dislikes).filter(text);
+  // Alerji seçimi asla sessizce düşürülmez; yalnız yazı olmayan değer atılır.
+  prefs.allergies = [prefs.allergies].flat().filter(text) as Prefs['allergies'];
+  const fit = { ...EMPTY_STATE.fit, ...(isObject(saved.fit) ? saved.fit : {}) };
+  for (const key of ['age', 'heightCm', 'weightKg'] as const) fit[key] = String(fit[key] ?? '');
+  const plan: Plan = {};
+  for (const [day, menu] of Object.entries(isObject(saved.plan) ? saved.plan : {})) {
+    const dishes = list((menu as any)?.dishes).filter((id) => recipeById(id));
+    if (DAY_KEY.test(day) && dishes.length) plan[day] = { dishes };
+  }
+  return {
+    onboarded: saved.onboarded === true,
+    prefs,
+    fit,
+    plan,
+    pantry: list(saved.pantry)
+      .filter((item) => isObject(item) && text(item.name))
+      .map((item) => ({
+        id: text(item.id) ? item.id : uid(),
+        name: item.name,
+        quantity: typeof item.quantity === 'string' ? item.quantity : '',
+        state: ['available', 'low', 'finished'].includes(item.state) ? item.state : 'available',
+        expiry: DAY_KEY.test(item.expiry) ? item.expiry : '',
+        addedAt: typeof item.addedAt === 'string' ? item.addedAt : '',
+      })),
+    saved: list(saved.saved).filter(text),
+    cookLog: list(saved.cookLog).filter((log) => isObject(log) && text(log.recipeId) && text(log.date) && ['iyi', 'orta', 'kotu'].includes(log.rating)) as CookLog[],
+    checked: list(saved.checked).filter(text),
+    extras: list(saved.extras).filter((extra) => isObject(extra) && text(extra.id) && text(extra.name)) as ExtraItem[],
+    prices: Object.fromEntries(
+      Object.entries(isObject(saved.prices) ? saved.prices : {}).filter(([, price]: [string, any]) => Number.isFinite(price?.price) && price.price > 0 && text(price?.date)),
+    ) as Record<string, Price>,
+  };
+}
 
 /** Eski sürümden yalnız anlamı değişmeyen verileri taşır: dolap, kayıtlı tarifler, plan, Fit bilgisi. */
 export function migrateV1(old: any): AppState {
   const known = new Set(RECIPES.map((recipe) => recipe.id));
   const plan: Plan = {};
-  for (const [day, id] of Object.entries(old?.plan ?? {})) if (typeof id === 'string' && known.has(id)) plan[day] = { dishes: [id] };
+  for (const [day, id] of Object.entries(isObject(old?.plan) ? old.plan : {})) if (typeof id === 'string' && known.has(id)) plan[day] = { dishes: [id] };
   const goal = old?.fit?.goal ?? 'balanced';
-  return {
-    ...EMPTY_STATE,
-    pantry: (old?.pantry ?? []).map((item: any) => ({ id: item.id ?? uid(), name: item.canonical_name ?? item.display_name, quantity: item.quantity ?? '', state: item.stock_state ?? 'available', expiry: item.expiry_date ?? '', addedAt: item.added_at ?? new Date().toISOString() })),
-    saved: (old?.saved ?? []).filter((id: string) => known.has(id)),
-    fit: { ...EMPTY_STATE.fit, ...(old?.fit ?? {}) },
-    prefs: { ...EMPTY_STATE.prefs, fitGoal: goal },
+  return readState({
+    pantry: list(old?.pantry).filter(isObject).map((item: any) => ({ id: item.id, name: item.canonical_name ?? item.display_name, quantity: item.quantity ?? '', state: item.stock_state ?? 'available', expiry: item.expiry_date ?? '', addedAt: item.added_at ?? new Date().toISOString() })),
+    saved: list(old?.saved).filter((id: string) => known.has(id)),
+    fit: isObject(old?.fit) ? old.fit : {},
+    prefs: { fitGoal: goal },
     plan,
-  };
+  });
 }
 
 type Store = AppState & {
@@ -83,7 +129,7 @@ type Store = AppState & {
 const Ctx = createContext<Store | null>(null);
 
 function upsert(pantry: PantryItem[], name: string, patch: Partial<PantryItem>): PantryItem[] {
-  const canonical = findIngredient(name)?.name ?? name.trim().toLocaleLowerCase('tr-TR');
+  const canonical = findIngredient(name)?.name ?? name.trim().slice(0, NAME_MAX).trim().toLocaleLowerCase('tr-TR');
   const at = pantry.findIndex((item) => item.name === canonical);
   if (at >= 0) return pantry.map((item, i) => (i === at ? { ...item, ...patch, name: canonical, addedAt: new Date().toISOString() } : item));
   return [{ id: uid(), quantity: '', state: 'available' as StockState, expiry: '', addedAt: new Date().toISOString(), ...patch, name: canonical }, ...pantry];
@@ -98,10 +144,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);
-        if (raw) {
-          const saved = JSON.parse(raw);
-          setState({ ...EMPTY_STATE, ...saved, prefs: { ...EMPTY_STATE.prefs, ...saved.prefs }, fit: { ...EMPTY_STATE.fit, ...saved.fit } });
-        } else {
+        if (raw) setState(readState(JSON.parse(raw)));
+        else {
           const old = await AsyncStorage.getItem(OLD_KEY);
           if (old) setState(migrateV1(JSON.parse(old)));
         }
@@ -166,7 +210,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })),
     addExtra: (name) =>
       edit((s) => {
-        const clean = findIngredient(name)?.name ?? name.trim().toLocaleLowerCase('tr-TR');
+        const clean = findIngredient(name)?.name ?? name.trim().slice(0, NAME_MAX).trim().toLocaleLowerCase('tr-TR');
         if (!clean || s.extras.some((extra) => sameIngredient(extra.name, clean))) return {};
         return { extras: [...s.extras, { id: uid(), name: clean }] };
       }),

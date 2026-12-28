@@ -3,8 +3,9 @@ import { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DishArt } from '@/src/components/DishArt';
+import { Notice } from '@/src/components/parts';
 import { IconButton, T } from '@/src/components/ui';
-import { menuNutrition, swapOptions } from '@/src/engine';
+import { allowedRecipes, menuNutrition, swapOptions } from '@/src/engine';
 import type { Menu, Recipe } from '@/src/engine';
 import { kcalText, RECIPES, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
@@ -47,6 +48,20 @@ export function DishRow({ recipe, onPress, right, note, hint }: { recipe: Recipe
       )}
       {right}
     </View>
+  );
+}
+
+/** Alerji sonradan seçildiyse daha önce planlanan yemekler sessizce güvenli görünmesin. */
+export function AllergyWarning({ recipes }: { recipes: Recipe[] }) {
+  const { prefs } = useStore();
+  if (!prefs.allergies.length) return null;
+  const allowed = allowedRecipes(recipes, { ...prefs, dislikes: [] });
+  const risky = recipes.filter((recipe) => !allowed.includes(recipe));
+  if (!risky.length) return null;
+  return (
+    <Notice icon="warning-outline" tone="warm">
+      {`Alerji seçimin var. ${risky.map((recipe) => recipe.title).join(', ')} için alerjen bilgisi doğrulanmadı ya da seçtiğin alerjeni içeriyor; güvenli sayma.`}
+    </Notice>
   );
 }
 
@@ -98,6 +113,7 @@ export function MenuCard({ menu, onSwap, children }: { menu: Menu; onSwap: (dish
             right={<IconButton icon="swap-horizontal" label={`${dish.title} yerine başka yemek seç`} onPress={() => onSwap(dish.id)} />}
           />
         ))}
+        <AllergyWarning recipes={[main, ...sides]} />
         {children}
       </View>
     </View>

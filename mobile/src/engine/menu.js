@@ -454,7 +454,8 @@ const softened = (token) => (/k$/.test(token) && token.length > 3 ? `${token.sli
 
 export function searchRecipes(recipes, query) {
   const tokens = words(query);
-  if (!tokens.length) return [...recipes];
+  // Yalnız simge ya da noktalama yazıldıysa (🍕, ?) hiçbir şey eşleşmez; boş aramada hepsi döner.
+  if (!tokens.length) return String(query ?? '').trim() ? [] : [...recipes];
   const starts = (list, token) => list.some((word) => word.startsWith(token) || word.startsWith(softened(token)));
   return recipes
     .map((recipe, index) => {

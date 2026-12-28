@@ -144,7 +144,7 @@ function MarketList() {
                 <T style={{ fontFamily: font.semi }}>Senin fiyatlarına göre tahmini {formatPrice(basket.total)} TL</T>
                 <T v="small" muted>
                   {basket.count} ürünün {possessive(basket.known)}
-                  {basket.known < basket.count ? '; kalanların fiyatını yazmadın' : ''}
+                  {basket.known < basket.count ? '; kalanların fiyatını yazmadın' : ''}. Her birinden yazdığın fiyatla bir paket sayıldı.
                 </T>
                 {basket.stale.length ? (
                   <T v="small" color={p.accentInk}>
@@ -178,7 +178,7 @@ function MarketList() {
         ))}
 
         <View style={{ marginTop: 32 }}>
-          <SearchField icon="add" value={typed} onChangeText={setTyped} placeholder="Listeye başka bir şey ekle" returnKeyType="done" onSubmitEditing={() => add(typed)} submitBehavior="submit" />
+          <SearchField icon="add" value={typed} maxLength={60} onChangeText={setTyped} placeholder="Listeye başka bir şey ekle" returnKeyType="done" onSubmitEditing={() => add(typed)} submitBehavior="submit" />
           {typed.trim() ? (
             <View style={{ marginTop: 4 }}>
               {[...suggestions.map((item) => item.name), ...(findIngredient(typed) ? [] : [typed.trim()])].map((name) => (

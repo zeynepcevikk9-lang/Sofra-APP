@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
+import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { BackLink, Button, IconButton, SearchRow, Skeleton, T } from '@/src/components/ui';
@@ -228,6 +228,7 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
             />
           ))}
           {dishes.length ? <MenuKcal menu={menu} /> : null}
+          <AllergyWarning recipes={dishes} />
           <View style={{ gap: 10, marginTop: 20 }}>
             {dishes.length && day === today ? <Button label="Pişirmeye başla" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
             <Button label="Yemek ekle" icon="add" kind={dishes.length ? 'soft' : 'primary'} onPress={() => setMode('ekle')} />

@@ -6,7 +6,7 @@ import { AccessibilityInfo, Platform, Pressable, ScrollView, ScrollViewInstance,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DishArt } from '@/src/components/DishArt';
-import { DishRow, menuRecipes } from '@/src/components/MenuCard';
+import { AllergyWarning, DishRow, menuRecipes } from '@/src/components/MenuCard';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Empty, IconButton, IconName, selectedProps, Skeleton, Stepper, T } from '@/src/components/ui';
@@ -98,6 +98,14 @@ function useTimers() {
   const rung = useRef(new Set<string>());
   const active = timers.some((timer) => timer.endsAt > now);
 
+  // Web'de sayfayı yenilemek ya da kapatmak zamanlayıcıyı siler; tarayıcı önce sorsun.
+  useEffect(() => {
+    if (!active || Platform.OS !== 'web') return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [active]);
+
   useEffect(() => {
     if (!active) return;
     const tick = setInterval(() => setNow(Date.now()), 500);
@@ -171,6 +179,7 @@ function Cook({ recipe, initialPeople, timer }: { recipe: Recipe; initialPeople:
         ) : (
           <>
             <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 24, gap: 20 }}>
+              {step === 0 ? <AllergyWarning recipes={[recipe]} /> : null}
               <View accessibilityLiveRegion="polite" style={{ gap: 12 }}>
                 <T style={{ fontFamily: font.bold }} color={p.brand}>{`Adım ${step + 1} / ${count}`}</T>
                 <T style={{ fontFamily: font.medium, fontSize: 26, lineHeight: 38 }}>{text}</T>

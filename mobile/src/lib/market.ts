@@ -14,12 +14,12 @@ const open = (url: string) => {
 export const openMarketSearch = (name: string) => open(`https://www.a101.com.tr/arama?k=${encodeURIComponent(name)}`);
 export const openPriceComparison = () => open('https://marketfiyati.org.tr');
 
-/** "42,50" ya da "1.250" → sayı; anlamsız ya da sıfırsa null. */
+/** "42,50" ya da "1.250" → sayı; anlamsız, eksi, sıfır ya da akıl dışı büyükse (parmak kayması) null. */
 export function parsePrice(text: string): number | null {
   const clean = text.replace(/[^\d.,]/g, '');
   const normal = clean.includes(',') ? clean.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(clean) ? clean.replace(/\./g, '') : clean;
   const value = Number(normal);
-  return normal && Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
+  return normal && Number.isFinite(value) && value > 0 && value <= 100_000 && !text.includes('-') ? Math.round(value * 100) / 100 : null;
 }
 
 export function formatPrice(value: number): string {

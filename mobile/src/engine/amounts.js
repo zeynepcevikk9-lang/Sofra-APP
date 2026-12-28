@@ -48,6 +48,8 @@ export function formatAmount(value, unit) {
   if ((unit === 'g' || unit === 'ml') && value >= 1000) return `${decimal(value / 1000, 2)} ${unit === 'g' ? 'kg' : 'litre'}`;
   if (unit === 'g' || unit === 'ml') return `${value >= 50 ? Math.round(value / 5) * 5 : Math.max(1, Math.round(value))} ${unit}`;
   if (unit === 'kg' || unit === 'litre') return `${decimal(value, 2)} ${unit}`;
+  // Çeyrek bardağın altı "1/4"e yuvarlanırsa sıvı ikiye katlanabilir; kaşığa çevrilir.
+  if (unit === 'su bardağı' && value < 0.2) return formatAmount((value * 200) / 15, 'yemek kaşığı');
   if (WHOLE_UNITS.has(unit)) return `${Math.max(1, Math.round(value))} ${unit}`;
   if (HALF_UNITS.has(unit)) {
     if (value >= 5) return `${Math.round(value)} ${unit}`;

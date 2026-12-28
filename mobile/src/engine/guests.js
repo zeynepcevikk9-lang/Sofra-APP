@@ -6,6 +6,8 @@
 import { dishTraits, isDinnerMain } from './dishes.js';
 import { sameIngredient } from './ingredients.js';
 import { allowedRecipes, chance, clash, seasonScore } from './menu.js';
+import { prepActions } from './prep.js';
+import { cookSchedule, formatClock, parseClock } from './schedule.js';
 
 export const COURSES = Object.freeze([
   { key: 'corba', label: 'Çorba' },
@@ -104,10 +106,6 @@ export function guestOptions(input, dishes, course, limit = 6) {
   return (good.length ? good : open).slice(0, limit);
 }
 
-const clock = (minutes) => {
-  const value = ((minutes % 1440) + 1440) % 1440;
-  return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
-};
 /** Servisten kaç dakika önce hazır olmalı. */
 const READY_BEFORE = { corba: 10, ana: 10, pilav: 10, salata: 15, zeytinyagli: 30, tatli: 45 };
 
@@ -116,13 +114,17 @@ function dayBefore(course, recipe) {
   return KEEPING_MEZE.has(recipe.id) || (course === 'zeytinyagli' && dishTraits(recipe).style === 'zeytinyagli');
 }
 
-/** "19:30" servis saatine göre hazırlık sırası. Saat okunamazsa boş döner. */
+/**
+ * "19:30" servis saatine göre hazırlık sırası; saat hesabı cookSchedule ile (tek kişi, elle işler çakışmaz).
+ * Saat okunamazsa boş döner.
+ */
 export function guestTimeline(recipes, dishes, serveAt, guests = 0) {
-  const match = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/.exec(String(serveAt ?? '').trim());
-  if (!match) return [];
-  const serve = Number(match[1]) * 60 + Number(match[2]);
+  const serve = parseClock(serveAt);
+  if (serve === null) return [];
   const before = [];
-  const today = [];
+  const soaks = [];
+  const cooking = [];
+  const notes = new Map();
   let chilled = false;
   for (const { key } of COURSES) {
     const recipe = recipes.find((item) => item.id === dishes[key]);
@@ -133,13 +135,27 @@ export function guestTimeline(recipes, dishes, serveAt, guests = 0) {
       before.push({ recipeId: recipe.id, title: recipe.title, day: -1, start: '', ready: '', note: `Bir gün önce yap (yaklaşık ${recipe.mins} dk), soğuyunca buzdolabında sakla.${big}` });
       continue;
     }
-    const end = serve - READY_BEFORE[key];
-    const start = end - recipe.mins;
-    today.push({ at: start, recipeId: recipe.id, title: recipe.title, day: start < 0 ? -1 : 0, start: clock(start), ready: clock(end), note: `Yaklaşık ${recipe.mins} dk.${big}` });
+    for (const action of prepActions(recipe, [], guests || recipe.servings)) {
+      if (!action.optional) soaks.push({ recipeId: recipe.id, title: recipe.title, day: -1, start: '', ready: '', note: `${action.title}.` });
+    }
+    cooking.push({ recipe, readyBefore: READY_BEFORE[key] });
+    notes.set(recipe.id, `Yaklaşık ${recipe.mins} dk.${big}`);
   }
-  if (!before.length && !today.length) return [];
-  today.push({ at: serve - 30, recipeId: null, title: 'Sofrayı kur', day: serve < 30 ? -1 : 0, start: clock(serve - 30), ready: '', note: chilled ? 'Buzdolabındakileri servis tabaklarına al.' : 'Tabak, bardak, ekmek ve su.' });
-  today.push({ at: serve, recipeId: null, title: 'Servis', day: 0, start: clock(serve), ready: '', note: 'Afiyet olsun.' });
+  const schedule = cookSchedule(cooking, serveAt);
+  if (!before.length && !schedule) return [];
+  const step = (at, recipeId, title, ready, note) => ({ at, recipeId, title, day: at < 0 ? -1 : 0, start: formatClock(at), ready, note });
+  const today = (schedule?.dishes ?? []).map((dish) => step(dish.start, dish.recipeId, dish.title, formatClock(dish.ready), notes.get(dish.recipeId)));
+  today.push(step(serve - 30, null, 'Sofrayı kur', '', chilled ? 'Buzdolabındakileri servis tabaklarına al.' : 'Tabak, bardak, ekmek ve su.'));
+  today.push(step(serve, null, 'Servis', '', ['Afiyet olsun.', ...(schedule?.warnings ?? [])].join(' ')));
   today.sort((a, b) => a.at - b.at);
-  return [...before, ...today.map(({ at, ...step }) => step)];
+  return [...before, ...soaks, ...today.map(({ at, ...rest }) => rest)];
+}
+
+/** Misafir sofrasının adım adım akışı (bir gün önce yapılanlar hariç). */
+export function guestSchedule(recipes, dishes, serveAt) {
+  const cooking = COURSES.flatMap(({ key }) => {
+    const recipe = recipes.find((item) => item.id === dishes[key]);
+    return recipe && !dayBefore(key, recipe) ? [{ recipe, readyBefore: READY_BEFORE[key] }] : [];
+  });
+  return cookSchedule(cooking, serveAt);
 }

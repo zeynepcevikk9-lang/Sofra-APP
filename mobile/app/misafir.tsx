@@ -8,8 +8,9 @@ import { AisleTitle, Field, Notice, Segmented, TextButton, Toast } from '@/src/c
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
+import { StepList } from '@/src/components/SofraSaati';
 import { BackLink, Button, Card, Chip, ScreenHead, SectionRow, Skeleton, Stepper, T } from '@/src/components/ui';
-import { buildShoppingList, COURSES, GUEST_STYLES, guestMenu, guestOptions, guestTimeline } from '@/src/engine';
+import { buildShoppingList, COURSES, GUEST_STYLES, guestMenu, guestOptions, guestSchedule, guestTimeline } from '@/src/engine';
 import type { Course, GuestDishes, GuestStyle, ShoppingItem } from '@/src/engine';
 import { capitalize, recipeById, RECIPES } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
@@ -73,6 +74,7 @@ function GuestTable() {
   const isOn = (item: ShoppingItem, on: boolean) => on !== flipped.includes(item.name);
   const chosen = groups.flatMap((group) => group.items.filter((item) => isOn(item, group.on)));
   const steps = dishes ? guestTimeline(RECIPES, dishes, time, guests) : [];
+  const flow = dishes ? guestSchedule(RECIPES, dishes, time) : null;
 
   const addToMarket = () => {
     const before = s.extras;
@@ -221,6 +223,15 @@ function GuestTable() {
                     Sırayı çıkarmak için geçerli bir saat gir (örneğin 19:30).
                   </T>
                 )}
+                {flow ? (
+                  <>
+                    <AisleTitle>Adım adım mutfak akışı</AisleTitle>
+                    <T v="small" muted style={{ marginBottom: 6 }}>
+                      Tek kişi pişiriyor diye sıraladık. Bir adıma dokununca pişirme ekranı açılır.
+                    </T>
+                    <StepList schedule={flow} now={null} onPress={(step) => router.push({ pathname: '/pisir', params: { id: step.recipeId, adim: String(step.index), people: String(Math.min(guests, 12)) } })} />
+                  </>
+                ) : null}
               </>
             ) : null}
 

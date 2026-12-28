@@ -26,7 +26,7 @@ export function generateMetadata() {
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 export default function CookScreen() {
-  const params = useLocalSearchParams<{ id?: string; people?: string }>();
+  const params = useLocalSearchParams<{ id?: string; people?: string; adim?: string }>();
   const router = useRouter();
   const { ready, prefs } = useStore();
   const timer = useTimers();
@@ -57,15 +57,18 @@ export default function CookScreen() {
     );
   }
   const asked = Number(one(params.people));
-  return <Cook key={recipe.id} recipe={recipe} timer={timer} initialPeople={Number.isInteger(asked) && asked > 0 && asked <= 12 ? asked : prefs.people} />;
+  // Sofra Saati belli bir adıma gönderir.
+  const wanted = Number(one(params.adim) ?? NaN);
+  const initialStep = Number.isInteger(wanted) && wanted >= 0 && wanted < recipe.instructions.length ? wanted : null;
+  return <Cook key={recipe.id} recipe={recipe} timer={timer} initialStep={initialStep} initialPeople={Number.isInteger(asked) && asked > 0 && asked <= 12 ? asked : prefs.people} />;
 }
 
-function Cook({ recipe, initialPeople, timer }: { recipe: Recipe; initialPeople: number; timer: Timers }) {
+function Cook({ recipe, initialPeople, initialStep, timer }: { recipe: Recipe; initialPeople: number; initialStep: number | null; timer: Timers }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   // Zamanlayıcısı çalışan yemeğe dönülünce o adımdan devam edilir.
-  const [step, setStep] = useState(() => timer.timers.filter((t) => t.recipeId === recipe.id).at(-1)?.step ?? 0);
+  const [step, setStep] = useState(() => initialStep ?? timer.timers.filter((t) => t.recipeId === recipe.id).at(-1)?.step ?? 0);
   const [people, setPeople] = useState(initialPeople);
   const [sheet, setSheet] = useState<'malzeme' | null>(null);
   const [startedAt] = useState(() => Date.now());

@@ -5,8 +5,10 @@ import { Pressable, View } from 'react-native';
 
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
 import { PlanHead } from '@/src/components/PlanHead';
+import { PrepCard } from '@/src/components/PrepCard';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
+import { SofraSaati } from '@/src/components/SofraSaati';
 import { BackLink, Button, IconButton, SearchRow, Skeleton, T } from '@/src/components/ui';
 import { allowedRecipes, menuNutrition, searchRecipes, suggestWeek } from '@/src/engine';
 import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
@@ -88,6 +90,12 @@ function Content() {
               {notice}
             </T>
           ) : null}
+        </View>
+      ) : null}
+
+      {offset === 0 ? (
+        <View style={{ marginBottom: 12 }}>
+          <PrepCard today={today} />
         </View>
       ) : null}
 
@@ -175,7 +183,7 @@ function DayRow({ day, today, first, onPress }: { day: string; today: string; fi
 function DaySheet({ day, today, onClose }: { day: string | null; today: string; onClose: () => void }) {
   const router = useRouter();
   const s = useStore();
-  const [mode, setMode] = useState<'gun' | 'ekle' | { swap: string }>('gun');
+  const [mode, setMode] = useState<'gun' | 'ekle' | 'saat' | { swap: string }>('gun');
   if (!day) return null;
   const menu = s.plan[day] ?? { dishes: [] };
   const dishes = menuRecipes(menu);
@@ -184,7 +192,7 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
     onClose();
     open();
   };
-  const title = mode === 'ekle' ? 'Yemek ekle' : typeof mode === 'object' ? 'Yerine ne olsun?' : `${dayName(day)}, ${shortDate(day)}`;
+  const title = mode === 'ekle' ? 'Yemek ekle' : mode === 'saat' ? `${dayName(day)}, ${shortDate(day)}` : typeof mode === 'object' ? 'Yerine ne olsun?' : `${dayName(day)}, ${shortDate(day)}`;
 
   return (
     <Sheet visible onClose={onClose} title={title}>
@@ -199,6 +207,8 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
             back();
           }}
         />
+      ) : mode === 'saat' ? (
+        <SofraSaati day={day} today={today} menu={menu} onLeave={onClose} />
       ) : typeof mode === 'object' ? (
         <SwapList
           day={day}
@@ -229,9 +239,9 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
           {dishes.length ? <MenuKcal menu={menu} /> : null}
           <AllergyWarning recipes={dishes} />
           <View style={{ gap: 10, marginTop: 20 }}>
-            {dishes.length && day === today ? <Button label="Pişirmeye başla" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
+            {dishes.length && day >= today ? <Button label="Sofra Saati" icon="time-outline" hint="Hangi yemeğe kaçta başlayacağını gösterir" onPress={() => setMode('saat')} /> : null}
             <Button label="Yemek ekle" icon="add" kind={dishes.length ? 'soft' : 'primary'} onPress={() => setMode('ekle')} />
-            {dishes.length && day !== today ? <Button label="Şimdi pişir" kind="soft" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
+            {dishes.length ? <Button label="Şimdi pişir" kind="soft" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id } }))} /> : null}
             {dishes.length ? <Button label="Bu günü boşalt" kind="ghost" onPress={() => s.setMenu(day, null)} /> : null}
           </View>
         </>

@@ -8,8 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DishArt } from '@/src/components/DishArt';
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
+import { PrepCard } from '@/src/components/PrepCard';
 import { PhotoCard, Rail, Tile } from '@/src/components/Rail';
 import { Sheet } from '@/src/components/Sheet';
+import { SofraSaati } from '@/src/components/SofraSaati';
 import { Button, Chip, Empty, IconButton, SectionRow, Skeleton, T } from '@/src/components/ui';
 import type { IconName } from '@/src/components/ui';
 import { allowedRecipes, cookFromPantry, kidNotes, suggestDinner } from '@/src/engine';
@@ -138,6 +140,11 @@ function Content() {
             <MenuKcal menu={menu} />
           </View>
         ) : null}
+
+        <View style={{ marginTop: 24, gap: 12 }}>
+          {menu && main && !cooked ? <SofraSaati day={today} today={today} menu={menu} collapsed /> : null}
+          <PrepCard today={today} tonight />
+        </View>
 
         <Quick allowed={allowed} skip={main?.id} />
         <FromPantry />

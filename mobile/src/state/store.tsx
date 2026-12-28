@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, sameIngredient, SHELVES } from '@/src/engine';
+import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, parseClock, sameIngredient, SHELVES } from '@/src/engine';
 import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, PantryItem, ParsedItem, Plan, Prefs, Price, StockState } from '@/src/engine';
 import { recipeById, RECIPES } from '@/src/lib/recipes';
 import { useHydrated } from '@/src/theme/tokens';
@@ -22,6 +22,8 @@ export type AppState = {
   extras: ExtraItem[]; // listeye elle eklenenler
   prices: Record<string, Price>;
   gatherings: Gathering[]; // kaydedilen misafir sofraları
+  mealTimes: Record<string, string>; // Sofra Saati: gün → yemek saati
+  prepDone: string[]; // işaretlenen akşamdan hazırlık işleri
 };
 
 export const EMPTY_STATE: AppState = {
@@ -36,6 +38,8 @@ export const EMPTY_STATE: AppState = {
   extras: [],
   prices: {},
   gatherings: [],
+  mealTimes: {},
+  prepDone: [],
 };
 
 const KEY = 'sofra.state.v2';
@@ -87,6 +91,8 @@ function readState(raw: unknown): AppState {
     prices: Object.fromEntries(
       Object.entries(isObject(saved.prices) ? saved.prices : {}).filter(([, price]: [string, any]) => Number.isFinite(price?.price) && price.price > 0 && text(price?.date)),
     ) as Record<string, Price>,
+    mealTimes: Object.fromEntries(Object.entries(isObject(saved.mealTimes) ? saved.mealTimes : {}).filter(([day, time]) => DAY_KEY.test(day) && parseClock(time as string) !== null)) as Record<string, string>,
+    prepDone: list(saved.prepDone).filter(text),
     gatherings: list(saved.gatherings).flatMap((entry) => {
       if (!isObject(entry) || !text(entry.id)) return [];
       const dishes: GuestDishes = {};
@@ -144,6 +150,8 @@ type Store = AppState & {
   addExtra: (name: string, note?: string) => void;
   removeExtra: (id: string) => void;
   setPrice: (name: string, price: Price | null) => void;
+  setMealTime: (day: string, time: string) => void;
+  togglePrep: (id: string) => void;
   resetAll: () => void;
 };
 
@@ -251,6 +259,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         else delete prices[name];
         return { prices };
       }),
+    setMealTime: (day, time) => edit((s) => ({ mealTimes: { ...s.mealTimes, [day]: time } })),
+    togglePrep: (id) => edit((s) => ({ prepDone: s.prepDone.includes(id) ? s.prepDone.filter((x) => x !== id) : [...s.prepDone, id].slice(-100) })),
     resetAll: () => setState({ ...EMPTY_STATE }),
   };
 

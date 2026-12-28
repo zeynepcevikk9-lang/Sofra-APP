@@ -103,3 +103,25 @@ export function guestOptions(input: GuestInput, dishes: GuestDishes, course: Cou
 /** `day` -1 = bir gün önce. `start` ve `ready` "HH:MM"; bir gün önce yapılanlarda boş. */
 export type GuestStep = { recipeId: string | null; title: string; day: -1 | 0; start: string; ready: string; note: string };
 export function guestTimeline(recipes: Recipe[], dishes: GuestDishes, serveAt: string, guests?: number): GuestStep[];
+
+/** "19:30" → gece yarısından dakika; okunamazsa null. */
+export function parseClock(value: string): number | null;
+export function formatClock(minutes: number): string;
+export function isOvernight(text: string): boolean;
+/** Bir tarif adımı: `minutes` toplam, `hands` baştaki elle çalışılan bölüm, `oven` fırın derecesi. */
+export type CookTask = { index: number; text: string; minutes: number; hands: number; oven: number | null };
+export function recipeTasks(recipe: Recipe): CookTask[];
+/** Dakikalar yemek gününün gece yarısına göredir (eksi = bir gün önce). */
+export type ScheduleStep = { recipeId: string; title: string; index: number; text: string; start: number; handsEnd: number; end: number; oven: number | null };
+export type CookSchedule = { serve: number; start: number; steps: ScheduleStep[]; dishes: { recipeId: string; title: string; start: number; ready: number }[]; warnings: string[] };
+/** Tek kişilik mutfak: elle işler çakışmaz, pişme ve dinlenme çakışabilir. Saat okunamazsa ya da yemek yoksa null. */
+export function cookSchedule(dishes: { recipe: Recipe; readyBefore?: number }[], serveAt: string): CookSchedule | null;
+export function scheduleNow(schedule: CookSchedule, now: number): { phase: 'before' | 'cooking' | 'done'; current: ScheduleStep | null; waiting: ScheduleStep[]; next: ScheduleStep | null };
+export function guestSchedule(recipes: Recipe[], dishes: GuestDishes, serveAt: string): CookSchedule | null;
+
+export type PrepKind = 'islat' | 'coz' | 'marine' | 'onceden' | 'sogut';
+export type PrepAction = { kind: PrepKind; recipeId: string; dish: string; title: string; note: string; optional: boolean };
+export function prepActions(recipe: Recipe, pantry?: PantryItem[], people?: number): PrepAction[];
+/** `due` işin yapılacağı akşam; `id` işaretleme anahtarı. */
+export type PrepTask = PrepAction & { id: string; mealDate: string; due: string };
+export function upcomingPrep(input: { recipes: Recipe[]; plan: Plan; pantry?: PantryItem[]; today: string; days?: number; people?: number }): PrepTask[];

@@ -40,7 +40,7 @@ test('hazırlık planı servis saatinden geriye kurulur', () => {
   assert.equal(steps[0].day, -1);
   const soup = steps.find((step) => step.recipeId === dishes.corba);
   assert.equal(soup.ready, '18:50');
-  assert.equal(soup.start, '18:15');
+  assert.equal(soup.start, '18:13'); // 35 dk + fasulyeyle elde çakışmasın diye 2 dk erken
   assert.equal(steps.at(-1).title, 'Servis');
   assert.deepEqual(guestTimeline(recipes, dishes, 'akşam'), []);
   assert.deepEqual(guestTimeline(recipes, {}, '19:00'), []);

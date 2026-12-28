@@ -10,6 +10,8 @@ export * from './kids.mjs';
 export * from './menu.mjs';
 export * from './nutrition.mjs';
 export * from './pantry.mjs';
+export * from './prep.mjs';
 export * from './recipe-source.mjs';
 export * from './safety.mjs';
+export * from './schedule.mjs';
 export * from './shopping.mjs';

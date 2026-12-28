@@ -8,5 +8,7 @@ export * from './ingredients.js';
 export * from './kids.js';
 export * from './menu.js';
 export * from './pantry.js';
+export * from './prep.js';
 export * from './safety.js';
+export * from './schedule.js';
 export * from './shopping.js';

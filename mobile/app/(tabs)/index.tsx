@@ -15,8 +15,7 @@ import { SofraSaati } from '@/src/components/SofraSaati';
 import { Button, Chip, Empty, IconButton, SectionRow, Skeleton, T } from '@/src/components/ui';
 import type { IconName } from '@/src/components/ui';
 import { RECIPE_PHOTOS } from '@/src/content/photos';
-import { allowedRecipes, cookFromPantry, kidNotes, suggestDinner } from '@/src/engine';
-import type { Menu, Recipe } from '@/src/engine';
+import { allowedRecipes, cookFromPantry, kidNotes, suggestDinner, type Menu, type MenuContext, type Recipe } from '@/src/engine';
 import { useOwnPhoto } from '@/src/lib/ownPhotos';
 import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
 import { kcalText, recipeById } from '@/src/lib/recipes';
@@ -30,6 +29,17 @@ export function generateMetadata() {
 }
 
 const ON_PHOTO = '#FFF8EC';
+
+/** Ana sayfanın büyük görseli için fotoğraflı ana yemeği tercih eder; dolapta bozulacak ya da azalan ürün varsa öneriye dokunmaz. */
+function suggestPictured(ctx: MenuContext, day: string) {
+  const first = suggestDinner(ctx, day);
+  if (!first || first.reason.code === 'expiry' || first.reason.code === 'low_stock') return first;
+  for (let step = 0; step < 12; step++) {
+    const next = step ? suggestDinner({ ...ctx, seed: (ctx.seed ?? 0) + step * 101 }, day) : first;
+    if (next && RECIPE_PHOTOS[next.menu.dishes[0]]) return next;
+  }
+  return first;
+}
 
 export default function Today() {
   const p = usePalette();
@@ -62,7 +72,7 @@ function Content() {
   const [swapping, setSwapping] = useState<string | null>(null);
 
   const saved = s.plan[today] ?? null;
-  const suggestion = useMemo(() => (saved ? null : suggestDinner({ ...s.menuContext, seed }, today)), [saved, s.menuContext, seed, today]);
+  const suggestion = useMemo(() => (saved ? null : suggestPictured({ ...s.menuContext, seed }, today)), [saved, s.menuContext, seed, today]);
   const menu = saved ?? edited ?? suggestion?.menu ?? null;
   const [main, ...sides] = menu ? menuRecipes(menu) : [];
   const cooked = !!main && s.cookLog.some((log) => log.date === today && log.recipeId === main.id);
@@ -76,7 +86,7 @@ function Content() {
     const plan = { ...s.plan };
     delete plan[today];
     let next = seed + 1;
-    const fresh = (n: number) => !shown.includes(suggestDinner({ ...s.menuContext, plan, seed: n }, today)?.menu.dishes[0] ?? '');
+    const fresh = (n: number) => !shown.includes(suggestPictured({ ...s.menuContext, plan, seed: n }, today)?.menu.dishes[0] ?? '');
     while (next < seed + 20 && !fresh(next)) next++;
     setSeen(fresh(next) ? shown : []);
     setSeed(next);

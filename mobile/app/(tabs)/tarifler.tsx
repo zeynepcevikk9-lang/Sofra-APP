@@ -92,7 +92,7 @@ export default function Recipes() {
 
   const header = (
     <View style={{ paddingBottom: 20 }}>
-      <T v="title" accessibilityRole="header" style={{ marginBottom: 16 }}>
+      <T v="headline" accessibilityRole="header" style={{ marginBottom: 16 }}>
         Tarifler
       </T>
       <SearchField value={query} onChangeText={setQuery} placeholder="Yemek ya da malzeme ara" returnKeyType="search" />

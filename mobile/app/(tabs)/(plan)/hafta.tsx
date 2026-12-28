@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
+import { PlanHead } from '@/src/components/PlanHead';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { BackLink, Button, IconButton, SearchRow, Skeleton, T } from '@/src/components/ui';
@@ -23,9 +24,7 @@ export default function Week() {
   const { ready } = useStore();
   return (
     <Screen>
-      <T v="title" accessibilityRole="header" style={{ marginBottom: 12 }}>
-        Haftam
-      </T>
+      <PlanHead current="hafta" />
       {ready ? <Content /> : <Skeleton heights={[44, 72, 72, 72, 72, 72, 72, 72]} />}
     </Screen>
   );

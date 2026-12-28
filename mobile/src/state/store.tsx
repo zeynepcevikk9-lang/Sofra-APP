@@ -1,13 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { calculateFitTarget, findIngredient, sameIngredient } from '@/src/engine';
-import type { FitProfile, FitTarget, Menu, MenuContext, PantryItem, ParsedItem, Plan, Prefs, Price, StockState } from '@/src/engine';
+import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, sameIngredient, SHELVES } from '@/src/engine';
+import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, PantryItem, ParsedItem, Plan, Prefs, Price, StockState } from '@/src/engine';
 import { recipeById, RECIPES } from '@/src/lib/recipes';
 import { useHydrated } from '@/src/theme/tokens';
 
 export type CookLog = { id: string; recipeId: string; date: string; rating: 'iyi' | 'orta' | 'kotu'; minutes: number | null; note: string };
-export type ExtraItem = { id: string; name: string };
+export type ExtraItem = { id: string; name: string; note?: string }; // note: misafir sofrasından gelen miktar
+export type Gathering = { id: string; guests: number; time: string; style: GuestStyle; dishes: GuestDishes };
 
 export type AppState = {
   onboarded: boolean;
@@ -20,6 +21,7 @@ export type AppState = {
   checked: string[]; // market listesinde alınanlar (malzeme adı)
   extras: ExtraItem[]; // listeye elle eklenenler
   prices: Record<string, Price>;
+  gatherings: Gathering[]; // kaydedilen misafir sofraları
 };
 
 export const EMPTY_STATE: AppState = {
@@ -33,6 +35,7 @@ export const EMPTY_STATE: AppState = {
   checked: [],
   extras: [],
   prices: {},
+  gatherings: [],
 };
 
 const KEY = 'sofra.state.v2';
@@ -75,6 +78,7 @@ function readState(raw: unknown): AppState {
         state: ['available', 'low', 'finished'].includes(item.state) ? item.state : 'available',
         expiry: DAY_KEY.test(item.expiry) ? item.expiry : '',
         addedAt: typeof item.addedAt === 'string' ? item.addedAt : '',
+        ...(SHELVES.some((shelf) => shelf.key === item.shelf) ? { shelf: item.shelf } : null),
       })),
     saved: list(saved.saved).filter(text),
     cookLog: list(saved.cookLog).filter((log) => isObject(log) && text(log.recipeId) && text(log.date) && ['iyi', 'orta', 'kotu'].includes(log.rating)) as CookLog[],
@@ -83,6 +87,18 @@ function readState(raw: unknown): AppState {
     prices: Object.fromEntries(
       Object.entries(isObject(saved.prices) ? saved.prices : {}).filter(([, price]: [string, any]) => Number.isFinite(price?.price) && price.price > 0 && text(price?.date)),
     ) as Record<string, Price>,
+    gatherings: list(saved.gatherings).flatMap((entry) => {
+      if (!isObject(entry) || !text(entry.id)) return [];
+      const dishes: GuestDishes = {};
+      for (const { key } of COURSES) {
+        const id = (entry.dishes as any)?.[key];
+        if (recipeById(id)) dishes[key] = id;
+      }
+      if (!Object.keys(dishes).length) return [];
+      const guests = Number.isInteger(entry.guests) && entry.guests >= 2 && entry.guests <= 30 ? entry.guests : 6;
+      const style = GUEST_STYLES.some((item) => item.key === entry.style) ? (entry.style as GuestStyle) : 'klasik';
+      return [{ id: entry.id, guests, time: typeof entry.time === 'string' ? entry.time : '19:00', style, dishes }];
+    }),
   };
 }
 
@@ -110,7 +126,7 @@ type Store = AppState & {
   setPrefs: (patch: Partial<Prefs>) => void;
   setFit: (patch: Partial<FitProfile>) => void;
   addPantry: (name: string, quantity?: string, expiry?: string) => void;
-  updatePantry: (id: string, patch: Partial<Pick<PantryItem, 'quantity' | 'state' | 'expiry'>>) => void;
+  updatePantry: (id: string, patch: Partial<Pick<PantryItem, 'quantity' | 'state' | 'expiry' | 'shelf'>>) => void;
   removePantry: (id: string) => void;
   applyNote: (items: ParsedItem[]) => void;
   setMenu: (day: string, menu: Menu | null) => void;
@@ -120,7 +136,12 @@ type Store = AppState & {
   toggleChecked: (name: string) => void;
   /** İşaretlenenleri dolaba "var" olarak ekler, işaretleri ve alınan ek ürünleri temizler. */
   moveCheckedToPantry: () => void;
-  addExtra: (name: string) => void;
+  /** "Geri al" için dolabı ya da elle eklenenleri önceki haline döndürür. */
+  restorePantry: (pantry: PantryItem[]) => void;
+  restoreExtras: (extras: ExtraItem[]) => void;
+  saveGathering: (entry: Omit<Gathering, 'id'>) => void;
+  removeGathering: (id: string) => void;
+  addExtra: (name: string, note?: string) => void;
   removeExtra: (id: string) => void;
   setPrice: (name: string, price: Price | null) => void;
   resetAll: () => void;
@@ -210,11 +231,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         extras: s.extras.filter((extra) => !s.checked.includes(extra.name)),
         checked: [],
       })),
-    addExtra: (name) =>
+    restorePantry: (pantry) => edit(() => ({ pantry })),
+    restoreExtras: (extras) => edit(() => ({ extras })),
+    saveGathering: (entry) => edit((s) => ({ gatherings: [{ ...entry, id: uid() }, ...s.gatherings].slice(0, 20) })),
+    removeGathering: (id) => edit((s) => ({ gatherings: s.gatherings.filter((entry) => entry.id !== id) })),
+    addExtra: (name, note) =>
       edit((s) => {
         const clean = findIngredient(name)?.name ?? name.trim().slice(0, NAME_MAX).trim().toLocaleLowerCase('tr-TR');
-        if (!clean || s.extras.some((extra) => sameIngredient(extra.name, clean))) return {};
-        return { extras: [...s.extras, { id: uid(), name: clean }] };
+        if (!clean) return {};
+        const old = s.extras.find((extra) => sameIngredient(extra.name, clean));
+        if (old) return note ? { extras: s.extras.map((extra) => (extra === old ? { ...extra, note } : extra)) } : {};
+        return { extras: [...s.extras, { id: uid(), name: clean, ...(note ? { note } : null) }] };
       }),
     removeExtra: (id) => edit((s) => ({ extras: s.extras.filter((extra) => extra.id !== id) })),
     setPrice: (name, price) =>

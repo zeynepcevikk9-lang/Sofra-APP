@@ -17,7 +17,7 @@ const today = (ctx) => {
 };
 
 /** Tarif sırasından bağımsız, tekrarlanabilir [0, 1) sayısı. */
-function chance(...parts) {
+export function chance(...parts) {
   let hash = 2166136261;
   for (const char of parts.join('|')) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   hash = Math.imul(hash ^ (hash >>> 15), 2246822507);
@@ -50,7 +50,7 @@ export function allowedRecipes(recipes, prefs) {
 // ---------------------------------------------------------------- sofra uyumu
 
 /** Birlikte sofraya konmaması gereken iki yemek mi? */
-function clash(a, b) {
+export function clash(a, b) {
   const [x, y] = [dishTraits(a), dishTraits(b)];
   if (x.yogurt && y.yogurt) return true;
   if (x.legume && y.legume) return true;
@@ -110,7 +110,7 @@ const SEASONS = {
   brokoli: [10, 11, 12, 1, 2, 3], 'bal kabagi': [10, 11, 12, 1, 2], hamsi: [11, 12, 1, 2], sardalya: [7, 8, 9, 10], 'dolmalik biber': [6, 7, 8, 9, 10],
 };
 
-function seasonScore(recipe, day) {
+export function seasonScore(recipe, day) {
   const month = new Date(day * DAY).getUTCMonth() + 1;
   let score = 0;
   for (const name of ingredientNames(recipe).map(foldText)) {

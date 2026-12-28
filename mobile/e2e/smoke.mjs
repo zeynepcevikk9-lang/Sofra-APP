@@ -80,7 +80,7 @@ try {
 
   // Dolap notu; yeniden yükleyince kalır
   await page.goto(`${base}/dolap`);
-  await page.getByPlaceholder('Evde ne var?').fill('süt bitti');
+  await page.getByPlaceholder('Ne aldın, ne bitti?').fill('süt bitti');
   await tap('Doğru, dolaba işle');
   await page.reload();
   await sees('Süt');

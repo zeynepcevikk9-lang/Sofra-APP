@@ -14,7 +14,9 @@ export type Recipe = {
   draft: boolean;
 };
 export type StockState = 'available' | 'low' | 'finished';
-export type PantryItem = { id: string; name: string; quantity: string; state: StockState; expiry: string; addedAt: string };
+export type Shelf = 'buzdolabi' | 'sebzelik' | 'kiler' | 'dondurucu';
+/** `shelf` yalnız kullanıcı rafı elle değiştirdiyse vardır. */
+export type PantryItem = { id: string; name: string; quantity: string; state: StockState; expiry: string; addedAt: string; shelf?: Shelf };
 
 export type Prefs = {
   people: number;
@@ -79,3 +81,25 @@ export const AISLES: readonly { key: string; label: string; emoji: string }[];
 export function findIngredient(value: string): Ingredient | null;
 export function sameIngredient(a: string, b: string): boolean;
 export function foldText(value: string): string;
+
+export const SHELVES: readonly { key: Shelf; label: string; emoji: string }[];
+export function shelfOf(item: Pick<PantryItem, 'name' | 'shelf'>): Shelf;
+/** Kullanıcının girdiği son güne kalan gün; tarih yoksa null. */
+export function daysLeft(item: Pick<PantryItem, 'expiry'>, now?: Date): number | null;
+export type CookIdea = { recipe: Recipe; have: string[]; missing: string[]; used: string[] };
+/** `missing` temel malzemeleri (yağ, baharat…) içermez. `selected` verilirse onlardan en az birini kullananlar. */
+export function cookIdeas(ctx: MenuContext, selected?: string[]): { ready: CookIdea[]; almost: CookIdea[]; more: CookIdea[] };
+export type Rescue = { item: PantryItem; kind: 'expiring' | 'expired' | 'low'; days: number | null; recipes: CookIdea[] };
+export function rescueIdeas(ctx: MenuContext, limit?: number): Rescue[];
+
+export type Course = 'corba' | 'ana' | 'pilav' | 'zeytinyagli' | 'salata' | 'tatli';
+export type GuestStyle = 'klasik' | 'ozenli' | 'hafif' | 'pratik';
+export const COURSES: readonly { key: Course; label: string }[];
+export const GUEST_STYLES: readonly { key: GuestStyle; label: string; hint: string }[];
+export type GuestDishes = Partial<Record<Course, string>>;
+export type GuestInput = MenuContext & { style?: GuestStyle };
+export function guestMenu(input: GuestInput): { dishes: GuestDishes; missing: Course[] };
+export function guestOptions(input: GuestInput, dishes: GuestDishes, course: Course, limit?: number): Recipe[];
+/** `day` -1 = bir gün önce. `start` ve `ready` "HH:MM"; bir gün önce yapılanlarda boş. */
+export type GuestStep = { recipeId: string | null; title: string; day: -1 | 0; start: string; ready: string; note: string };
+export function guestTimeline(recipes: Recipe[], dishes: GuestDishes, serveAt: string, guests?: number): GuestStep[];

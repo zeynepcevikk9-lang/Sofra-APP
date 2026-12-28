@@ -8,9 +8,9 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const tabs: { name: string; title: string; icon: IconName; active: IconName }[] = [
   { name: 'index', title: 'Bugün', icon: 'restaurant-outline', active: 'restaurant' },
   { name: 'tarifler', title: 'Tarifler', icon: 'book-outline', active: 'book' },
-  { name: 'hafta', title: 'Haftam', icon: 'calendar-outline', active: 'calendar' },
-  { name: 'market', title: 'Market', icon: 'basket-outline', active: 'basket' },
   { name: 'dolap', title: 'Dolabım', icon: 'file-tray-stacked-outline', active: 'file-tray-stacked' },
+  { name: '(plan)', title: 'Planım', icon: 'calendar-outline', active: 'calendar' },
+  { name: 'fit', title: 'Fit', icon: 'leaf-outline', active: 'leaf' },
 ];
 
 export default function TabLayout() {

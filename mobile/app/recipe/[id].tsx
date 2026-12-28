@@ -1,17 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DishArt } from '@/src/components/DishArt';
-import { Notice, Toast } from '@/src/components/parts';
+import { Notice, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Empty, IconButton, SectionRow, Stepper, T } from '@/src/components/ui';
 import type { IconName } from '@/src/components/ui';
+import { RECIPE_PHOTOS } from '@/src/content/photos';
 import { findIngredient, kidNotes, sameIngredient, scaleQuantity } from '@/src/engine';
 import type { KidNote, Menu, Prefs, Recipe } from '@/src/engine';
 import { dateKey, dayName, shortDate } from '@/src/lib/dates';
@@ -88,7 +90,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
   const notes = s.ready && s.prefs.kidAge ? kidNotes(recipe, s.prefs.kidAge) : [];
 
   const addMissing = () => {
-    missing.forEach(s.addExtra);
+    missing.forEach((name) => s.addExtra(name));
     setToast({ text: `${missing.length} eksik market listene eklendi.`, action: 'Listeyi aç', onAction: () => router.push('/market') });
   };
   const planFor = (day: string) => {
@@ -101,14 +103,22 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 }}>
-        <DishArt recipe={recipe} size={190} style={{ height: 268 + insets.top, paddingTop: insets.top }} />
+        <View style={{ height: 400 + insets.top }}>
+          <DishArt recipe={recipe} size={180} lift={110} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['rgba(22,14,10,0.35)', 'rgba(22,14,10,0)', 'rgba(22,14,10,0.9)']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+          <View style={styles.heroText}>
+            <T v="label" color="#F4CDB0">
+              {ROLE_LABEL[recipe.role]}
+            </T>
+            <T v="headline" color="#FFF8EC" accessibilityRole="header">
+              {recipe.title}
+            </T>
+            <T v="small" color="#F1E4D0">
+              {recipe.mins} dk{recipe.nutrition ? ` · porsiyonu ${kcalText(recipe.nutrition.kcal)}` : ''}
+            </T>
+          </View>
+        </View>
         <View style={styles.page}>
-          <T v="title" accessibilityRole="header">
-            {recipe.title}
-          </T>
-          <T muted style={{ marginTop: 6 }}>
-            {ROLE_LABEL[recipe.role]} · {recipe.mins} dk{recipe.nutrition ? ` · porsiyonu ${kcalText(recipe.nutrition.kcal)}` : ''}
-          </T>
           {recipe.draft ? (
             <T v="small" style={{ marginTop: 10, color: p.accentInk }}>
               Taslak tarif: henüz mutfakta denenmedi, miktar ve süreler değişebilir.
@@ -229,6 +239,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           <T v="small" muted style={{ marginTop: 6 }}>
             {recipe.safety.verified ? 'Alerjen bilgisi kaynakla doğrulandı. Yine de ürün etiketini oku.' : 'Alerjen bilgisi henüz doğrulanmadı. Alerjin ya da çölyak varsa bu tarifi güvenli sayma; her ürünün etiketini oku.'}
           </T>
+          <PhotoCredit id={recipe.id} />
         </View>
       </ScrollView>
 
@@ -244,6 +255,21 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
       <Sheet visible={planning} onClose={() => setPlanning(false)} title="Hangi akşama?">
         {planning ? <DayPicker recipe={recipe} plan={s.plan} onPick={planFor} /> : null}
       </Sheet>
+    </View>
+  );
+}
+
+/** Fotoğraf lisansı atıf ister: eser sahibi, lisans ve kaynak sayfa görünür. */
+function PhotoCredit({ id }: { id: string }) {
+  const photo = RECIPE_PHOTOS[id];
+  if (!photo) return null;
+  return (
+    <View style={{ marginTop: 28 }}>
+      <T v="tiny" muted>{`Fotoğraf: ${photo.title}, ${photo.author}. ${photo.license}. ${photo.changes}`}</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
+        <TextButton icon="open-outline" label="Kaynak" onPress={() => Linking.openURL(photo.pageUrl).catch(() => {})} />
+        {photo.licenseUrl ? <TextButton icon="open-outline" label="Lisans" onPress={() => Linking.openURL(photo.licenseUrl).catch(() => {})} /> : null}
+      </View>
     </View>
   );
 }
@@ -296,9 +322,10 @@ function Action({ icon, label, onPress, pressed: on, disabled }: { icon: IconNam
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 20, paddingTop: 24 },
+  page: { paddingHorizontal: 20, paddingTop: 8 },
+  heroText: { position: 'absolute', left: 20, right: 20, bottom: 18, gap: 6 },
   back: { position: 'absolute', alignSelf: 'center', width: '100%', maxWidth: 520, paddingHorizontal: 16 },
-  actions: { flexDirection: 'row', marginTop: 20, borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: 8 },
+  actions: { flexDirection: 'row', marginTop: 12, borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: 8 },
   action: { flex: 1, alignItems: 'center', gap: 4, minHeight: 64, paddingVertical: 8, paddingHorizontal: 4 },
   servings: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   ingredient: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 52, paddingVertical: 10 },

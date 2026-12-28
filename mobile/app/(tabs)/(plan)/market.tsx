@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AisleTitle, Collapse, Field, SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { AllergyWarning, menuRecipes } from '@/src/components/MenuCard';
+import { PlanHead } from '@/src/components/PlanHead';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
@@ -34,9 +35,7 @@ export default function Market() {
     <MarketList />
   ) : (
     <Screen>
-      <T v="title" accessibilityRole="header" style={{ marginBottom: 20 }}>
-        Market
-      </T>
+      <PlanHead current="market" />
       <Skeleton heights={[52, 60, 24, 60, 60, 60]} />
     </Screen>
   );
@@ -68,7 +67,7 @@ function MarketList() {
       .filter((extra) => !needed.has(extra.name))
       .map((extra) => {
         const item = optional.find((other) => canonical(other.name) === extra.name);
-        return { name: extra.name, amounts: item?.amounts ?? [], usedIn: item ? mealsOf(item) : '', extraId: extra.id };
+        return { name: extra.name, amounts: extra.note ? [extra.note] : item?.amounts ?? [], usedIn: item ? mealsOf(item) : '', extraId: extra.id };
       });
     const groups: { label: string; items: Line[] }[] = list.sections.map((section) => ({ label: section.label, items: section.items.map((item) => ({ name: item.name, amounts: item.amounts, usedIn: mealsOf(item) })) }));
     return {
@@ -110,12 +109,7 @@ function MarketList() {
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <Screen>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
-          <T v="title" accessibilityRole="header" style={{ flex: 1 }}>
-            Market
-          </T>
-          {done < lines.length ? <IconButton icon="share-outline" label="Listeyi paylaş" onPress={share} /> : null}
-        </View>
+        <PlanHead current="market" right={done < lines.length ? <IconButton icon="share-outline" label="Listeyi paylaş" onPress={share} /> : null} />
         <Segmented
           label="Hafta"
           value={week}

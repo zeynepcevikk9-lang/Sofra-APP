@@ -1,14 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, parseClock, sameIngredient, SHELVES } from '@/src/engine';
-import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, PantryItem, ParsedItem, Plan, Prefs, Price, StockState } from '@/src/engine';
+import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, NOTIFY_DEFAULTS, parseClock, readNotify, sameIngredient, SHELVES } from '@/src/engine';
+import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, NotifySettings, PantryItem, ParsedItem, Plan, Prefs, Price, StockState } from '@/src/engine';
 import { recipeById, RECIPES } from '@/src/lib/recipes';
 import { useHydrated } from '@/src/theme/tokens';
 
 export type CookLog = { id: string; recipeId: string; date: string; rating: 'iyi' | 'orta' | 'kotu'; minutes: number | null; note: string };
 export type ExtraItem = { id: string; name: string; note?: string }; // note: misafir sofrasından gelen miktar
 export type Gathering = { id: string; guests: number; time: string; style: GuestStyle; dishes: GuestDishes };
+
+export type Profile = { name: string; avatar: string };
 
 export type AppState = {
   onboarded: boolean;
@@ -24,6 +26,8 @@ export type AppState = {
   gatherings: Gathering[]; // kaydedilen misafir sofraları
   mealTimes: Record<string, string>; // Sofra Saati: gün → yemek saati
   prepDone: string[]; // işaretlenen akşamdan hazırlık işleri
+  notify: NotifySettings; // cihaza özel; buluta yedeklenmez
+  profile: Profile;
 };
 
 export const EMPTY_STATE: AppState = {
@@ -40,6 +44,8 @@ export const EMPTY_STATE: AppState = {
   gatherings: [],
   mealTimes: {},
   prepDone: [],
+  notify: NOTIFY_DEFAULTS,
+  profile: { name: '', avatar: '' },
 };
 
 const KEY = 'sofra.state.v2';
@@ -93,6 +99,8 @@ function readState(raw: unknown): AppState {
     ) as Record<string, Price>,
     mealTimes: Object.fromEntries(Object.entries(isObject(saved.mealTimes) ? saved.mealTimes : {}).filter(([day, time]) => DAY_KEY.test(day) && parseClock(time as string) !== null)) as Record<string, string>,
     prepDone: list(saved.prepDone).filter(text),
+    notify: readNotify(saved.notify),
+    profile: { name: text(saved.profile?.name) ? saved.profile.name.slice(0, NAME_MAX) : '', avatar: text(saved.profile?.avatar) ? saved.profile.avatar : '' },
     gatherings: list(saved.gatherings).flatMap((entry) => {
       if (!isObject(entry) || !text(entry.id)) return [];
       const dishes: GuestDishes = {};
@@ -152,6 +160,10 @@ type Store = AppState & {
   setPrice: (name: string, price: Price | null) => void;
   setMealTime: (day: string, time: string) => void;
   togglePrep: (id: string) => void;
+  setNotify: (patch: Partial<NotifySettings>) => void;
+  setProfile: (patch: Partial<Profile>) => void;
+  /** Bulut yedeğini yükler; bu cihazın bildirim ayarları kalır. */
+  replaceState: (raw: unknown) => void;
   resetAll: () => void;
 };
 
@@ -261,6 +273,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }),
     setMealTime: (day, time) => edit((s) => ({ mealTimes: { ...s.mealTimes, [day]: time } })),
     togglePrep: (id) => edit((s) => ({ prepDone: s.prepDone.includes(id) ? s.prepDone.filter((x) => x !== id) : [...s.prepDone, id].slice(-100) })),
+    setNotify: (patch) => edit((s) => ({ notify: { ...s.notify, ...patch } })),
+    setProfile: (patch) => edit((s) => ({ profile: { ...s.profile, ...patch } })),
+    replaceState: (raw) => setState((s) => ({ ...readState(raw), notify: s.notify })),
     resetAll: () => setState({ ...EMPTY_STATE }),
   };
 

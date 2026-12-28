@@ -125,3 +125,14 @@ export function prepActions(recipe: Recipe, pantry?: PantryItem[], people?: numb
 /** `due` işin yapılacağı akşam; `id` işaretleme anahtarı. */
 export type PrepTask = PrepAction & { id: string; mealDate: string; due: string };
 export function upcomingPrep(input: { recipes: Recipe[]; plan: Plan; pantry?: PantryItem[]; today: string; days?: number; people?: number }): PrepTask[];
+
+export type NotifySettings = { dinner: boolean; dinnerTime: string; prep: boolean; prepTime: string; timer: boolean; expiry: boolean };
+export const NOTIFY_DEFAULTS: NotifySettings;
+export const EXPIRY_TIME: string;
+export function readNotify(raw: unknown): NotifySettings;
+/** `at` yerel zamana göre epoch ms; `path` dokununca açılacak ekran. */
+export type PlannedNotification = { id: string; kind: 'dinner' | 'prep' | 'expiry' | 'timer'; at: number; title: string; body: string; path: string };
+export function notificationPlan(input: { settings: NotifySettings; recipes: Recipe[]; plan?: Plan; pantry?: PantryItem[]; people?: number; prepDone?: string[]; allergies?: Allergen[]; now?: Date; days?: number }): PlannedNotification[];
+export function timerNotification(timer: { id: string; recipeId: string; step: number; label: string; endsAt: number }, dish?: string, now?: number): PlannedNotification | null;
+export function hasUserData(state: object | null | undefined): boolean;
+export function backupAction(input: { local: object; remoteStamp: string | null; lastStamp: string | null }): 'upload' | 'restore' | 'none' | 'ask';

@@ -47,6 +47,7 @@ let failed = false;
 try {
   // İlk açılış soruları
   await page.goto(base);
+  await sees('Soframız hazırlanıyor'); // açılış animasyonu
   await tap('Başlayalım');
   await page.getByLabel('Kişi sayısı: artır').click();
   await tap('Devam', true);
@@ -97,6 +98,13 @@ try {
   await tap('İyi', true);
   await tap('Kaydet', true);
   await waitState((s) => s.cookLog[0]?.recipeId === 'recipe_karniyarik', 'mutfak defteri');
+
+  // Profil: ad kaydedilir; web'de bildirim ve (anahtarsız derlemede) Google girişi açılmaz
+  await page.goto(`${base}/profil`);
+  await page.getByLabel('Adın').fill('Ayşe');
+  await waitState((s) => s.profile.name === 'Ayşe', 'profil adı');
+  await sees(/Hatırlatmalar telefon uygulamasında çalışır/);
+  assert.equal(await page.getByText('Google ile giriş yap').count(), 0);
 
   // Alerji sonradan seçilirse planlanmış yemekte uyarı çıkar, yeni öneri yapılmaz
   await page.evaluate(() => {

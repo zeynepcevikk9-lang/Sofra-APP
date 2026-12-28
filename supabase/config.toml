@@ -1,0 +1,3 @@
+# Jeton, işlevin içinde auth.getUser ile doğrulanır (yeni anahtar türleriyle de çalışsın diye).
+[functions.delete-account]
+verify_jwt = false

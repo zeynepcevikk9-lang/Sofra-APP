@@ -9,6 +9,10 @@ import { DishRow } from '@/src/components/MenuCard';
 import { Collapse, Notice, SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
+import { AccountBlock } from '@/src/components/profile/AccountBlock';
+import { Block } from '@/src/components/profile/Block';
+import { NotificationBlock } from '@/src/components/profile/NotificationBlock';
+import { ProfileCard } from '@/src/components/profile/ProfileCard';
 import { Sheet } from '@/src/components/Sheet';
 import { BackLink, Button, Chip, SectionRow, Skeleton, Stepper, T } from '@/src/components/ui';
 import { findIngredient } from '@/src/engine';
@@ -18,6 +22,8 @@ import { suggestIngredients } from '@/src/lib/pantry';
 import { ALLERGEN_LABEL, capitalize, recipeById } from '@/src/lib/recipes';
 import { shareFeedback, shareText } from '@/src/lib/share';
 import { appScreenMetadata } from '@/src/seo/config';
+import { useAccount } from '@/src/state/account';
+import { useTimers } from '@/src/state/timers';
 import { EMPTY_STATE, useStore } from '@/src/state/store';
 import type { CookLog } from '@/src/state/store';
 import { ThemeContext } from '@/src/theme/ThemeContext';
@@ -75,6 +81,8 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
   const p = usePalette();
   const router = useRouter();
   const s = useStore();
+  const account = useAccount();
+  const timers = useTimers();
   const theme = useContext(ThemeContext);
   const [open, setOpen] = useState<'saved' | 'log' | 'about' | null>(null);
   const [disliked, setDisliked] = useState('');
@@ -100,6 +108,9 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
   const exportData = () => share(JSON.stringify(Object.fromEntries((Object.keys(EMPTY_STATE) as (keyof typeof EMPTY_STATE)[]).map((key) => [key, s[key]])), null, 2), 'Sofra verilerim');
   const deleteAll = async () => {
     setDeleting(false);
+    // Önce çıkış: boşalan cihaz buluttaki yedeğin üzerine yazmasın.
+    if (account.user) await account.signOut();
+    for (const timer of timers.timers) timers.remove(timer.id);
     s.resetAll();
     theme?.setPref('system');
     // Eski sürüm kaydı ve ekranların kendi küçük kayıtları da silinsin; ana kaydı mağaza boş olarak yazar.
@@ -112,6 +123,10 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
 
   return (
     <>
+      <ProfileCard />
+      <AccountBlock />
+
+      <SectionRow title="Mutfağım" />
       <Collapse title={`Kaydettiğim tarifler (${saved.length})`} open={open === 'saved'} onToggle={toggleOpen('saved')}>
         {saved.length ? saved.map((recipe) => <DishRow key={recipe.id} recipe={recipe} onPress={() => router.push(`/recipe/${recipe.id}`)} />) : <T muted>Bir tarifin sayfasındaki kalbe dokununca burada birikir.</T>}
       </Collapse>
@@ -143,8 +158,7 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
         <Ionicons name="chevron-forward" size={20} color={p.inkMuted} />
       </Pressable>
 
-      <SectionRow title="Ev halkı" />
-      <View style={{ gap: 20 }}>
+      <Block title="Ev halkı">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T>Sofrada kaç kişi?</T>
           <Stepper label="Kişi sayısı" value={prefs.people} min={1} max={12} onChange={(people) => s.setPrefs({ people })} />
@@ -154,10 +168,9 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
             <Chip key={item.label} label={item.label} selected={prefs.kidAge === item.value} onPress={() => s.setPrefs({ kidAge: item.value })} />
           ))}
         </Group>
-      </View>
+      </Block>
 
-      <SectionRow title="Yemek tercihleri" />
-      <View style={{ gap: 24 }}>
+      <Block title="Yemek tercihleri">
         <View style={{ gap: 10 }}>
           <T>Hafta içi ana yemek en çok ne kadar sürsün?</T>
           <Segmented label="Hafta içi süre" options={MINUTES} value={prefs.weekdayMinutes} onChange={(weekdayMinutes) => s.setPrefs({ weekdayMinutes })} />
@@ -189,7 +202,9 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
             </View>
           ) : null}
         </View>
-      </View>
+      </Block>
+
+      <NotificationBlock />
 
       <SectionRow title="Alerji" />
       <Notice icon="shield-outline" tone="warm" style={{ marginBottom: 14 }}>
@@ -206,7 +221,7 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
       <Segmented label="Tema" options={THEMES} value={theme?.pref ?? 'system'} onChange={(pref) => theme?.setPref(pref)} />
 
       <SectionRow title="Verilerin" />
-      <T muted>Yazdıkların yalnız bu cihazda durur; hesap ya da sunucu yok.</T>
+      <T muted>{account.user ? 'Yazdıkların bu cihazda durur ve hesabına yedeklenir.' : 'Yazdıkların yalnız bu cihazda durur.'}</T>
       <View style={{ marginTop: 6 }}>
         <TextButton icon="download-outline" label="Verilerimi metin olarak dışa aktar" onPress={exportData} />
         <TextButton icon="trash-outline" tone="danger" label="Her şeyi sil" onPress={() => setDeleting(true)} />
@@ -228,7 +243,7 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
 
       <Sheet visible={deleting} onClose={() => setDeleting(false)} title="Her şey silinsin mi?">
         <View style={{ gap: 12 }}>
-          <T>Dolabın, planın, listen, fiyatların, kaydettiğin tarifler ve mutfak defterin bu cihazdan silinir. Geri alınamaz.</T>
+          <T>Dolabın, planın, listen, fiyatların, kaydettiğin tarifler ve mutfak defterin bu cihazdan silinir. Geri alınamaz.{account.user ? ' Hesabından çıkış yapılır; buluttaki yedek silinmez, onu Hesap bölümünden silebilirsin.' : ''}</T>
           <Button label="Evet, hepsini sil" kind="accent" onPress={deleteAll} style={{ marginTop: 8 }} />
           <Button label="Vazgeç" kind="ghost" onPress={() => setDeleting(false)} />
         </View>

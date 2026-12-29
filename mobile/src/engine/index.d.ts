@@ -82,7 +82,7 @@ export type StoreTotal = { key: string; store: StoreKey; label: string; total: n
 export type StoreComparison = { count: number; stores: StoreTotal[]; common: { names: string[]; unsized: number; totals: { key: string; label: string; total: number; stale: number }[] } | null };
 export function compareStores(names: string[], prices: Prices, now?: Date): StoreComparison;
 /** Bilinmeyen fiyat 0 sayılmaz; kaç ürünün fiyatı bilindiği ayrıca döner. 45 günden eski fiyat 'stale'. */
-export function estimateBasket(names: string[], prices: Prices, now?: Date): { total: number; known: number; count: number; stale: string[] };
+export function estimateBasket(items: (string | { name: string; amounts?: string[] })[], prices: Prices, now?: Date): { total: number; known: number; count: number; single: number; stale: string[] };
 export type MarketLine = { name: string; aisle: string; amounts: string[]; planAmounts: string[]; edited: boolean; recipeIds: string[]; extraId?: string; pantryNote?: string };
 export function marketList(input: { list: ReturnType<typeof buildShoppingList>; other?: ReturnType<typeof buildShoppingList>; extras?: { id: string; name: string; note?: string }[]; checked?: string[]; amounts?: Record<string, string> }): { sections: { key: string; label: string; items: MarketLine[] }[]; have: ShoppingItem[] };
 export function suggestBuys(input: { pantry?: PantryItem[]; trips?: Trip[]; exclude?: string[]; limit?: number }): { low: string[]; frequent: string[]; recent: string[] };

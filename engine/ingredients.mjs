@@ -34,7 +34,7 @@ dereotu|🌿
 nane|🌿||taze nane,kuru nane
 fesleğen|🌿
 kabak|🥒||sakız kabağı
-bal kabağı|🎃||balkabağı
+bal kabağı|🍠||balkabağı
 salatalık|🥒||hıyar
 marul|🥬||kıvırcık,göbek marul,lettuce
 roka|🥬||arugula

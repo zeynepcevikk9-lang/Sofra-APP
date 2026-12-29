@@ -2,8 +2,8 @@
 /** Plandan market listesi ve yalnız kullanıcının girdiği fiyatlarla sepet tahmini. */
 import { formatAmount, parseAmount } from './amounts.js';
 import { AISLES, findIngredient, sameIngredient } from './ingredients.js';
-import { isStale, pricesFor, STORES } from './prices.js';
-import { isShort } from './units.js';
+import { isStale, pricesFor, STORES, packSize } from './prices.js';
+import { isShort, convertQty } from './units.js';
 
 const VOLUME_ML = { L: 1000,  'çay kaşığı': 5, 'tatlı kaşığı': 10, 'yemek kaşığı': 15, 'su bardağı': 200, ml: 1, litre: 1000 };
 const WEIGHT_G = { g: 1, kg: 1000 };
@@ -102,20 +102,39 @@ export function buildShoppingList({ recipes, plan, dateKeys, pantry = [], people
   };
 }
 
-/** Her ürün için en yeni fiyat (kayıtlar en yeni başta) bir paket sayılır. */
-export function estimateBasket(names, prices, now = new Date()) {
-  const unique = [...new Set(names)];
+/**
+ * En yeni fiyat bir paketin fiyatıdır. Paket boyu yazılmış ve listedeki miktar aynı ölçüdeyse gereken paket sayısıyla
+ * çarpılır ("1 kg" paket, 2 kg lazım → 2 paket); değilse bir paket sayılır. `items`: ad ya da { name, amounts }.
+ */
+export function estimateBasket(items, prices, now = new Date()) {
+  const unique = new Map(items.map((item) => (typeof item === 'string' ? [item, []] : [item.name, item.amounts ?? []])));
   let kurus = 0;
   let known = 0;
+  let single = 0; // bir paket sayılanlar
   const stale = [];
-  for (const name of unique) {
+  for (const [name, amounts] of unique) {
     const entry = pricesFor(prices, name)[0];
     if (!entry || !Number.isFinite(entry.price) || entry.price <= 0) continue;
     known += 1;
-    kurus += Math.round(entry.price * 100);
+    const packs = packsFor(entry.packText, amounts);
+    if (packs === null) single += 1;
+    kurus += Math.round(entry.price * 100) * (packs ?? 1);
     if (isStale(entry.date, now)) stale.push(name);
   }
-  return { total: kurus / 100, known, count: unique.length, stale };
+  return { total: kurus / 100, known, count: unique.size, single, stale };
+}
+
+function packsFor(packText, amounts) {
+  const pack = packSize(packText);
+  if (!pack || !amounts.length) return null;
+  let need = 0;
+  for (const text of amounts) {
+    const amount = parseAmount(text);
+    const value = amount && convertQty(amount.value, amount.unit, pack.unit);
+    if (value === null || value === undefined) return null;
+    need += value;
+  }
+  return Math.max(1, Math.ceil(need / pack.size - 1e-9));
 }
 
 /*

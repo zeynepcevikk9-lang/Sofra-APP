@@ -72,8 +72,8 @@ test('gerçek haftalarda hiçbir malzeme kaybolmaz ve parça ürünler bütün �
 test('sepet: bilinmeyen fiyat 0 sayılmaz, eski fiyat işaretlenir', () => {
   const price = (value, date) => ({ price: value, packText: '1 kg', store: 'Mahalle', date });
   const prices = { domates: price(40.1, '2026-12-20'), soğan: price(20.2, '2026-10-01'), süt: price(0, '2026-12-20'), un: price(NaN, '2026-12-20') };
-  assert.deepEqual(estimateBasket(['domates', 'soğan', 'süt', 'un', 'roka'], prices, now), { total: 60.3, known: 2, count: 5, stale: ['soğan'] });
-  assert.deepEqual(estimateBasket([], prices, now), { total: 0, known: 0, count: 0, stale: [] });
+  assert.deepEqual(estimateBasket(['domates', 'soğan', 'süt', 'un', 'roka'], prices, now), { total: 60.3, known: 2, count: 5, single: 2, stale: ['soğan'] });
+  assert.deepEqual(estimateBasket([], prices, now), { total: 0, known: 0, count: 0, single: 0, stale: [] });
   assert.deepEqual(estimateBasket(['domates'], { domates: price(10, 'bozuk') }, now).stale, ['domates']);
 });
 
@@ -120,4 +120,13 @@ test('birim seçenekleri ürüne göre gelir, seçili birim kaybolmaz', async ()
   assert.deepEqual(unitChoices('kıyma').slice(0, 2), ['g', 'kg']);
   assert.ok(!unitChoices('kıyma').includes('L'));
   assert.ok(unitChoices('kıyma', 'kutu').includes('kutu'));
+});
+
+test('tahmini tutar paket boyu ve miktarla hesaplanır, ölçü uymazsa bir paket', () => {
+  const price = (value, packText) => [{ store: 'bim', storeName: '', price: value, packText, date: '2026-12-25', source: 'user' }];
+  const prices = { domates: price(50, '1 kg'), süt: price(40, '1 L'), un: price(30, '') };
+  const items = [{ name: 'domates', amounts: ['1500 g', '500 g'] }, { name: 'süt', amounts: ['2 adet'] }, { name: 'un', amounts: ['3 kg'] }];
+  const basket = estimateBasket(items, prices, now);
+  assert.equal(basket.total, 170);
+  assert.equal(basket.single, 2);
 });

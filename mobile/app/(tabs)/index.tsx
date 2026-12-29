@@ -12,7 +12,9 @@ import { TextButton } from '@/src/components/parts';
 import { Sheet } from '@/src/components/Sheet';
 import { BackLink, Button, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
 import { type Menu, upcomingPrep } from '@/src/engine';
+import { RECIPE_PHOTOS } from '@/src/content/photos';
 import { dayName, shortDate } from '@/src/lib/dates';
+import { useOwnPhoto } from '@/src/lib/ownPhotos';
 import { kcalText } from '@/src/lib/recipes';
 import { suggestPictured } from '@/src/lib/suggest';
 import { useToday } from '@/src/lib/useToday';
@@ -101,6 +103,7 @@ function Content() {
     pick({ dishes: menu.dishes.filter((dish) => dish !== id) });
   };
 
+  const ownPhoto = useOwnPhoto(main?.id ?? '');
   const prep = useMemo(
     () => upcomingPrep({ recipes: s.recipes, plan: s.plan, pantry: s.pantry, today, people: s.prefs.people, peopleByDay: s.mealPeople }).filter((task) => task.due === today && !task.optional && !s.prepDone.includes(task.id)).length,
     [s.recipes, s.plan, s.pantry, today, s.prefs.people, s.mealPeople, s.prepDone],
@@ -121,7 +124,8 @@ function Content() {
       {menu && main ? (
         <View style={{ gap: 12, marginTop: -4 }}>
           <Pressable onPress={open} accessibilityRole="link" accessibilityLabel={`${saved ? 'Bu akşam' : 'Bu akşam için öneri'}: ${main.title}, ${meta}. Tarifi aç`} style={({ pressed }) => ({ gap: 8, opacity: pressed ? 0.85 : 1 })}>
-            <DishArt recipe={main} size={96} style={styles.art} />
+            {/* Fotoğraf yoksa büyük alanı emojiyle doldurma: küçük bir şerit yeter. */}
+            <DishArt recipe={main} size={RECIPE_PHOTOS[main.id] || ownPhoto ? 96 : 40} style={RECIPE_PHOTOS[main.id] || ownPhoto ? styles.art : styles.artBare} />
             <View>
               <T v="label" muted>
                 {saved ? 'Bu akşam' : 'Bu akşam için öneri'}
@@ -240,5 +244,6 @@ function NoSuggestion() {
 
 const styles = StyleSheet.create({
   art: { height: 168, borderRadius: radius.xl },
+  artBare: { width: '100%', height: 72, borderRadius: radius.lg },
   name: { fontFamily: font.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
 });

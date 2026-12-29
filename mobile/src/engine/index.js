@@ -12,6 +12,7 @@ export * from './notify.js';
 export * from './own.js';
 export * from './pantry.js';
 export * from './prep.js';
+export * from './prices.js';
 export * from './safety.js';
 export * from './schedule.js';
 export * from './shopping.js';

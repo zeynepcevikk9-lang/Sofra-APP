@@ -13,7 +13,7 @@ Kullanıcıya görünen her şey Türkçe. Dosya düzeni:
 - Tarifler pişirilip doğrulanana kadar "Taslak" görünür. `engine/safety.mjs`, `nutrition.mjs`, `recipe-source.mjs` kapıları gevşetilmez.
 - Alerji seçiliyse yalnızca doğrulanmış tarif önerilir (bugün: hiçbiri). "Sevmediklerim" alerji filtresi yerine geçmez; arayüz bunu açıkça söyler. Çölyak desteği yok.
 - Kalori yalnız `engine/data/nutrients.mjs` içindeki kaynaklı değerlerden hesaplanır, hep "~" ile yaklaşık gösterilir; eksikse "hesaplanamadı" denir, tahmin uydurulmaz.
-- Market fiyatı yalnız kullanıcının girdiği fiyattır. Canlı fiyat, "en ucuz market" iddiası ve site kazıma yok.
+- Market fiyatı yalnız kullanıcının girdiği fiyattır: ürün başına, market market (Migros, A101, ŞOK, BİM, File, diğer), tarihli (`engine/prices.mjs`). "X'te daha ucuz" yalnız bu kayıtlar karşılaştırılabildiğinde ve "senin fiyatın" diye söylenir. Canlı ya da örnek fiyat, "en ucuz market" iddiası ve site kazıma yok; dış siteye yalnız bağlantı verilir.
 - Dolapta olmayan ürün "yok" sayılmaz; miktar uydurulmaz.
 - Telifli siteden tarif/fotoğraf alınmaz. Fotoğraf yoksa `DishArt` yer tutucusu (açık ton + yemek emojisi) kullanılır; ana ekranlar fotoğraflı tarifi öne alır.
 - Web varsayılanı noindex; yalnız `mobile/src/seo/verified-ids.json` indekslenebilir.

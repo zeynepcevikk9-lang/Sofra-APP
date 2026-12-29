@@ -59,14 +59,35 @@ export type ShoppingItem = {
 };
 export type ShoppingSection = { key: string; label: string; emoji: string; items: ShoppingItem[] };
 export function buildShoppingList(input: { recipes: Recipe[]; plan: Plan; dateKeys: string[]; pantry: PantryItem[]; people: number; peopleByDay?: Record<string, number> }): { sections: ShoppingSection[]; maybeHave: ShoppingItem[]; staples: ShoppingItem[] };
-export type Price = { price: number; packText: string; store: string; date: string }; // kullanıcının kendi girdiği fiyat
+export type StoreKey = 'migros' | 'a101' | 'sok' | 'bim' | 'file' | 'diger';
+/** Kullanıcının kendi girdiği fiyat. `storeName` yalnız "diğer" için; 'feed' ileride izinli veri içindir. */
+export type Price = { price: number; packText: string; store: StoreKey; storeName: string; date: string; source: 'user' | 'feed' };
+export type Prices = Record<string, Price[]>; // ürün adı → market başına son kayıt, en yeni başta
+export const STORES: readonly { key: StoreKey; label: string; at: string }[];
+export const STALE_DAYS: number;
+export function storeOf(text: string): { store: StoreKey; storeName: string };
+export function priceKey(record: Pick<Price, 'store' | 'storeName'>): string;
+export function storeLabel(record: Pick<Price, 'store' | 'storeName'>): string;
+export function readPrices(raw: unknown): Prices;
+export function pricesFor(prices: Prices, name: string): Price[];
+export function recordPrice(prices: Prices, name: string, record: Price): Prices;
+export function removePrice(prices: Prices, name: string, key: string): Prices;
+export function priceAge(date: string, now?: Date): number;
+export function isStale(date: string, now?: Date): boolean;
+export function packSize(text: string): { unit: 'kg' | 'L' | 'adet'; size: number } | null;
+export function costFor(record: Price, base: Price): number | null;
+export type Cheaper = { record: Price; days: number; stale: boolean; unit: { name: 'kg' | 'L' | 'adet'; price: number } | null; sizeUnknown: boolean };
+export function cheaperAt(records: Price[] | undefined, now?: Date): Cheaper | null;
+export type StoreTotal = { key: string; store: StoreKey; label: string; total: number; known: number; stale: number };
+export type StoreComparison = { count: number; stores: StoreTotal[]; common: { names: string[]; totals: { key: string; label: string; total: number; stale: number }[] } | null };
+export function compareStores(names: string[], prices: Prices, now?: Date): StoreComparison;
 /** Bilinmeyen fiyat 0 sayılmaz; kaç ürünün fiyatı bilindiği ayrıca döner. 45 günden eski fiyat 'stale'. */
-export function estimateBasket(names: string[], prices: Record<string, Price>, now?: Date): { total: number; known: number; count: number; stale: string[] };
+export function estimateBasket(names: string[], prices: Prices, now?: Date): { total: number; known: number; count: number; stale: string[] };
 export type MarketLine = { name: string; aisle: string; amounts: string[]; planAmounts: string[]; edited: boolean; recipeIds: string[]; extraId?: string; pantryNote?: string };
 export function marketList(input: { list: ReturnType<typeof buildShoppingList>; other?: ReturnType<typeof buildShoppingList>; extras?: { id: string; name: string; note?: string }[]; checked?: string[]; amounts?: Record<string, string> }): { sections: { key: string; label: string; items: MarketLine[] }[]; have: ShoppingItem[] };
 export function suggestBuys(input: { pantry?: PantryItem[]; trips?: Trip[]; exclude?: string[]; limit?: number }): { low: string[]; frequent: string[]; recent: string[] };
-export type Trip = { id: string; date: string; items: { name: string; amount: string; price?: number }[]; total: number; known: number };
-export function makeTrip(input: { id: string; date: string; items: { name: string; amount?: string }[]; prices?: Record<string, Price>; now?: Date }): Trip;
+export type Trip = { id: string; date: string; items: { name: string; amount: string; price?: number }[]; total: number; known: number; store?: StoreKey };
+export function makeTrip(input: { id: string; date: string; items: { name: string; amount?: string; price?: number }[]; prices?: Prices; store?: StoreKey }): Trip;
 export function readTrips(raw: unknown): Trip[];
 export function readAmounts(raw: unknown): Record<string, string>;
 export function readBudget(raw: unknown): number;

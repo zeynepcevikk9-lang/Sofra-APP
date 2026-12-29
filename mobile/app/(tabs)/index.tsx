@@ -8,6 +8,7 @@ import { Banner } from '@/src/components/Banner';
 import { CuisineRail } from '@/src/components/CuisineRail';
 import { DishArt, hasPhoto, photoFirst } from '@/src/components/DishArt';
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
+import { MarketCard } from '@/src/components/market/MarketCard';
 import { AddDish, appendDish, backToMenu, MealControls, mealModeOf, UsedFromPantry } from '@/src/components/Meal';
 import { ExpiryReminder } from '@/src/components/pantry/Expiry';
 import { PantryHub } from '@/src/components/pantry/PantryHub';
@@ -123,6 +124,7 @@ function Content() {
       <View style={{ paddingHorizontal: 20 }}>
         <ExpiryReminder />
         <Entries />
+        <MarketCard />
 
         {menu && main ? (
           <View style={{ gap: 10 }}>
@@ -454,8 +456,8 @@ function WeekTeaser({ today }: { today: string }) {
 
 const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  entry: { flex: 1, minHeight: 96, borderRadius: 20, padding: 10, justifyContent: 'space-between', gap: 8 },
-  entryLabel: { fontFamily: font.bold, fontSize: 14, lineHeight: 17 },
+  entry: { flex: 1, minHeight: 96, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 8, justifyContent: 'space-between', gap: 8 },
+  entryLabel: { fontFamily: font.bold, fontSize: 13, lineHeight: 17 },
   tonight: { borderRadius: 26, borderWidth: 1, overflow: 'hidden' },
   tonightText: { position: 'absolute', left: 16, right: 16, bottom: 12, gap: 2 },
   tonightTitle: { fontFamily: font.displayBold, fontSize: 28, lineHeight: 33, letterSpacing: -0.6 },

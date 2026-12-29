@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AISLES, buildShoppingList, estimateBasket, parseAmount, suggestWeek } from '../index.mjs';
+import { AISLES, buildShoppingList, estimateBasket, makeTrip, marketList, parseAmount, readAmounts, readBudget, readTrips, spentOn, suggestBuys, suggestWeek } from '../index.mjs';
 import { days, PREFS, RECIPES, stock } from './helpers.mjs';
 
 const now = new Date(2026, 11, 28, 12);
@@ -74,4 +74,42 @@ test('sepet: bilinmeyen fiyat 0 sayılmaz, eski fiyat işaretlenir', () => {
   assert.deepEqual(estimateBasket(['domates', 'soğan', 'süt', 'un', 'roka'], prices, now), { total: 60.3, known: 2, count: 5, stale: ['soğan'] });
   assert.deepEqual(estimateBasket([], prices, now), { total: 0, known: 0, count: 0, stale: [] });
   assert.deepEqual(estimateBasket(['domates'], { domates: price(10, 'bozuk') }, now).stale, ['domates']);
+});
+
+const planList = () => list({ d1: { dishes: ['a', 'b'] } });
+
+test('market listesi: elle eklenen reyonuna girer, miktar yalnız kullanıcıdan değişir', () => {
+  const { sections, have } = marketList({ list: planList(), extras: [{ id: 'x', name: 'ekmek' }, { id: 'y', name: 'zeytinyağı' }], checked: ['pil'], amounts: { patates: '3 kg' } });
+  const lines = sections.flatMap((section) => section.items);
+  const patates = lines.find((line) => line.name === 'patates');
+  assert.deepEqual(patates.amounts, ['3 kg']);
+  assert.deepEqual(patates.planAmounts, ['4 adet', '2,5 kg']);
+  assert.equal(patates.extraId, undefined);
+  assert.equal(lines.find((line) => line.name === 'ekmek').extraId, 'x');
+  assert.deepEqual(lines.find((line) => line.name === 'ekmek').amounts, []);
+  assert.equal(sections.find((section) => section.items.some((line) => line.name === 'ekmek')).key, lines.find((line) => line.name === 'ekmek').aisle);
+  assert.ok(!have.some((item) => item.name === 'zeytinyağı'));
+  assert.deepEqual(sections.at(-1).items.map((line) => line.name), ['pil']);
+});
+
+test('hızlı ekleme: azalan, sık ve son alınan; listedekiler ve tekrarlar yok', () => {
+  const trip = (id, date, ...names) => ({ id, date, items: names.map((name) => ({ name, amount: '' })), total: 0, known: 0 });
+  const result = suggestBuys({
+    pantry: [stock('süt', { state: 'finished' }), stock('yumurta', { state: 'available' })],
+    trips: [trip('1', '2026-12-01', 'ekmek', 'süt', 'limon'), trip('2', '2026-12-20', 'ekmek', 'domates', 'soğan')],
+    exclude: ['soğan'],
+  });
+  assert.deepEqual(result, { low: ['süt'], frequent: ['ekmek'], recent: ['domates', 'limon'] });
+});
+
+test('alışveriş kaydı: tutar yalnız yazılan fiyattan, bozuk kayıt atılır', () => {
+  const trip = makeTrip({ id: 't', date: '2026-12-28', items: [{ name: 'süt', amount: '1 litre' }, { name: 'ekmek' }], prices: { süt: { price: 42.5, date: '2026-12-28' } }, now });
+  assert.equal(trip.total, 42.5);
+  assert.equal(trip.known, 1);
+  assert.equal(trip.items[1].price, undefined);
+  assert.deepEqual(readTrips([trip, null, { id: 'z', date: 'dün', items: [] }, { id: 'q', date: '2026-01-01', items: [null] }]), [trip]);
+  assert.equal(readTrips(Array.from({ length: 40 }, () => trip)).length, 30);
+  assert.equal(spentOn([trip, { ...trip, date: '2026-01-01' }], ['2026-12-28']), 42.5);
+  assert.deepEqual(readAmounts({ süt: ' 2 litre ', un: 5 }), { süt: '2 litre' });
+  assert.deepEqual([readBudget(1500), readBudget(-1), readBudget('5')], [1500, 0, 0]);
 });

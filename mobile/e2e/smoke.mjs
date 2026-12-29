@@ -70,13 +70,27 @@ try {
   const name = (await first.getAttribute('aria-label')).split(',')[0].toLocaleLowerCase('tr-TR');
   await first.click();
   await waitState((s) => s.checked.includes(name), 'işaretleme');
+  await tap(/Alışverişi bitir/);
   await tap(/ürünü dolaba koy/);
-  await waitState((s) => s.checked.length === 0 && s.pantry.some((item) => item.name === name), 'dolaba koyma');
+  await waitState((s) => s.checked.length === 0 && s.pantry.some((item) => item.name === name) && s.trips.length === 1, 'dolaba koyma');
+  await tap('Geri al');
+  await waitState((s) => s.checked.includes(name) && s.trips.length === 0, 'geri alma');
+
+  // Alışveriş modu: işaretle, bitir
+  await tap('Alışverişe başla');
+  const next = page.getByRole('checkbox', { checked: false }).filter({ visible: true }).first();
+  const other = (await next.getAttribute('aria-label')).split(',')[0].toLocaleLowerCase('tr-TR');
+  await next.click();
+  await waitState((s) => s.checked.includes(other), 'mağazada işaretleme');
+  await tap(/Alışverişi bitir/);
+  await tap(/ürünü dolaba koy/);
+  await waitState((s) => s.checked.length === 0 && s.trips[0]?.items.length === 2, 'mağazada bitirme');
+  await tap('Listeye dön');
 
   // Fiyat girme (virgüllü)
-  await page.getByLabel(/fiyat ve market araması/).first().click();
+  await page.getByLabel(/miktar ve fiyatı düzenle/).filter({ visible: true }).first().click();
   await page.getByLabel('Ödediğin (TL)').fill('42,5');
-  await tap('Fiyatı kaydet');
+  await tap('Kaydet', true);
   await sees('Senin fiyatlarına göre tahmini 42,50 TL');
 
   // Dolap notu; yeniden yükleyince kalır

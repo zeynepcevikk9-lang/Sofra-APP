@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, NOTIFY_DEFAULTS, parseClock, readNotify, ownToRecipe, readOwnRecipe, readOwnRecipes, sameIngredient, SHELVES } from '@/src/engine';
-import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, NotifySettings, OwnRecipe, PantryItem, ParsedItem, Plan, Prefs, Price, Recipe, StockState } from '@/src/engine';
+import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, NOTIFY_DEFAULTS, parseClock, readNotify, makeTrip, ownToRecipe, readAmounts, readBudget, readTrips, readOwnRecipe, readOwnRecipes, sameIngredient, SHELVES } from '@/src/engine';
+import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, NotifySettings, OwnRecipe, PantryItem, ParsedItem, Plan, Prefs, Price, Recipe, StockState, Trip } from '@/src/engine';
+import { todayKey } from '@/src/lib/dates';
 import { RECIPES, setOwnRecipes } from '@/src/lib/recipes';
 import { useHydrated } from '@/src/theme/tokens';
 
@@ -26,6 +27,9 @@ export type AppState = {
   checked: string[]; // market listesinde alınanlar (malzeme adı)
   extras: ExtraItem[]; // listeye elle eklenenler
   prices: Record<string, Price>;
+  listAmounts: Record<string, string>; // markette elle değiştirilen miktar (ürün adı → yazı)
+  trips: Trip[]; // biten alışverişler, en yeni başta
+  budget: number; // haftalık market bütçesi (TL); 0 = yok
   gatherings: Gathering[]; // kaydedilen misafir sofraları
   mealTimes: Record<string, string>; // Sofra Saati: gün → yemek saati
   mealPeople: Record<string, number>; // yalnız o akşamın kişi sayısı; yoksa prefs.people
@@ -50,6 +54,9 @@ export const EMPTY_STATE: AppState = {
   checked: [],
   extras: [],
   prices: {},
+  listAmounts: {},
+  trips: [],
+  budget: 0,
   gatherings: [],
   mealTimes: {},
   mealPeople: {},
@@ -117,6 +124,9 @@ function readState(raw: unknown): AppState {
     prices: Object.fromEntries(
       Object.entries(isObject(saved.prices) ? saved.prices : {}).filter(([, price]: [string, any]) => Number.isFinite(price?.price) && price.price > 0 && text(price?.date)),
     ) as Record<string, Price>,
+    listAmounts: readAmounts(saved.listAmounts),
+    trips: readTrips(saved.trips),
+    budget: readBudget(saved.budget),
     mealTimes: Object.fromEntries(Object.entries(isObject(saved.mealTimes) ? saved.mealTimes : {}).filter(([day, time]) => DAY_KEY.test(day) && parseClock(time as string) !== null)) as Record<string, string>,
     mealPeople: Object.fromEntries(Object.entries(isObject(saved.mealPeople) ? saved.mealPeople : {}).filter(([day, n]) => DAY_KEY.test(day) && Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 12)) as Record<string, number>,
     mealMode: Object.fromEntries(Object.entries(isObject(saved.mealMode) ? saved.mealMode : {}).filter(([day, mode]) => DAY_KEY.test(day) && (mode === 'tek' || mode === 'menu'))) as Record<string, MealMode>,
@@ -159,6 +169,8 @@ export function migrateV1(old: any): AppState {
   });
 }
 
+export type ShoppingSnapshot = Pick<AppState, 'pantry' | 'extras' | 'checked' | 'listAmounts' | 'trips'>;
+
 type Store = AppState & {
   /** Cihazdaki veri okunana kadar false. Kişisel içerik ancak true iken çizilir (statik HTML ile uyuşsun diye). */
   ready: boolean;
@@ -186,8 +198,11 @@ type Store = AppState & {
   toggleSaved: (id: string) => void;
   addCookLog: (entry: Omit<CookLog, 'id'>) => void;
   toggleChecked: (name: string) => void;
-  /** İşaretlenenleri dolaba "var" olarak ekler, işaretleri ve alınan ek ürünleri temizler. */
-  moveCheckedToPantry: () => void;
+  /** Alışverişi bitirir: işaretlenenler dolaba "var" olarak girer, geçmişe yazılır. Dönen kayıt "Geri al" içindir. */
+  finishShopping: (items: { name: string; amount: string }[], expiries: Record<string, string>) => ShoppingSnapshot;
+  restoreShopping: (snapshot: ShoppingSnapshot) => void;
+  setListAmount: (name: string, amount: string) => void;
+  setBudget: (budget: number) => void;
   /** "Geri al" için dolabı ya da elle eklenenleri önceki haline döndürür. */
   restorePantry: (pantry: PantryItem[]) => void;
   restoreExtras: (extras: ExtraItem[]) => void;
@@ -337,12 +352,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toggleSaved: (id) => edit((s) => ({ saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [id, ...s.saved] })),
     addCookLog: (entry) => edit((s) => ({ cookLog: [{ ...entry, id: uid() }, ...s.cookLog] })),
     toggleChecked: (name) => edit((s) => ({ checked: s.checked.includes(name) ? s.checked.filter((x) => x !== name) : [...s.checked, name] })),
-    moveCheckedToPantry: () =>
+    finishShopping: (items, expiries) => {
+      const before: ShoppingSnapshot = { pantry: state.pantry, extras: state.extras, checked: state.checked, listAmounts: state.listAmounts, trips: state.trips };
+      const names = items.map((item) => item.name);
+      if (!names.length) return before;
+      const id = uid();
       edit((s) => ({
-        pantry: s.checked.reduce((pantry, name) => upsert(pantry, name, { state: 'available' }), s.pantry),
-        extras: s.extras.filter((extra) => !s.checked.includes(extra.name)),
-        checked: [],
-      })),
+        // Yeni alınan ürüne eski paketin miktarı ve tarihi kalmasın; miktar yalnız kullanıcı yazdıysa gelir.
+        pantry: names.reduce((pantry, name) => upsert(pantry, name, { state: 'available', quantity: s.listAmounts[name] ?? '', expiry: expiries[name] ?? '' }), s.pantry),
+        extras: s.extras.filter((extra) => !names.includes(extra.name)),
+        checked: s.checked.filter((name) => !names.includes(name)),
+        listAmounts: Object.fromEntries(Object.entries(s.listAmounts).filter(([name]) => !names.includes(name))),
+        trips: readTrips([makeTrip({ id, date: todayKey(), items, prices: s.prices }), ...s.trips]),
+      }));
+      return before;
+    },
+    restoreShopping: (snapshot) => edit(() => ({ ...snapshot })),
+    setListAmount: (name, amount) =>
+      edit((s) => {
+        const listAmounts = { ...s.listAmounts };
+        if (amount.trim()) listAmounts[name] = amount.trim().slice(0, NAME_MAX);
+        else delete listAmounts[name];
+        return { listAmounts };
+      }),
+    setBudget: (budget) => edit(() => ({ budget: readBudget(budget) })),
     restorePantry: (pantry) => edit(() => ({ pantry })),
     restoreExtras: (extras) => edit(() => ({ extras })),
     saveGathering: (entry) => edit((s) => ({ gatherings: [{ ...entry, id: uid() }, ...s.gatherings].slice(0, 20) })),
@@ -355,7 +388,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (old) return note ? { extras: s.extras.map((extra) => (extra === old ? { ...extra, note } : extra)) } : {};
         return { extras: [...s.extras, { id: uid(), name: clean, ...(note ? { note } : null) }] };
       }),
-    removeExtra: (id) => edit((s) => ({ extras: s.extras.filter((extra) => extra.id !== id) })),
+    removeExtra: (id) =>
+      edit((s) => {
+        const listAmounts = { ...s.listAmounts };
+        delete listAmounts[s.extras.find((extra) => extra.id === id)?.name ?? ''];
+        return { extras: s.extras.filter((extra) => extra.id !== id), listAmounts };
+      }),
     setPrice: (name, price) =>
       edit((s) => {
         const prices = { ...s.prices };

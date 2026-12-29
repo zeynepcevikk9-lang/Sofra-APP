@@ -21,11 +21,6 @@ export const RecipeCard = memo(function RecipeCard({ recipe, showKcal, saved, no
     <Pressable onPress={() => router.push(`/recipe/${recipe.id}`)} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => [styles.card, { opacity: pressed ? 0.8 : 1 }]}>
       <View>
         <DishArt recipe={recipe} size={120} style={styles.art} />
-        {recipe.draft ? (
-          <View style={[styles.tag, { backgroundColor: p.surface }]}>
-            <T style={[styles.tagText, { color: p.inkMuted }]}>Taslak</T>
-          </View>
-        ) : null}
         {saved ? (
           <View style={[styles.heart, { backgroundColor: p.surface }]}>
             <Ionicons name="heart" size={15} color={p.accentInk} />
@@ -36,7 +31,7 @@ export const RecipeCard = memo(function RecipeCard({ recipe, showKcal, saved, no
         {recipe.title}
       </T>
       <T style={[styles.meta, { color: p.inkMuted }]}>
-        {recipe.mins} dk{kcal ? ` · ${kcal}` : ''}
+        {recipe.mins} dk{kcal ? ` · ${kcal}` : ''}{recipe.draft ? ' · Taslak' : ''}
       </T>
       {note ? <T style={[styles.meta, { color: p.brand, fontFamily: font.semi }]}>{note}</T> : null}
     </Pressable>
@@ -45,9 +40,7 @@ export const RecipeCard = memo(function RecipeCard({ recipe, showKcal, saved, no
 
 const styles = StyleSheet.create({
   card: { flex: 1 },
-  art: { height: 180, borderRadius: radius.lg },
-  tag: { position: 'absolute', left: 8, bottom: 8, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-  tagText: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
+  art: { height: 164, borderRadius: radius.lg },
   heart: { position: 'absolute', right: 8, top: 8, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: font.semi, fontSize: 15, lineHeight: 20, marginTop: 8 },
   meta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, marginTop: 2 },

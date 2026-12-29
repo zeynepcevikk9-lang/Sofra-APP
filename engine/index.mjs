@@ -14,6 +14,7 @@ export * from './nutrition.mjs';
 export * from './own.mjs';
 export * from './pantry.mjs';
 export * from './prep.mjs';
+export * from './prices.mjs';
 export * from './recipe-source.mjs';
 export * from './safety.mjs';
 export * from './schedule.mjs';

@@ -11,6 +11,7 @@ import { PrepCard } from '@/src/components/PrepCard';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
 import { SofraSaati } from '@/src/components/SofraSaati';
+import { TextButton } from '@/src/components/parts';
 import { BackLink, Button, IconButton, Skeleton, T } from '@/src/components/ui';
 import { menuNutrition, suggestWeek } from '@/src/engine';
 import { dayName, dayShort, fromKey, shortDate, weekKeys } from '@/src/lib/dates';
@@ -19,7 +20,7 @@ import { suggestPictured } from '@/src/lib/suggest';
 import { useToday } from '@/src/lib/useToday';
 import { appScreenMetadata } from '@/src/seo/config';
 import { MealMode, useStore } from '@/src/state/store';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, radius, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Haftam', 'Haftanın akşam menülerini tek dokunuşla kur, dilediğini değiştir.');
@@ -51,6 +52,8 @@ function Content() {
   const ahead = days.filter((day) => day >= today); // geçmiş günler hiçbir zaman otomatik doldurulmaz
   const empty = ahead.filter((day) => !s.plan[day]);
   const planned = days.length - days.filter((day) => !s.plan[day]).length;
+  const tonight = s.plan[today];
+  const cooked = !!tonight && s.cookLog.some((log) => log.date === today && tonight.dishes.includes(log.recipeId));
 
   const move = (step: number) => {
     setOffset((n) => n + step);
@@ -86,35 +89,35 @@ function Content() {
         <IconButton icon="chevron-forward" label="Sonraki hafta" onPress={() => move(1)} />
       </View>
 
-      {ahead.length ? (
-        <View style={{ marginBottom: 12, gap: 10 }}>
-          {empty.length ? <Button label={empty.length === ahead.length ? 'Haftamı kur' : 'Boş günleri doldur'} onPress={() => fill(empty)} /> : null}
-          {notice ? (
-            <T v="small" color={p.ink} accessibilityLiveRegion="polite">
-              {notice}
-            </T>
-          ) : null}
-        </View>
-      ) : null}
-
-      {offset === 0 ? (
-        <View style={{ marginBottom: 12 }}>
-          <PrepCard today={today} />
-        </View>
-      ) : null}
-
       <View>
         {days.map((day, i) => (
           <DayRow key={day} day={day} today={today} first={i === 0} onPress={() => setOpenDay(day)} />
         ))}
       </View>
 
-      {planned > 0 ? (
-        <View style={{ marginTop: 24, gap: 10 }}>
-          {ahead.length && offset <= 1 ? <Button label="Haftanın market listesi" icon="basket-outline" kind={empty.length ? 'soft' : 'primary'} onPress={() => router.push({ pathname: '/market', params: { hafta: String(offset) } })} /> : null}
-          {ahead.some((day) => s.plan[day]) ? <Button label="Baştan kur" icon="refresh" kind="ghost" onPress={() => setConfirm(true)} /> : null}
+      <View style={{ marginTop: 16, gap: 8 }}>
+        {ahead.length && empty.length ? <Button label={empty.length === ahead.length ? 'Haftamı kur' : 'Boş günleri doldur'} onPress={() => fill(empty)} /> : null}
+        {notice ? (
+          <T v="small" color={p.ink} accessibilityLiveRegion="polite">
+            {notice}
+          </T>
+        ) : null}
+        {planned > 0 && ahead.length && offset <= 1 ? <Button label="Haftanın market listesi" icon="basket-outline" kind="soft" onPress={() => router.push({ pathname: '/market', params: { hafta: String(offset) } })} /> : null}
+        {ahead.some((day) => s.plan[day]) ? <TextButton label="Baştan kur" icon="refresh" onPress={() => setConfirm(true)} style={{ alignSelf: 'center' }} /> : null}
+      </View>
+
+      {offset === 0 ? (
+        <View style={{ marginTop: 24, gap: 12 }}>
+          {tonight && !cooked ? <SofraSaati day={today} today={today} menu={tonight} collapsed /> : null}
+          <PrepCard today={today} />
         </View>
       ) : null}
+
+      <Pressable onPress={() => router.push('/misafir')} accessibilityRole="link" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, marginTop: 24, borderTopWidth: 1, borderBottomWidth: 1, borderColor: p.line, opacity: pressed ? 0.6 : 1 })}>
+        <Ionicons name="people-outline" size={22} color={p.ink} />
+        <T style={{ flex: 1, fontFamily: font.semi }}>Misafir sofrası</T>
+        <Ionicons name="chevron-forward" size={18} color={p.inkMuted} />
+      </Pressable>
 
       <DaySheet key={openDay ?? 'kapali'} day={openDay} today={today} onClose={() => setOpenDay(null)} />
 
@@ -151,16 +154,16 @@ function DayRow({ day, today, first, onPress }: { day: string; today: string; fi
       accessibilityRole="button"
       accessibilityLabel={`${isToday ? 'Bugün, ' : ''}${dayName(day)} ${shortDate(day)}: ${main ? `${main.title}${sideText ? `, yanında ${sideText}` : ''}, ${meta}` : 'boş'}`}
       accessibilityHint={main ? 'Menüyü açar' : 'Yemek eklemek için açar'}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: p.line, opacity: pressed ? 0.6 : 1 })}>
-      <View style={{ width: 48, height: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.brand : 'transparent' }}>
-        <T v="tiny" color={isToday ? p.brandInk : p.inkMuted}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 8, borderTopWidth: first ? 0 : 1, borderTopColor: p.line, opacity: pressed ? 0.6 : 1 })}>
+      <View style={{ width: 48, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.brandSoft : 'transparent' }}>
+        <T v="tiny" color={isToday ? p.brand : p.inkMuted}>
           {dayShort(day)}
         </T>
-        <T v="h3" color={isToday ? p.brandInk : past ? p.inkMuted : p.ink}>
+        <T v="h3" color={isToday ? p.brand : past ? p.inkMuted : p.ink}>
           {fromKey(day).getDate()}
         </T>
       </View>
-      {main ? <DishArt recipe={main} size={56} style={{ width: 56, height: 56, borderRadius: 14, opacity: past ? 0.55 : 1 }} /> : null}
+      {main ? <DishArt recipe={main} size={56} style={{ width: 56, height: 56, borderRadius: radius.md, opacity: past ? 0.55 : 1 }} /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         {main ? (
           <>

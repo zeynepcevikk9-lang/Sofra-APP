@@ -41,7 +41,7 @@ export function ProfileCard() {
             placeholderTextColor={p.inkMuted}
             accessibilityLabel="Adın"
             maxLength={30}
-            style={{ minHeight: 48, fontFamily: font.bold, fontSize: 19, color: p.ink, borderBottomWidth: 1, borderColor: p.line, outlineStyle: 'none' as never }}
+            style={{ minHeight: 48, fontFamily: font.bold, fontSize: 18, color: p.ink, borderBottomWidth: 1, borderColor: p.line, outlineStyle: 'none' as never }}
           />
         </View>
       </View>
@@ -68,7 +68,9 @@ export function ProfileCard() {
           [prefs.people, 'kişilik sofra'],
           [saved.length, 'kayıtlı tarif'],
           [cookLog.length, 'pişirme'],
-        ].map(([value, label]) => (
+        ]
+          .filter(([value]) => value)
+          .map(([value, label]) => (
           <View key={label} style={{ flex: 1, alignItems: 'center' }}>
             <T v="h2">{value}</T>
             <T v="tiny" muted>

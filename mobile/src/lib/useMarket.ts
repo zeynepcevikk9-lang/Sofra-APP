@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { buildShoppingList, estimateBasket, marketList } from '@/src/engine';
+import { buildShoppingList, compareStores, estimateBasket, marketList } from '@/src/engine';
 import { marketDays } from '@/src/lib/market';
 import { useStore } from '@/src/state/store';
 
@@ -30,6 +30,7 @@ export function useMarket(week: Week) {
     left,
     done: lines.length - left.length,
     basket: estimateBasket(lines.map((line) => line.name), s.prices),
+    stores: compareStores(lines.map((line) => line.name), s.prices),
     days: marketDays(week).filter((day) => s.plan[day]?.dishes.length),
   };
 }

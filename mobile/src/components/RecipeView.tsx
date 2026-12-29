@@ -101,7 +101,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
           </T>
           {recipe.draft ? (
             <T v="small" style={{ marginTop: 8, color: p.accentInk }}>
-              Taslak tarif: henüz mutfakta denenmedi, miktar ve süreler değişebilir.
+              Taslak tarif: henüz mutfakta denenmedi.
             </T>
           ) : null}
 
@@ -182,6 +182,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
               <T v="small" muted style={{ marginTop: 12 }}>
                 {KID_LABEL[s.prefs.kidAge]} için genel bilgidir, tıbbi tavsiye değildir.
               </T>
+              <TextButton icon="happy-outline" label="Miniklerin sofrası" onPress={() => router.push('/cocuk')} />
             </>
           ) : null}
 

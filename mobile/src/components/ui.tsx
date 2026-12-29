@@ -7,16 +7,17 @@ import { font, radius, usePalette } from '@/src/theme/tokens';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 type Variant = 'headline' | 'title' | 'h2' | 'h3' | 'body' | 'small' | 'tiny' | 'label' | 'num';
+// Ölçek: 28 Fraunces başlık · 18 kalın bölüm · 15 metin · 13 bilgi · 12 en küçük.
 const sizes: Record<Variant, TextStyle> = {
-  headline: { fontFamily: font.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
+  headline: { fontFamily: font.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
   title: { fontFamily: font.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
-  h2: { fontFamily: font.bold, fontSize: 19, lineHeight: 25, letterSpacing: -0.3 },
-  h3: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, letterSpacing: -0.1 },
-  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 24 },
-  small: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  h2: { fontFamily: font.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
+  h3: { fontFamily: font.bold, fontSize: 15, lineHeight: 20 },
+  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 22 },
+  small: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
   tiny: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
   label: { fontFamily: font.semi, fontSize: 13, lineHeight: 18 },
-  num: { fontFamily: font.bold, fontSize: 32, lineHeight: 38, letterSpacing: -1 },
+  num: { fontFamily: font.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
 };
 const LEVEL: Partial<Record<Variant, number>> = { headline: 1, title: 1, h2: 2, h3: 3 };
 
@@ -92,8 +93,8 @@ export function Chip({
   tone?: 'neutral' | 'ok' | 'warn' | 'clay';
 }) {
   const p = usePalette();
-  const bg = selected ? p.brand : tone === 'ok' ? p.brandSoft : tone === 'warn' ? p.accentSoft : tone === 'clay' ? p.accentInk : p.surface;
-  const fg = selected ? p.brandInk : tone === 'ok' ? p.brandDark : tone === 'warn' ? p.accentInk : tone === 'clay' ? p.brandInk : p.chipText;
+  const bg = selected ? p.brandSoft : tone === 'ok' ? p.brandSoft : tone === 'warn' ? p.accentSoft : tone === 'clay' ? p.accentInk : p.surface;
+  const fg = selected ? p.brand : tone === 'ok' ? p.brandDark : tone === 'warn' ? p.accentInk : tone === 'clay' ? p.brandInk : p.chipText;
   const border = selected ? p.brand : tone === 'warn' ? p.accentSoft : p.chipBorder;
   const body = (
     <View style={[styles.chip, onPress && styles.chipTap, { backgroundColor: bg, borderColor: border }]}>
@@ -103,7 +104,7 @@ export function Chip({
         </View>
       ) : null}
       {icon ? <Ionicons name={icon} size={onPress ? 17 : 14} color={fg} style={{ marginRight: 6 }} /> : null}
-      <Text style={{ fontFamily: font.semi, fontSize: onPress ? 14 : 13, color: fg }}>{label}</Text>
+      <Text style={{ fontFamily: font.semi, fontSize: 13, color: fg }}>{label}</Text>
     </View>
   );
   return onPress ? (
@@ -138,7 +139,7 @@ export function WhiteButton({ label, onPress, style }: { label: string; onPress?
   const p = usePalette();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ backgroundColor: p.surface, borderColor: p.chipBorder, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', opacity: pressed ? 0.85 : 1 }, style]}>
-      <Text style={{ fontFamily: font.bold, fontSize: 14, color: p.chipText }}>{label}</Text>
+      <Text style={{ fontFamily: font.bold, fontSize: 13, color: p.chipText }}>{label}</Text>
     </Pressable>
   );
 }
@@ -197,7 +198,7 @@ export function Skeleton({ heights = [220, 24, 64, 64] }: { heights?: number[] }
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel="Yükleniyor" style={{ gap: 16 }}>
       {heights.map((height, i) => (
-        <View key={i} style={{ height, width: height < 40 ? '60%' : '100%', borderRadius: height < 40 ? 8 : radius.xl, backgroundColor: p.surfaceAlt }} />
+        <View key={i} style={{ height, width: height < 40 ? '60%' : '100%', borderRadius: height < 40 ? radius.sm : radius.xl, backgroundColor: p.surfaceAlt }} />
       ))}
     </View>
   );
@@ -206,13 +207,13 @@ export function Skeleton({ heights = [220, 24, 64, 64] }: { heights?: number[] }
 export function SectionRow({ title, right, onRight }: { title: string; right?: string; onRight?: () => void }) {
   const p = usePalette();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 32, marginBottom: 8, gap: 12, minHeight: 44 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24, marginBottom: 8, gap: 12, minHeight: 44 }}>
       <T v="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>
         {title}
       </T>
       {right ? (
         <Pressable onPress={onRight} accessibilityRole="button" style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' }}>
-          <Text style={{ fontFamily: font.bold, fontSize: 14, color: p.brand }}>{right}</Text>
+          <Text style={{ fontFamily: font.bold, fontSize: 13, color: p.brand }}>{right}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -247,7 +248,7 @@ export function SearchRow({ value, onChange, placeholder, onSubmit, onMic, label
         />
       </View>
       {onMic ? (
-        <Pressable onPress={onMic} accessibilityRole="button" accessibilityLabel="Dolabıma not al" style={{ minWidth: 49, borderRadius: 15, backgroundColor: p.brand, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={onMic} accessibilityRole="button" accessibilityLabel="Dolabıma not al" style={{ minWidth: 49, borderRadius: radius.md, backgroundColor: p.brand, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="mic-outline" size={20} color={p.brandInk} />
         </Pressable>
       ) : null}

@@ -1,18 +1,17 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { Emoji, EmojiBadge } from '@/src/components/Emoji';
+import { Emoji } from '@/src/components/Emoji';
 import { Button, T } from '@/src/components/ui';
 import { ingredientEmoji } from '@/src/lib/emoji';
-import { formatPrice, pricedNote } from '@/src/lib/market';
+import { formatPrice } from '@/src/lib/market';
 import { capitalize } from '@/src/lib/recipes';
 import { useDefaultWeek, useMarket } from '@/src/lib/useMarket';
-import { font, radius, usePalette } from '@/src/theme/tokens';
+import { radius, usePalette } from '@/src/theme/tokens';
 
-const SHOWN = 3;
+const SHOWN = 2;
 
-/** Ana sayfanın market kartı: ne kaldı, kaça, listeye ya da alışverişe tek dokunuş. */
+/** Ana sayfanın market kartı: kaç ürün kaldı, ilk ikisi, senin fiyatlarınla tutar. */
 export function MarketCard() {
   const p = usePalette();
   const router = useRouter();
@@ -21,47 +20,41 @@ export function MarketCard() {
   const names = left.slice(0, SHOWN).map((line) => capitalize(line.name)).join(', ');
   const rest = left.length - SHOWN;
   const title = left.length ? `${left.length} ürün alınacak` : lines.length ? 'Hepsi sepette' : 'Listen boş';
+  const total = basket.known ? `Tahmini ${formatPrice(basket.total)} TL · ${basket.known}/${basket.count} ürünün fiyatı yazılı` : '';
   return (
-    <View style={{ marginTop: 20 }}>
-      <View style={{ gap: 12, padding: 14, borderRadius: radius.xl, borderWidth: 1, borderColor: p.tint.leaf.line, backgroundColor: p.tint.leaf.bg }}>
-        <Pressable onPress={() => router.push({ pathname: '/market', params: { hafta: String(week) } })} accessibilityRole="button" accessibilityLabel={`Market listesi: ${title}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
-          <EmojiBadge emoji="🛒" size={44} bg={p.surface} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="h3" accessibilityRole="header">{`${week ? 'Market (gelecek hafta)' : 'Market'} · ${title}`}</T>
-            {left.length ? null : (
-              <T v="small" muted numberOfLines={1}>
-                {lines.length ? 'Bitirince aldıkların dolaba girer.' : 'Plandan ya da elle ürün ekle.'}
-              </T>
-            )}
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={p.inkMuted} />
-        </Pressable>
+    <View style={{ gap: 12, padding: 16, borderRadius: radius.xl, borderWidth: 1, borderColor: p.line }}>
+      <Pressable
+        onPress={() => router.push({ pathname: '/market', params: { hafta: String(week) } })}
+        accessibilityRole="link"
+        accessibilityLabel={[`${week ? 'Market, gelecek hafta' : 'Market'}: ${title}`, names, rest > 0 ? `ve ${rest} ürün daha` : '', total].filter(Boolean).join(', ')}
+        style={({ pressed }) => ({ gap: 12, minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+          <T v="h2" accessibilityRole="header">
+            {week ? 'Gelecek hafta market' : 'Market'}
+          </T>
+          <T v="small" muted>
+            {title}
+          </T>
+        </View>
         {left.length ? (
-          <View accessible accessibilityLabel={`${names}${rest > 0 ? ` ve ${rest} ürün daha` : ''}`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          <View style={{ flexDirection: 'row', gap: 16 }}>
             {left.slice(0, SHOWN).map((line) => (
-              <View key={line.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: p.surface }}>
-                <Emoji size={15}>{ingredientEmoji(line.name)}</Emoji>
-                <T v="label">{capitalize(line.name)}</T>
+              <View key={line.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
+                <Emoji size={22}>{ingredientEmoji(line.name)}</Emoji>
+                <T v="label" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {capitalize(line.name)}
+                </T>
               </View>
             ))}
-            {rest > 0 ? (
-              <View style={{ justifyContent: 'center', paddingHorizontal: 4 }}>
-                <T v="label">+{rest}</T>
-              </View>
-            ) : null}
           </View>
         ) : null}
-        {basket.known ? (
-          <T v="small" style={{ fontFamily: font.semi }}>
-            {`Tahmini ${formatPrice(basket.total)} TL · ${pricedNote(basket.known, basket.count)}`}
-          </T>
-        ) : null}
-        {lines.length ? (
-          <Button label="Alışverişe başla" onPress={() => router.push({ pathname: '/alisveris', params: { hafta: String(week) } })} />
-        ) : (
-          <Button label="Haftamı kur" onPress={() => router.push('/hafta')} />
-        )}
-      </View>
+        {total ? <T v="small" muted>{total}</T> : null}
+      </Pressable>
+      <Button
+        kind="soft"
+        label={lines.length ? 'Alışverişe başla' : 'Haftamı kur'}
+        onPress={() => (lines.length ? router.push({ pathname: '/alisveris', params: { hafta: String(week) } }) : router.push('/hafta'))}
+      />
     </View>
   );
 }

@@ -17,7 +17,12 @@ const firstValue = (unit) => (unit === 'g' || unit === 'ml' ? 500 : 1);
 
 /** "1,5 L", "2kg", "yarım kilo" → { value, unit }; sayı ya da birim anlaşılmıyorsa null. */
 export function parseQty(text) {
-  const clean = String(text ?? '').trim().toLocaleLowerCase('tr-TR').replace(/^yar[ıi]m(?=\s)/, '0,5');
+  const clean = String(text ?? '')
+    .trim()
+    .toLocaleLowerCase('tr-TR')
+    .replace(/^yar[ıi]m(?=\s)/, '0,5')
+    // "1.000 g" bin gramdır; gram ve mililitrede nokta binlik ayırıcıdır.
+    .replace(/^([1-9]\d{0,2})\.(\d{3})(?=\s*(?:g|gr|gram|ml)\.?$)/, '$1$2');
   const match = clean.match(/^(?:(\d+)\/(\d+)|(\d+(?:[.,]\d+)?))\s*([a-zçğıöşü]+)\.?$/);
   if (!match) return null;
   const value = match[1] ? Number(match[1]) / Number(match[2]) : Number(match[3].replace(',', '.'));

@@ -6,22 +6,22 @@ import { CookResults, PantryMenu } from '@/src/components/pantry/CookResults';
 import { DatePrompt } from '@/src/components/pantry/Expiry';
 import { ItemSheet, STATE_LABEL } from '@/src/components/pantry/ItemSheet';
 import { QuickAdd } from '@/src/components/pantry/QuickAdd';
-import { ReadyRail, useReady } from '@/src/components/pantry/ReadyRail';
+import { DishRow } from '@/src/components/MenuCard';
 import { RescueStrip, Shelves } from '@/src/components/pantry/Shelves';
 import { SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { QtyEditor } from '@/src/components/QtyEditor';
 import { Sheet } from '@/src/components/Sheet';
-import { Button, Card, Chip, IconButton, ScreenHead, SectionRow, Skeleton, T } from '@/src/components/ui';
+import { Button, Card, Chip, IconButton, ScreenHead, Skeleton, T } from '@/src/components/ui';
 import { cookIdeas, findIngredient, rescueIdeas } from '@/src/engine';
-import type { PantryItem } from '@/src/engine';
+import type { PantryItem, Rescue } from '@/src/engine';
 import { COMMON, readNote, suggestIngredients } from '@/src/lib/pantry';
 import { capitalize } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useSpeech } from '@/src/lib/speech';
 import { useStore } from '@/src/state/store';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, radius, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Dolabım', 'Evdeki malzemeleri kaydet; öneriler sana göre şekillensin.');
@@ -61,6 +61,7 @@ function PantryList() {
   const [dating, setDating] = useState<string | null>(null); // tarihi sorulan yeni ürün
   const [picking, setPicking] = useState(false);
   const [counting, setCounting] = useState<string | null>(null); // kutudan yalnız miktarı değiştirilen
+  const [saving, setSaving] = useState<Rescue | null>(null); // uyarı şeridinden seçilen ürün
   const [picked, setPicked] = useState<string[]>([]);
   const [toast, setToast] = useState<ToastState>(null);
   const hideToast = useCallback(() => setToast(null), []);
@@ -73,7 +74,6 @@ function PantryList() {
   const chosen = useMemo(() => picked.filter((name) => s.pantry.some((item) => item.name === name && item.state !== 'finished')), [picked, s.pantry]);
   const ideas = useMemo(() => cookIdeas(context, chosen), [context, chosen]);
   const empty = !s.pantry.length;
-  const cookable = useReady(context);
 
   // Hızlı ekleme listesi ekrana gelince sabitlenir; dokundukça ürünler yer değiştirip yanlış dokunuşa yol açmasın.
   const names = useRef<string[]>([]);
@@ -152,7 +152,7 @@ function PantryList() {
           <View style={{ flex: 1 }}>
             <SearchField icon="add" value={text} onChangeText={setText} placeholder={speech.listening ? 'Dinliyorum…' : 'Ne aldın, ne bitti?'} returnKeyType="done" submitBehavior="submit" onSubmitEditing={() => (note ? confirmNote() : add(text))} />
           </View>
-          {speech.available ? <IconButton icon={speech.listening ? 'stop' : 'mic'} label={speech.listening ? 'Dinlemeyi durdur' : 'Sesle not al'} tone="soft" onPress={speech.toggle} style={{ width: 52, height: 52, borderRadius: 18 }} /> : null}
+          {speech.available ? <IconButton icon={speech.listening ? 'stop' : 'mic'} label={speech.listening ? 'Dinlemeyi durdur' : 'Sesle not al'} tone="soft" onPress={speech.toggle} style={{ width: 52, height: 52, borderRadius: radius.md }} /> : null}
         </View>
         {speech.listening ? (
           <T v="small" muted style={{ marginTop: 6 }}>
@@ -200,9 +200,9 @@ function PantryList() {
                 </View>
               </View>
             ) : null}
-            {quick.names.length ? (
+            {quick.grid && quick.names.length ? (
               <View style={{ marginTop: 12 }}>
-                <QuickAdd names={quick.names.slice(0, quick.grid ? 16 : undefined)} wrap={quick.grid} onToggle={toggleQuick} />
+                <QuickAdd names={quick.names.slice(0, 16)} wrap onToggle={toggleQuick} />
               </View>
             ) : null}
           </>
@@ -220,32 +220,24 @@ function PantryList() {
           </T>
         ) : null}
 
-        {rescue.length ? (
-          <>
-            <SectionRow title="Önce bunu kullan" />
-            <RescueStrip list={rescue} onItem={open} onRecipe={goRecipe} />
-          </>
-        ) : null}
-
-        {!empty && view === 'shelves' && !picking && cookable.list.length ? (
-          <>
-            <SectionRow title={cookable.list.some((idea) => !idea.missing.length) ? 'Şimdi pişirebilirsin' : 'Az eksikle pişer'} right="Tümü" onRight={() => setView('cook')} />
-            <ReadyRail list={cookable.list} />
-          </>
-        ) : null}
+        {rescue.length && !text ? <RescueStrip list={rescue} onPick={setSaving} /> : null}
 
         {!empty ? (
-          <View style={{ marginTop: 24 }}>
+          <View style={{ marginTop: 16 }}>
             <Segmented label="Görünüm" options={VIEWS} value={view} onChange={(next) => (setView(next), setPicking(false))} />
             {view === 'shelves' ? (
               <>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 6 }}>
-                  <T v="small" muted style={{ flex: 1 }}>
-                    {picking ? 'Kullanmak istediklerine dokun.' : 'Ürüne ya da miktarına dokun.'}
-                  </T>
-                  <TextButton icon={picking ? 'close' : 'checkmark-done'} label={picking ? 'Vazgeç' : 'Malzeme seç'} onPress={() => (setPicking(!picking), setPicked([]))} />
-                </View>
+                <View style={{ height: 12 }} />
                 <Shelves pantry={s.pantry} picking={picking} picked={chosen} onPress={tap} onQuantity={count} />
+                <TextButton icon={picking ? 'close' : 'checkmark-done'} label={picking ? 'Vazgeç' : 'Malzeme seç, ne pişer bak'} onPress={() => (setPicking(!picking), setPicked([]))} style={{ marginTop: 8 }} />
+                {quick.names.length && !picking ? (
+                  <View style={{ marginTop: 16, gap: 8 }}>
+                    <T v="h2" accessibilityRole="header">
+                      Hızlı ekle
+                    </T>
+                    <QuickAdd names={quick.names.slice(0, 12)} onToggle={toggleQuick} />
+                  </View>
+                ) : null}
               </>
             ) : (
               <>
@@ -271,6 +263,30 @@ function PantryList() {
         </View>
       ) : null}
       <Toast toast={toast} onHide={hideToast} />
+      <Sheet visible={!!saving} onClose={() => setSaving(null)} title={saving ? `${capitalize(saving.item.name)} ile` : ''}>
+        {saving ? (
+          <View style={{ gap: 8 }}>
+            {saving.recipes.map(({ recipe, missing }) => (
+              <DishRow
+                key={recipe.id}
+                recipe={recipe}
+                note={missing.length ? `Eksik: ${missing.slice(0, 3).join(', ')}` : 'Hepsi dolabında görünüyor'}
+                hint="Tarifi açar"
+                onPress={() => (setSaving(null), goRecipe(recipe.id))}
+              />
+            ))}
+            {!saving.recipes.length ? <T muted>{saving.kind === 'expired' ? 'Kullanmadan önce kontrol et. Tarihi geçen ürüne tarif önermiyoruz.' : 'Buna uyan tarif bulamadık.'}</T> : null}
+            <Button
+              label="Ürünü düzenle"
+              kind="soft"
+              onPress={() => {
+                setSaving(null);
+                open(saving.item);
+              }}
+            />
+          </View>
+        ) : null}
+      </Sheet>
       <Sheet visible={!!counted} onClose={close} title={counted ? `${capitalize(counted.name)}: ne kadar?` : ''} footer={<Button label="Tamam" onPress={close} />}>
         {counted ? <QtyEditor key={counted.id} name={counted.name} value={counted.quantity} onChange={(quantity) => s.updatePantry(counted.id, { quantity })} /> : null}
       </Sheet>

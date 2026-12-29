@@ -6,15 +6,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { FinishSheet } from '@/src/components/market/FinishSheet';
 import { ItemSheet } from '@/src/components/market/ItemSheet';
 import { AisleHead, ProgressBar } from '@/src/components/market/parts';
+import { StoreCompare } from '@/src/components/market/StoreCompare';
 import { AllergyWarning, menuRecipes } from '@/src/components/MenuCard';
 import { Collapse, Field, SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { Button, Chip, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
-import { buyLine, findIngredient, sameIngredient, spentOn, suggestBuys } from '@/src/engine';
-import type { MarketLine, ShoppingItem } from '@/src/engine';
+import { buyLine, cheaperAt, findIngredient, pricesFor, sameIngredient, spentOn, STORES, suggestBuys } from '@/src/engine';
+import type { MarketLine, Price, ShoppingItem } from '@/src/engine';
 import { shortDate, weekKeys } from '@/src/lib/dates';
-import { formatPrice, listAsText, openPriceComparison, parsePrice, pricedNote, shopHint } from '@/src/lib/market';
+import { cheaperText, formatPrice, listAsText, parsePrice, pricedNote, shopHint } from '@/src/lib/market';
 import { suggestIngredients } from '@/src/lib/pantry';
 import { capitalize, recipeById } from '@/src/lib/recipes';
 import { shareFeedback, shareText } from '@/src/lib/share';
@@ -63,7 +64,7 @@ function MarketList() {
   const { hafta } = useLocalSearchParams<{ hafta?: string }>();
   const fallback = useDefaultWeek();
   const week: Week = hafta === '1' ? 1 : hafta === '0' ? 0 : fallback;
-  const { sections, have, lines, left, done, basket, days } = useMarket(week);
+  const { sections, have, lines, left, done, basket, stores, days } = useMarket(week);
   const [typed, setTyped] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
@@ -120,7 +121,14 @@ function MarketList() {
               </T>
             </View>
           ) : null}
-          {lines.length ? <Button label="Alışverişe başla" icon="cart-outline" onPress={() => router.push({ pathname: '/alisveris', params: { hafta: String(week) } })} style={{ marginTop: 4 }} /> : null}
+          {stores.common ? (
+            // Karşılaştırmanın özeti listenin üstünde; ayrıntısı aşağıdaki "Marketlere göre"de.
+            <T v="small" style={{ fontFamily: font.semi }}>
+              Ortak {stores.common.names.length} üründe: {stores.common.totals.map((row) => `${row.label} ${formatPrice(row.total)} TL`).join(' · ')}
+              {stores.common.totals.some((row) => row.stale) ? ' (eski fiyat var)' : ''}
+            </T>
+          ) : null}
+          {lines.length ? <Button label="Alışverişe başla" icon="cart-outline" kind={s.checked.length ? 'soft' : 'primary'} onPress={() => router.push({ pathname: '/alisveris', params: { hafta: String(week) } })} style={{ marginTop: 4 }} /> : null}
         </View>
 
         <View style={{ marginTop: 14 }}>
@@ -165,7 +173,7 @@ function MarketList() {
             <AisleHead aisle={section.key} label={section.label} count={section.items.length} />
             <View>
               {section.items.map((line, i) => (
-                <Row key={line.name} line={line} first={!i} checked={s.checked.includes(line.name)} price={s.prices[line.name]?.price} onToggle={() => s.toggleChecked(line.name)} onDetails={() => setSelected(line.name)} />
+                <Row key={line.name} line={line} first={!i} checked={s.checked.includes(line.name)} records={pricesFor(s.prices, line.name)} onToggle={() => s.toggleChecked(line.name)} onDetails={() => setSelected(line.name)} />
               ))}
             </View>
           </View>
@@ -193,17 +201,11 @@ function MarketList() {
           </View>
         ) : null}
 
+        {lines.length ? <StoreCompare data={stores} /> : null}
+
         <Budget week={week} estimate={basket.total} />
         <History />
 
-        {lines.length ? (
-          <View style={{ marginTop: 16 }}>
-            <TextButton icon="open-outline" label="Güncel fiyatları marketfiyati.org.tr’de karşılaştır" onPress={openPriceComparison} />
-            <T v="small" muted>
-              Dış site. Sofra fiyat toplamaz, market ortaklığı yoktur.
-            </T>
-          </View>
-        ) : null}
       </Screen>
 
       {s.checked.length ? (
@@ -259,11 +261,14 @@ function Suggestions({ exclude, onAdd }: { exclude: string[]; onAdd: (name: stri
   ) : null;
 }
 
-function Row({ line, first, checked, price, onToggle, onDetails }: { line: MarketLine; first: boolean; checked: boolean; price?: number; onToggle: () => void; onDetails: () => void }) {
+function Row({ line, first, checked, records, onToggle, onDetails }: { line: MarketLine; first: boolean; checked: boolean; records: Price[]; onToggle: () => void; onDetails: () => void }) {
   const p = usePalette();
   const { buy, recipe } = buyLine(line);
   const measure = recipe && `${line.recipeIds.length ? 'tarifte' : 'sofrada'} ${recipe}`;
   const hint = line.edited ? '' : shopHint(line.name, line.amounts);
+  const price = records[0]?.price;
+  const found = cheaperAt(records);
+  const cheaper = found ? cheaperText(found) : '';
   const why = mealsOf(line.recipeIds) || (line.extraId ? 'Sen ekledin' : '');
   // Satırda ilk yemek ve kalanların sayısı; tamamı ürün ayrıntısında.
   const [firstMeal] = line.recipeIds.map((id) => recipeById(id)?.title).filter(Boolean);
@@ -275,17 +280,17 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
         <View style={[styles.box, { borderColor: checked ? p.brand : p.inkMuted, backgroundColor: checked ? p.brand : 'transparent' }]}>{checked ? <Ionicons name="checkmark" size={19} color={p.brandInk} /> : null}</View>
         <EmojiBadge emoji={ingredientEmoji(line.name)} size={40} bg={p.surfaceAlt} />
       </Pressable>
-      <Pressable onPress={onDetails} accessibilityRole="button" accessibilityLabel={`${capitalize(line.name)}: ${buy ? `${buy}, ` : ''}${price ? `${formatPrice(price)} TL, ` : ''}miktar ve fiyatı düzenle`} style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
+      <Pressable onPress={onDetails} accessibilityRole="button" accessibilityLabel={`${capitalize(line.name)}: ${buy ? `${buy}, ` : ''}${measure ? `${measure}, ` : ''}${price ? `${formatPrice(price)} TL, ` : ''}${cheaper ? `${cheaper}, ` : ''}miktar ve fiyatı düzenle`} style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={{ flex: 1 }}>
           <T style={{ fontFamily: font.semi, color: checked ? p.inkMuted : p.ink, textDecorationLine: checked ? 'line-through' : 'none' }}>{capitalize(line.name)}</T>
-          {measure && !checked ? (
-            <T v="small" color={p.ink}>
-              {measure}
-            </T>
-          ) : null}
           {line.pantryNote && !checked ? (
             <T v="small" color={p.accentInk}>
               {line.pantryNote}
+            </T>
+          ) : null}
+          {cheaper && !checked ? (
+            <T v="small" color={found?.stale ? p.accentInk : p.brand} style={{ fontFamily: font.semi }}>
+              {cheaper}
             </T>
           ) : null}
           {why && !checked ? (
@@ -306,14 +311,10 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
                 {buy}
               </T>
             </View>
-          ) : !checked ? (
-            <View style={[styles.qty, { borderWidth: 1, borderColor: p.chipBorder }]}>
-              <T v="tiny" muted>
-                Miktar seç
-              </T>
-            </View>
+          ) : !checked && (!price || cheaper) ? (
+            <Ionicons name="chevron-forward" size={18} color={p.inkMuted} />
           ) : null}
-          {price ? <T v="tiny" color={p.brand}>{`${formatPrice(price)} TL`}</T> : null}
+          {price && !(cheaper && !checked) ? <T v="tiny" color={p.brand}>{`${formatPrice(price)} TL`}</T> : null}
         </View>
       </Pressable>
     </View>
@@ -411,8 +412,8 @@ function History() {
       {trips.slice(0, 8).map((trip) => (
         <Collapse
           key={trip.id}
-          title={`${shortDate(trip.date)} · ${trip.items.length} ürün`}
-          note={trip.known ? `${formatPrice(trip.total)} TL (${trip.known} ürünün fiyatı yazılı)` : 'Fiyat yazılmamış'}
+          title={[shortDate(trip.date), STORES.find((store) => store.key === trip.store)?.label, `${trip.items.length} ürün`].filter(Boolean).join(' · ')}
+          note={trip.known ? `${formatPrice(trip.total)} TL (${trip.known} ürün, senin son fiyatlarınla)` : 'Fiyat yazılmamış'}
           open={open === trip.id}
           onToggle={() => setOpen(open === trip.id ? null : trip.id)}>
           {trip.items.map((item) => (

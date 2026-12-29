@@ -7,8 +7,7 @@ import { ProgressBar } from '@/src/components/market/parts';
 
 import { photoFirst } from '@/src/components/DishArt';
 import { DishRow, menuRecipes } from '@/src/components/MenuCard';
-import { Field, Notice, Segmented, TextButton } from '@/src/components/parts';
-import { PhotoCard, Rail } from '@/src/components/Rail';
+import { Collapse, Field, Notice, Segmented, TextButton } from '@/src/components/parts';
 import { Button, Chip, ScreenHead, SectionRow, Skeleton, SwitchRow, T } from '@/src/components/ui';
 import { allowedRecipes, menuNutrition } from '@/src/engine';
 import type { FitProfile, Recipe } from '@/src/engine';
@@ -16,7 +15,7 @@ import { dayName, todayKey, weekKeys } from '@/src/lib/dates';
 import { kcalText, recipeById } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, radius, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Fit', 'Yaklaşık günlük hedefin ve akşam yemeklerinin payı.');
@@ -49,7 +48,7 @@ export default function Fit() {
   const p = usePalette();
   const { ready } = useStore();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 }}>
       {ready ? (
         <FitBody />
       ) : (
@@ -75,7 +74,8 @@ function FitBody() {
   const underweight = !minor && fitTarget.ready && fit.goal === 'lose' && bmi < 18.5;
   const target = fitTarget.ready && !minor && !underweight ? fitTarget : null;
   const [editing, setEditing] = useState(false);
-  const [limit, setLimit] = useState(450);
+  const [limit, setLimit] = useState(0); // 0: hedefe göre öneri
+  const [week, setWeek] = useState(false);
   const filled = !!(fit.age && fit.heightCm && fit.weightKg);
 
   const dinner = s.plan[todayKey()];
@@ -86,34 +86,34 @@ function FitBody() {
 
   const allowed = useMemo(() => allowedRecipes(s.recipes, s.prefs), [s.recipes, s.prefs]);
   const protein = useMemo(() => suggestFor(allowed, minor || underweight ? 'balanced' : fit.goal), [allowed, minor, underweight, fit.goal]);
-  const under = photoFirst(allowed.filter((r) => (r.role === 'ana' || r.role === 'corba') && r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal <= limit).sort((a, b) => b.nutrition!.protein_g - a.nutrition!.protein_g), (r) => r.id, 4).slice(0, 10);
+  const limits = !minor && !underweight;
+  const cap = limits ? limit : 0;
+  const list = (cap ? photoFirst(allowed.filter((r) => (r.role === 'ana' || r.role === 'corba') && r.nutrition && r.nutrition.kcal > 0 && r.nutrition.kcal <= cap).sort((a, b) => b.nutrition!.protein_g - a.nutrition!.protein_g), (r) => r.id, 4) : protein).slice(0, 6);
 
   return (
     <>
       <View style={{ paddingHorizontal: 20, paddingTop: insets.top + 20 }}>
-        <ScreenHead title="Fit" sub="Akşam yemeğinin günündeki payı; günün tamamı değil." />
-        {known || target ? (
-          <View style={{ gap: 12 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-              <T v="num">{known ? `~${Math.round(known.total.kcal / 5) * 5}` : '–'}</T>
-              <T v="small" muted>
-                {known ? (known.complete ? 'kcal bu akşam' : 'kcal, en az') : tonight ? 'hesaplanamadı' : 'bu akşam plan yok'}
-              </T>
-            </View>
-            {share ? <ProgressBar label={`Akşam yemeği günlük hedefin yaklaşık yüzde ${Math.round(share * 100)} kadarı`} value={share} max={1} color={p.brand} track={p.surfaceAlt} /> : null}
-            {target ? (
-              <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: p.line, paddingVertical: 12 }}>
-                <Stat value={kcalText(target.targetKcal!).replace(' kcal', '')} label="günlük hedef, kcal" />
-                <Stat value={share ? `~%${Math.round(share * 100)}` : '–'} label="akşamın payı" />
-                <Stat value={known ? `~${Math.round(known.total.protein_g)} g` : '–'} label={`protein, hedef ~${target.proteinTargetG} g`} />
-              </View>
-            ) : known ? (
-              <T v="small" muted>{`Protein ~${Math.round(known.total.protein_g)} g`}</T>
-            ) : null}
+        <ScreenHead title="Fit" />
+        <View style={{ gap: 12, padding: 16, borderRadius: radius.xl, borderWidth: 1, borderColor: p.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+            {known ? <T v="num">{`~${Math.round(known.total.kcal / 5) * 5}`}</T> : null}
+            <T v="small" muted>
+              {known ? (known.complete ? 'kcal bu akşam, kişi başı' : 'kcal, en az') : tonight ? 'Bu akşam hesaplanamadı.' : 'Bu akşam plan yok.'}
+            </T>
           </View>
-        ) : (
-          <T muted>{tonight ? 'Bu akşam hesaplanamadı.' : 'Bu akşam plan yok.'}</T>
-        )}
+          {dishes.length ? <T v="h3">{dishes.map((dish) => dish.title).join(', ')}</T> : null}
+          {share ? <ProgressBar label={`Akşam yemeği günlük hedefin yaklaşık yüzde ${Math.round(share * 100)} kadarı`} value={share} max={1} color={p.brand} track={p.surfaceAlt} /> : null}
+          {target ? (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Stat value={kcalText(target.targetKcal!).replace(' kcal', '')} label="günlük hedef, kcal" />
+              <Stat value={share ? `~%${Math.round(share * 100)}` : '–'} label="akşamın payı" />
+              <Stat value={known ? `~${Math.round(known.total.protein_g)} g` : '–'} label={`protein, hedef ~${target.proteinTargetG} g`} />
+            </View>
+          ) : known ? (
+            <T v="small" muted>{`Protein ~${Math.round(known.total.protein_g)} g`}</T>
+          ) : null}
+          {dishes.length ? null : <TextButton icon="calendar-outline" label="Haftamı kur" onPress={() => router.push('/hafta')} />}
+        </View>
       </View>
 
       <View style={{ paddingHorizontal: 20 }}>
@@ -180,58 +180,35 @@ function FitBody() {
           <Button label={fitTarget.ready ? 'Bilgilerimi ve hedefimi değiştir' : 'Günlük hedefimi hesapla'} icon="create-outline" kind={fitTarget.ready ? 'soft' : 'primary'} onPress={() => setEditing(true)} style={{ marginTop: 16 }} />
         )}
 
-        <SectionRow title="Bu akşamın sofrası" />
-        {dishes.length ? (
-          dishes.map((dish) => <DishRow key={dish.id} recipe={dish} onPress={() => router.push(`/recipe/${dish.id}`)} />)
-        ) : (
-          <View>
-            <T muted>Bu akşam için plan yok.</T>
-            <TextButton icon="calendar-outline" label="Haftamı kur" onPress={() => router.push('/hafta')} />
-          </View>
-        )}
-
-        {protein.length ? (
+        {allowed.length ? (
           <>
-            <SectionRow title={minor || underweight || fit.goal === 'balanced' ? 'Dengeli ana yemekler' : 'Proteini yüksek'} />
-            <Rail>
-              {protein.map((recipe) => (
-                <PhotoCard key={recipe.id} recipe={recipe} width={164} meta={`~${Math.round(recipe.nutrition!.protein_g)} g protein${minor ? '' : ` · ${kcalText(recipe.nutrition!.kcal)}`}`} />
-              ))}
-            </Rail>
+            <SectionRow title="Akşam için" />
+            {limits ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                <Chip label={fit.goal === 'balanced' ? 'Dengeli' : 'Proteinli'} selected={!limit} onPress={() => setLimit(0)} />
+                {LIMITS.map((value) => (
+                  <Chip key={value} label={`≤${value}`} selected={limit === value} onPress={() => setLimit(value)} />
+                ))}
+              </View>
+            ) : null}
+            {list.map((recipe) => (
+              <DishRow key={recipe.id} recipe={recipe} note={`~${Math.round(recipe.nutrition!.protein_g)} g protein${minor ? '' : ` · ${kcalText(recipe.nutrition!.kcal)}`}${recipe.draft ? ' · Taslak' : ''}`} onPress={() => router.push(`/recipe/${recipe.id}`)} />
+            ))}
+            {!list.length ? <T muted>Bu sınırın altında hesaplanmış yemek yok.</T> : null}
           </>
         ) : s.prefs.allergies.length ? (
-          <Notice icon="shield-outline" style={{ marginTop: 32 }}>
+          <Notice icon="shield-outline" style={{ marginTop: 24 }}>
             Alerji seçtiğin için tarif önermiyoruz: alerjen bilgisi doğrulanmış tarifimiz henüz yok.
           </Notice>
         ) : null}
 
-        {!minor && !underweight && allowed.length ? (
-          <>
-            <SectionRow title={`~${limit} kcal ve altı`} />
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
-              {LIMITS.map((value) => (
-                <Chip key={value} label={`~${value}`} selected={limit === value} onPress={() => setLimit(value)} />
-              ))}
-            </View>
-            {under.length ? (
-              <Rail key={limit}>
-                {under.map((recipe) => (
-                  <PhotoCard key={recipe.id} recipe={recipe} width={164} meta={`${kcalText(recipe.nutrition!.kcal)} · ~${Math.round(recipe.nutrition!.protein_g)} g protein`} />
-                ))}
-              </Rail>
-            ) : (
-              <T muted>Bu sınırın altında hesaplanmış ana yemek ya da çorba yok.</T>
-            )}
-          </>
-        ) : null}
-        <T v="small" muted style={{ marginTop: 10 }}>
-          Bir porsiyon için, malzemelerden hesaplandı.
-        </T>
+        <View style={{ marginTop: 16 }}>
+          <Collapse title="Haftanın akşamları" open={week} onToggle={() => setWeek(!week)}>
+            <WeekBars />
+          </Collapse>
+        </View>
 
-        <SectionRow title="Haftanın akşamları" />
-        <WeekBars />
-
-        <View style={{ marginTop: 28, borderTopWidth: 1, borderTopColor: p.line, paddingTop: 8 }}>
+        <View style={{ borderTopWidth: 1, borderTopColor: p.line, paddingTop: 8 }}>
           <SwitchRow title="Kaloriyi her yerde göster" sub="Tarif kartlarında ve planında yaklaşık kalori yazar; önerilerde hedefin de gözetilir." value={s.prefs.fitOn} onChange={(fitOn) => s.setPrefs({ fitOn })} />
         </View>
       </View>
@@ -265,7 +242,7 @@ function suggestFor(recipes: Recipe[], goal: FitProfile['goal']): Recipe[] {
 function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 8 }}>
-      <T style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 19 }}>{label}</T>
+      <T style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 18 }}>{label}</T>
       {children}
     </View>
   );

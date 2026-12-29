@@ -35,7 +35,7 @@ export function Segmented<V extends string | number>({ options, value, onChange,
         const on = option.value === value;
         return (
           <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="radio" aria-checked={on} style={[styles.segment, on && { backgroundColor: p.surface, borderColor: p.line }]}>
-            <T style={{ fontFamily: font.semi, fontSize: 14, lineHeight: 19, textAlign: 'center', color: on ? p.ink : p.inkMuted }}>{option.label}</T>
+            <T style={{ fontFamily: font.semi, fontSize: 13, lineHeight: 18, textAlign: 'center', color: on ? p.ink : p.inkMuted }}>{option.label}</T>
           </Pressable>
         );
       })}
@@ -47,7 +47,7 @@ export function Field({ label, hint, style, ...input }: TextInputProps & { label
   const p = usePalette();
   return (
     <View style={[{ gap: 6 }, style as StyleProp<ViewStyle>]}>
-      {label ? <T style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 19 }}>{label}</T> : null}
+      {label ? <T style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 18 }}>{label}</T> : null}
       <TextInput
         accessibilityLabel={label ?? input.placeholder}
         placeholderTextColor={p.inkMuted}
@@ -97,7 +97,7 @@ export function Collapse({ title, note, open, onToggle, children }: { title: str
     <View style={{ borderTopWidth: 1, borderTopColor: p.line }}>
       <Pressable onPress={onToggle} accessibilityRole="button" aria-expanded={open} style={({ pressed }) => [styles.collapse, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={{ flex: 1 }}>
-          <T style={{ fontFamily: font.semi, fontSize: 16, lineHeight: 22 }}>{title}</T>
+          <T style={{ fontFamily: font.semi, fontSize: 15, lineHeight: 20 }}>{title}</T>
           {note ? <T style={[styles.note, { color: p.inkMuted }]}>{note}</T> : null}
         </View>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={p.inkMuted} />
@@ -140,13 +140,13 @@ export function Toast({ toast, onHide, bottom = 12 }: { toast: ToastState; onHid
 }
 
 const styles = StyleSheet.create({
-  note: { fontSize: 14, lineHeight: 20 },
+  note: { fontSize: 13, lineHeight: 18 },
   textButton: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, alignSelf: 'flex-start' },
   segment: { flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, paddingVertical: 4 },
   input: { height: 48, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 4, minHeight: 48, borderRadius: radius.lg, borderWidth: 1 },
   notice: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.lg },
-  noticeText: { fontSize: 14, lineHeight: 20 },
+  noticeText: { fontSize: 13, lineHeight: 18 },
   collapse: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 10 },
   toastBox: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 488, borderRadius: 16, paddingHorizontal: 18, minHeight: 50 },

@@ -1,7 +1,7 @@
 import { Linking } from 'react-native';
 
-import { buyLine } from '@/src/engine';
-import type { ShoppingItem } from '@/src/engine';
+import { buyLine, STORES } from '@/src/engine';
+import type { Cheaper, ShoppingItem } from '@/src/engine';
 import { capitalize } from '@/src/lib/recipes';
 import { todayKey, weekKeys } from '@/src/lib/dates';
 
@@ -26,6 +26,21 @@ export function parsePrice(text: string): number | null {
 export function formatPrice(value: number): string {
   const [whole, cents] = value.toFixed(2).split('.');
   return `${whole.replace(/\B(?=(\d{3})+$)/g, '.')}${cents === '00' ? '' : `,${cents}`}`;
+}
+
+export const ageText = (days: number) => (days <= 0 ? 'bugün' : days === 1 ? 'dün' : `${days} gün önce`);
+
+const UNIT_PRICE = { kg: 'kg’ı', L: 'litresi', adet: 'tanesi' };
+
+/** "BİM’de daha ucuz: 42 TL (senin fiyatın, 3 gün önce)". */
+export function cheaperText({ record, days, stale, oldOther, unit, sizeUnknown }: Cheaper): string {
+  const price = unit ? `${UNIT_PRICE[unit.name]} ${formatPrice(unit.price)} TL` : `${formatPrice(record.price)} TL`;
+  const where =
+    record.store === 'diger' && record.storeName
+      ? `Daha ucuz (${record.storeName})`
+      : `${STORES.find((store) => store.key === record.store)?.at} daha ucuz`;
+  const notes = ['senin fiyatın', ageText(days), stale ? 'eski olabilir' : oldOther ? 'diğer fiyat eski' : '', sizeUnknown ? 'paket boyu yazılmadı' : ''];
+  return `${where}: ${price} (${notes.filter(Boolean).join(', ')})`;
 }
 
 /** Sayının son okunuşuna göre iyelik eki: 9’u, 3’ü, 6’sı, 10’u. */

@@ -1,24 +1,21 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SearchField } from '@/src/components/parts';
-import { CuisineRail } from '@/src/components/CuisineRail';
+import { SearchField, TextButton } from '@/src/components/parts';
+import { Sheet } from '@/src/components/Sheet';
 import { CollectionBar } from '@/src/components/CollectionBar';
 import { hasPhoto } from '@/src/components/DishArt';
 import { RecipeCard } from '@/src/components/RecipeCard';
-import { PhotoCard, Rail } from '@/src/components/Rail';
-import { Emoji } from '@/src/components/Emoji';
 import { Button, Chip, Empty, IconButton, T } from '@/src/components/ui';
 import { allowedRecipes, cookFromPantry, searchRecipes } from '@/src/engine';
 import type { Recipe } from '@/src/engine';
-import { CUISINES, CuisineKey, inCuisine } from '@/src/lib/cuisine';
-import { ROLE_EMOJI } from '@/src/lib/emoji';
+import { CUISINES, CuisineKey, inCuisine, shownCuisines } from '@/src/lib/cuisine';
+import { CUISINE_EMOJI } from '@/src/lib/emoji';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
-import { font, usePalette } from '@/src/theme/tokens';
-import type { TintKey } from '@/src/theme/tokens';
+import { usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Tarifler', 'Ev yemekleri: ara, süreye ya da dolabına göre süz.');
@@ -43,18 +40,18 @@ const FILTERS = [
   { key: 'benim', label: 'Kendi tariflerim' },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]['key'];
-const ROLE_TINT: Record<RoleKey, TintKey> = { hepsi: 'leaf', ana: 'tomato', corba: 'cupboard', yan: 'fridge', salata: 'leaf', kahvalti: 'cupboard', tatli: 'freezer', icecek: 'fridge' };
 type Row = { recipe: Recipe; note?: string };
 
 export default function Recipes() {
   const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { ready, prefs, pantry, saved, menuContext, recipes, collections, recent } = useStore();
+  const { ready, prefs, pantry, saved, menuContext, recipes, collections } = useStore();
   const params = useLocalSearchParams<{ q?: string; filtre?: string; liste?: string; mutfak?: string }>();
   const [cuisine, setCuisine] = useState<CuisineKey | null>(null);
   const [listId, setListId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [filtering, setFiltering] = useState(false);
   const [role, setRole] = useState<RoleKey>('hepsi');
   const [filters, setFilters] = useState<FilterKey[]>([]);
 
@@ -109,54 +106,28 @@ export default function Recipes() {
     setCuisine(null);
   };
   const filtered = !!query.trim() || role !== 'hepsi' || filters.length > 0 || !!collection || !!cuisine;
-  const lately = recent.flatMap((id) => pool.find((recipe) => recipe.id === id) ?? []);
+
+  const chosen = filters.length + (cuisine ? 1 : 0) + (collection ? 1 : 0);
 
   const header = (
-    <View style={{ paddingBottom: 20 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+    <View style={{ paddingBottom: 16, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <T v="title" accessibilityRole="header" style={{ flex: 1 }}>
           Tarifler
         </T>
         <IconButton icon="add" tone="soft" label="Kendi tarifini ekle" onPress={() => router.push('/tarif-yaz')} />
       </View>
       <SearchField value={query} onChangeText={setQuery} placeholder="Yemek ya da malzeme ara" returnKeyType="search" />
-      <T v="h3" accessibilityRole="header" style={{ marginTop: 18, marginBottom: 8 }}>
-        Dünya mutfağı
-      </T>
-      <CuisineRail recipes={pool} selected={cuisine} onSelect={(key) => setCuisine(cuisine === key ? null : key)} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }} accessibilityRole="tablist">
-        {ROLES.map((item) => {
-          const on = item.key === role;
-          return (
-            <Pressable key={item.key} onPress={() => setRole(item.key)} accessibilityRole="tab" aria-selected={on} style={styles.tab}>
-              <View style={[styles.tile, { backgroundColor: p.tint[ROLE_TINT[item.key]].bg, borderColor: on ? p.brand : 'transparent' }]}>
-                <Emoji size={28}>{ROLE_EMOJI[item.key]}</Emoji>
-              </View>
-              <T v="tiny" style={{ fontFamily: on ? font.bold : font.medium, color: on ? p.brand : p.ink, marginTop: 4, textAlign: 'center' }}>{item.label}</T>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.bleed, { marginTop: 6 }]} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
-        {FILTERS.map((item) => (
-          <Chip key={item.key} label={item.label} selected={filters.includes(item.key)} onPress={() => toggle(item.key)} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+        <Chip icon="options-outline" label={chosen ? `Filtre · ${chosen}` : 'Filtre'} selected={chosen > 0} onPress={() => setFiltering(true)} />
+        {ROLES.map((item) => (
+          <Chip key={item.key} label={item.label} selected={item.key === role} onPress={() => setRole(item.key)} />
         ))}
       </ScrollView>
-      <CollectionBar selected={collection?.id ?? null} onSelect={setListId} />
-      {!filtered && lately.length ? (
-        <View style={{ marginTop: 20 }}>
-          <T v="h3" accessibilityRole="header" style={{ marginBottom: 10 }}>
-            Son baktıkların
-          </T>
-          <Rail>
-            {lately.map((recipe) => (
-              <PhotoCard key={recipe.id} recipe={recipe} />
-            ))}
-          </Rail>
-        </View>
-      ) : null}
+      {collection ? <CollectionBar selected={collection.id} onSelect={setListId} /> : null}
+      {role === 'tatli' ? <TextButton icon="ice-cream-outline" label="Tatlı türleri ve hafif tatlılar" onPress={() => router.push('/tatli')} /> : null}
       {rows.length ? (
-        <T style={{ fontSize: 14, lineHeight: 20, color: p.inkMuted, marginTop: 14 }}>
+        <T v="small" muted>
           {rows.length} tarif · “Taslak” olanlar henüz denenmedi.
         </T>
       ) : null}
@@ -202,7 +173,7 @@ export default function Recipes() {
           </View>
         )}
         extraData={saved}
-        columnWrapperStyle={{ marginHorizontal: -7, marginBottom: 24 }}
+        columnWrapperStyle={{ marginHorizontal: -7, marginBottom: 16 }}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         initialNumToRender={12}
@@ -213,12 +184,49 @@ export default function Recipes() {
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: 40 }}
       />
+      <Sheet visible={filtering} onClose={() => setFiltering(false)} title="Filtre" footer={<Button label={`${rows.length} tarifi göster`} onPress={() => setFiltering(false)} />}>
+        <View style={{ gap: 12 }}>
+          <View style={styles.wrap}>
+            {FILTERS.map((item) => (
+              <Chip key={item.key} label={item.label} selected={filters.includes(item.key)} onPress={() => toggle(item.key)} />
+            ))}
+          </View>
+          <T v="h3" accessibilityRole="header">
+            Dünya mutfağı
+          </T>
+          <View style={styles.wrap}>
+            {shownCuisines(pool).map((item) => (
+              <Chip key={item.key} emoji={CUISINE_EMOJI[item.key]} label={item.label} selected={cuisine === item.key} onPress={() => setCuisine(cuisine === item.key ? null : item.key)} />
+            ))}
+          </View>
+          {collections.length ? (
+            <>
+              <T v="h3" accessibilityRole="header">
+                Koleksiyonlar
+              </T>
+              <View style={styles.wrap}>
+                {collections.map((item) => (
+                  <Chip key={item.id} icon="albums-outline" label={item.name} selected={listId === item.id} onPress={() => setListId(listId === item.id ? null : item.id)} />
+                ))}
+              </View>
+            </>
+          ) : null}
+          <TextButton
+            icon="ice-cream-outline"
+            label="Tatlılar"
+            onPress={() => {
+              setFiltering(false);
+              router.push('/tatli');
+            }}
+          />
+          {filtered ? <TextButton icon="close" label="Süzgeçleri temizle" onPress={clear} /> : null}
+        </View>
+      </Sheet>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bleed: { marginHorizontal: -20, marginTop: 10, flexGrow: 0 },
-  tab: { minHeight: 44, width: 68, alignItems: 'center' },
-  tile: { width: 60, height: 56, borderRadius: 18, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  bleed: { marginHorizontal: -20, flexGrow: 0 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

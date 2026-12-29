@@ -1,14 +1,14 @@
 // OTOMATİK KOPYA: engine/shopping.mjs. Elle düzenleme; `npm run sync-engine` ile yenile.
 /** Plandan market listesi ve yalnız kullanıcının girdiği fiyatlarla sepet tahmini. */
 import { formatAmount, parseAmount } from './amounts.js';
-import { AISLES, findIngredient, foldText, sameIngredient } from './ingredients.js';
+import { AISLES, findIngredient, sameIngredient } from './ingredients.js';
+import { isStale, pricesFor, STORES } from './prices.js';
 import { isShort } from './units.js';
 
 const VOLUME_ML = { L: 1000,  'çay kaşığı': 5, 'tatlı kaşığı': 10, 'yemek kaşığı': 15, 'su bardağı': 200, ml: 1, litre: 1000 };
 const WEIGHT_G = { g: 1, kg: 1000 };
 /** Markette yarısı alınamayan birimler: liste yukarı yuvarlanır. */
 const PIECES = new Set(['adet', 'kutu', 'paket', 'demet', 'kase', 'kavanoz', 'şişe', 'diş', 'dilim', 'yaprak', 'dal', 'avuç', 'tutam']);
-const STALE_DAYS = 45;
 
 const canonical = (name) => findIngredient(name)?.name ?? String(name).trim().toLocaleLowerCase('tr-TR');
 const ceil = (value, step) => Math.ceil(value / step - 1e-9) * step;
@@ -102,19 +102,18 @@ export function buildShoppingList({ recipes, plan, dateKeys, pantry = [], people
   };
 }
 
+/** Her ürün için en yeni fiyat (kayıtlar en yeni başta) bir paket sayılır. */
 export function estimateBasket(names, prices, now = new Date()) {
-  const byName = new Map(Object.entries(prices ?? {}).map(([name, price]) => [foldText(canonical(name)), price]));
   const unique = [...new Set(names)];
   let kurus = 0;
   let known = 0;
   const stale = [];
   for (const name of unique) {
-    const entry = prices?.[name] ?? byName.get(foldText(canonical(name)));
+    const entry = pricesFor(prices, name)[0];
     if (!entry || !Number.isFinite(entry.price) || entry.price <= 0) continue;
     known += 1;
     kurus += Math.round(entry.price * 100);
-    const age = (now - new Date(entry.date)) / 86400000;
-    if (!(age <= STALE_DAYS)) stale.push(name);
+    if (isStale(entry.date, now)) stale.push(name);
   }
   return { total: kurus / 100, known, count: unique.length, stale };
 }
@@ -189,14 +188,19 @@ export function suggestBuys({ pantry = [], trips = [], exclude = [], limit = 8 }
   return { low, frequent, recent };
 }
 
-/** Biten alışverişin kaydı. Fiyatı yazılmamış üründe tutar yoktur; hiçbirinde yoksa toplam 0 ve `known` 0. */
-export function makeTrip({ id, date, items, prices = {}, now }) {
-  const entries = items.map(({ name, amount }) => {
-    const price = prices[name]?.price;
+/**
+ * Biten alışverişin kaydı. Tutar sırasıyla: kullanıcının bitirirken yazdığı, o marketteki son fiyatı,
+ * başka yerdeki son fiyatı. Hiçbiri yoksa ürün tutarsız kalır; hiçbirinde yoksa toplam 0 ve `known` 0.
+ */
+export function makeTrip({ id, date, items, prices = {}, store }) {
+  const entries = items.map(({ name, amount, price: paid }) => {
+    const records = pricesFor(prices, name);
+    const price = paid ?? (records.find((record) => record.store === store) ?? records[0])?.price;
     return { name, amount: amount ?? '', ...(Number.isFinite(price) && price > 0 ? { price } : null) };
   });
-  const { total, known } = estimateBasket(entries.map((item) => item.name), prices, now);
-  return { id, date, items: entries, total, known };
+  const priced = entries.filter((item) => item.price);
+  const total = priced.reduce((sum, item) => sum + Math.round(item.price * 100), 0) / 100;
+  return { id, date, items: entries, total, known: priced.length, ...(STORES.some((entry) => entry.key === store) ? { store } : null) };
 }
 
 /** Bozuk ya da yabancı kayıt ekranları çökertmesin. En yeni başta, en çok 30 alışveriş. */
@@ -211,7 +215,7 @@ export function readTrips(raw) {
       if (!items.length) return [];
       const total = Number.isFinite(trip.total) && trip.total > 0 ? trip.total : 0;
       const known = Number.isInteger(trip.known) && trip.known > 0 ? Math.min(trip.known, items.length) : 0;
-      return [{ id: trip.id, date: trip.date, items, total, known }];
+      return [{ id: trip.id, date: trip.date, items, total, known, ...(STORES.some((entry) => entry.key === trip.store) ? { store: trip.store } : null) }];
     })
     .slice(0, TRIPS_MAX);
 }

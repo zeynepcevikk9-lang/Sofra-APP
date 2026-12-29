@@ -16,7 +16,7 @@ export function PlanHead({ current, right }: { current: 'hafta' | 'gecmis'; righ
   return (
     <View style={{ gap: 14, marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
-        <T v="headline" accessibilityRole="header" style={{ flex: 1 }}>
+        <T v="title" accessibilityRole="header" style={{ flex: 1 }}>
           Planım
         </T>
         {right}

@@ -34,7 +34,9 @@ const UNIT_PRICE = { kg: 'kg’ı', L: 'litresi', adet: 'tanesi' };
 
 /** "BİM’de daha ucuz: 42 TL (senin fiyatın, 3 gün önce)". */
 export function cheaperText({ record, days, stale, oldOther, unit, sizeUnknown }: Cheaper): string {
-  const price = unit ? `${UNIT_PRICE[unit.name]} ${formatPrice(unit.price)} TL` : `${formatPrice(record.price)} TL`;
+  // Paket boyu yazılıysa fiyatın neye ait olduğu görünsün ("1 kg 50 TL").
+  const pack = record.packText && !sizeUnknown ? `${record.packText} ` : '';
+  const price = unit ? `${UNIT_PRICE[unit.name]} ${formatPrice(unit.price)} TL` : `${pack}${formatPrice(record.price)} TL`;
   const where =
     record.store === 'diger' && record.storeName
       ? `Daha ucuz (${record.storeName})`

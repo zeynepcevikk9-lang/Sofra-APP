@@ -1,31 +1,39 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Emoji } from '@/src/components/Emoji';
 import { STATE_LABEL } from '@/src/components/pantry/ItemSheet';
 import { T } from '@/src/components/ui';
 import { daysLeft, SHELVES, shelfOf } from '@/src/engine';
 import type { PantryItem, Rescue } from '@/src/engine';
+import { ingredientEmoji, SHELF_EMOJI } from '@/src/lib/emoji';
 import { capitalize } from '@/src/lib/recipes';
 import { font, usePalette } from '@/src/theme/tokens';
+import type { TintKey } from '@/src/theme/tokens';
 
 export function dayBadge(days: number) {
   return days < 0 ? 'Tarihi geçti' : days === 0 ? 'Son gün' : days === 1 ? 'Yarın' : `${days} gün`;
 }
 
-/** Dört raf; her ürün iki sütunlu bir satır. Seçim kipinde dokunmak ürünü işaretler. */
+const SHELF_TINT: Record<string, TintKey> = { buzdolabi: 'fridge', sebzelik: 'leaf', kiler: 'cupboard', dondurucu: 'freezer' };
+
+/** Dört raf, her biri kendi renginde; her ürün iki sütunlu bir kutu. Seçim kipinde dokunmak ürünü işaretler. */
 export function Shelves({ pantry, picking, picked, onPress }: { pantry: PantryItem[]; picking: boolean; picked: string[]; onPress: (item: PantryItem) => void }) {
+  const p = usePalette();
   return (
     <View style={{ gap: 14 }}>
       {SHELVES.map((shelf) => {
         const items = pantry.filter((item) => shelfOf(item) === shelf.key).sort((a, b) => Number(a.state === 'finished') - Number(b.state === 'finished') || a.name.localeCompare(b.name, 'tr'));
         if (!items.length) return null;
+        const tint = p.tint[SHELF_TINT[shelf.key]];
         return (
-          <View key={shelf.key}>
+          <View key={shelf.key} style={[styles.shelf, { backgroundColor: tint.bg, borderColor: tint.line }]}>
             <View style={styles.shelfHead}>
-              <T v="h3" accessibilityRole="header" style={{ flex: 1 }}>
+              <Emoji size={20}>{SHELF_EMOJI[shelf.key]}</Emoji>
+              <T v="h3" accessibilityRole="header" color={tint.fg} style={{ flex: 1 }}>
                 {shelf.label}
               </T>
-              <T v="small" muted>
+              <T v="label" color={tint.fg}>
                 {items.length} ürün
               </T>
             </View>
@@ -55,7 +63,8 @@ function Tile({ item, picking, on, onPress }: { item: PantryItem; picking: boole
         accessibilityRole={picking ? 'checkbox' : 'button'}
         {...(picking ? { 'aria-checked': on } : null)}
         accessibilityLabel={[capitalize(item.name), item.quantity, badge].filter(Boolean).join(', ')}
-        style={({ pressed }) => [styles.tile, { backgroundColor: on ? p.brandSoft : p.surface, borderColor: on ? p.brand : urgent ? p.accent : p.line, opacity: off ? 0.55 : pressed ? 0.7 : 1 }]}>
+        style={({ pressed }) => [styles.tile, { backgroundColor: on ? p.brandSoft : p.surface, borderColor: on ? p.brand : urgent ? p.accent : p.surface, opacity: off ? 0.55 : pressed ? 0.7 : 1 }]}>
+        <Emoji size={24}>{ingredientEmoji(item.name)}</Emoji>
         <View style={{ flex: 1 }}>
           <T numberOfLines={2} style={styles.name}>
             {capitalize(item.name)}
@@ -84,6 +93,7 @@ export function RescueStrip({ list, onItem, onRecipe }: { list: Rescue[]; onItem
               {days === null || days < 0 ? <Ionicons name="alert" size={24} color={p.brandInk} /> : <T style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 20, color: p.brandInk }}>{days}</T>}
               {days === null || days < 0 ? null : <T style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 14, color: p.brandInk }}>gün</T>}
             </View>
+            <Emoji size={24}>{ingredientEmoji(item.name)}</Emoji>
             <View style={{ flex: 1 }}>
               <T style={{ fontFamily: font.bold, fontSize: 15, lineHeight: 20 }}>{capitalize(item.name)}</T>
               <T v="tiny" color={p.accentInk}>
@@ -113,8 +123,9 @@ export function RescueStrip({ list, onItem, onRecipe }: { list: Rescue[]; onItem
 }
 
 const styles = StyleSheet.create({
-  shelfHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4 },
-  tile: { minHeight: 56, flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
+  shelf: { borderRadius: 20, borderWidth: 1, padding: 10 },
+  shelfHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, paddingHorizontal: 2 },
+  tile: { minHeight: 56, flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 8 },
   name: { fontFamily: font.semi, fontSize: 14, lineHeight: 18 },
   qty: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
   days: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

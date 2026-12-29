@@ -1,11 +1,16 @@
-// Sofra tasarım belirteçleri: beyaza yakın zemin, tek ana renk (yaprak yeşili), tek vurgu (domates), gerisi nötr.
+// Sofra tasarım belirteçleri: beyaza yakın zemin, yaprak yeşili (ana), domates (vurgu) ve bölümleri ayıran açık renk tonları.
 // Yazı renkleri (ink*, subtitle, eyebrow, brand, accentInk, danger, chipText) kendi zeminlerinde en az 4.5:1.
 import { useContext, useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { ThemeContext } from '@/src/theme/ThemeContext';
 
+/** Açık renkli zemin + aynı tonda koyu yazı (bg üstünde ve sayfa zemininde en az 4.5:1). */
+export type Tint = { bg: string; fg: string; line: string };
+export type TintKey = 'fridge' | 'leaf' | 'cupboard' | 'freezer' | 'tomato';
+
 export type Palette = {
+  tint: Record<TintKey, Tint>;
   bg: string;
   surface: string; // kart / "paper"
   surfaceAlt: string; // chip zemini
@@ -34,6 +39,13 @@ export type Palette = {
 };
 
 export const light: Palette = {
+  tint: {
+    fridge: { bg: '#E7F2FA', fg: '#1D567A', line: '#C9E0EF' },
+    leaf: { bg: '#EAF4E6', fg: '#2F6128', line: '#D0E6C9' },
+    cupboard: { bg: '#FCF0D9', fg: '#825208', line: '#F1DDB0' },
+    freezer: { bg: '#EFEDFA', fg: '#4F4596', line: '#DBD6F2' },
+    tomato: { bg: '#FCEAE4', fg: '#A5361F', line: '#F4CFC4' },
+  },
   bg: '#FFFFFF',
   surface: '#FFFFFF',
   surfaceAlt: '#F3F3F1',
@@ -62,6 +74,13 @@ export const light: Palette = {
 };
 
 export const dark: Palette = {
+  tint: {
+    fridge: { bg: '#182732', fg: '#9DCBEA', line: '#294052' },
+    leaf: { bg: '#1C2A1A', fg: '#A9D59C', line: '#314A2C' },
+    cupboard: { bg: '#2F2614', fg: '#EBC77C', line: '#4B3D1F' },
+    freezer: { bg: '#232136', fg: '#BCB5F0', line: '#383458' },
+    tomato: { bg: '#341F1A', fg: '#FFA48C', line: '#53332B' },
+  },
   bg: '#121211',
   surface: '#1B1B19',
   surfaceAlt: '#262623',

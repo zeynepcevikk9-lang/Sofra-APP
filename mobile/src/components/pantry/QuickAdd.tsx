@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Emoji } from '@/src/components/Emoji';
 import { T } from '@/src/components/ui';
+import { ingredientEmoji } from '@/src/lib/emoji';
 import { capitalize } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
@@ -26,8 +28,9 @@ export function QuickAdd({ names, wrap, onToggle }: { names: string[]; wrap?: bo
         aria-checked={on}
         accessibilityLabel={capitalize(name)}
         style={({ pressed }) => [styles.chip, { backgroundColor: on ? p.brand : p.surface, borderColor: on ? p.brand : p.chipBorder, opacity: pressed ? 0.6 : 1 }]}>
-        <Ionicons name={on ? 'checkmark' : 'add'} size={18} color={on ? p.brandInk : p.inkMuted} />
+        <Emoji size={18}>{ingredientEmoji(name)}</Emoji>
         <T style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 18, color: on ? p.brandInk : p.ink }}>{capitalize(name)}</T>
+        <Ionicons name={on ? 'checkmark' : 'add'} size={16} color={on ? p.brandInk : p.inkMuted} />
       </Pressable>
     );
   });
@@ -41,5 +44,5 @@ export function QuickAdd({ names, wrap, onToggle }: { names: string[]; wrap?: bo
 }
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, minWidth: 44, paddingLeft: 11, paddingRight: 14, borderRadius: 22, borderWidth: 1 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, minWidth: 44, paddingLeft: 12, paddingRight: 12, borderRadius: 22, borderWidth: 1 },
 });

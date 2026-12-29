@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
 import { Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextProps, TextStyle, View, ViewStyle } from 'react-native';
 
+import { Emoji } from '@/src/components/Emoji';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -78,12 +79,14 @@ export function Card({
 export function Chip({
   label,
   icon,
+  emoji,
   selected,
   onPress,
   tone = 'neutral',
 }: {
   label: string;
   icon?: IconName;
+  emoji?: string;
   selected?: boolean;
   onPress?: () => void;
   tone?: 'neutral' | 'ok' | 'warn' | 'clay';
@@ -94,6 +97,11 @@ export function Chip({
   const border = selected ? p.brand : tone === 'warn' ? p.accentSoft : p.chipBorder;
   const body = (
     <View style={[styles.chip, onPress && styles.chipTap, { backgroundColor: bg, borderColor: border }]}>
+      {emoji ? (
+        <View style={{ marginRight: 6 }}>
+          <Emoji size={17}>{emoji}</Emoji>
+        </View>
+      ) : null}
       {icon ? <Ionicons name={icon} size={onPress ? 17 : 14} color={fg} style={{ marginRight: 6 }} /> : null}
       <Text style={{ fontFamily: font.semi, fontSize: onPress ? 14 : 13, color: fg }}>{label}</Text>
     </View>
@@ -257,12 +265,12 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
   );
 }
 
-export function Empty({ icon, title, text, children }: { icon: IconName; title: string; text: string; children?: ReactNode }) {
+export function Empty({ icon, emoji, title, text, children }: { icon: IconName; emoji?: string; title: string; text: string; children?: ReactNode }) {
   const p = usePalette();
   return (
     <View style={{ alignItems: 'center', paddingVertical: 28, gap: 8 }}>
-      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: p.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={24} color={p.inkMuted} />
+      <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: emoji ? p.tint.cupboard.bg : p.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+        {emoji ? <Emoji size={32}>{emoji}</Emoji> : <Ionicons name={icon} size={24} color={p.inkMuted} />}
       </View>
       <T v="h3" accessibilityRole="header" style={{ textAlign: 'center' }}>
         {title}

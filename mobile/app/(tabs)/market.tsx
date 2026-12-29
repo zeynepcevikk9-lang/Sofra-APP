@@ -23,6 +23,8 @@ import type { Week } from '@/src/lib/useMarket';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
+import { Emoji, EmojiBadge } from '@/src/components/Emoji';
+import { ingredientEmoji } from '@/src/lib/emoji';
 
 export function generateMetadata() {
   return appScreenMetadata('Market', 'Haftalık planından çıkan alışveriş listesi.');
@@ -98,12 +100,17 @@ function MarketList() {
       <Screen>
         <Head right={left.length ? <IconButton icon="share-outline" label="Listeyi paylaş" onPress={share} /> : null} />
 
-        <View style={{ gap: 8 }}>
-          <T v="h2">{left.length ? `${left.length} ürün kaldı` : lines.length ? 'Hepsi sepette' : 'Listen boş'}</T>
-          <T v="small" muted>
-            {range}
-          </T>
-          {lines.length ? <ProgressBar label="Alınan ürünler" value={done} max={lines.length} color={p.brand} track={p.surfaceAlt} /> : null}
+        <View style={{ gap: 8, padding: 16, borderRadius: radius.xl, backgroundColor: p.tint.leaf.bg, borderWidth: 1, borderColor: p.tint.leaf.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <EmojiBadge emoji={left.length || !lines.length ? '🛒' : '🎉'} size={52} bg={p.surface} />
+            <View style={{ flex: 1 }}>
+              <T v="h2">{left.length ? `${left.length} ürün kaldı` : lines.length ? 'Hepsi sepette' : 'Listen boş'}</T>
+              <T v="small" muted>
+                {range}
+              </T>
+            </View>
+          </View>
+          {lines.length ? <ProgressBar label="Alınan ürünler" value={done} max={lines.length} color={p.brand} track={p.surface} /> : null}
           {basket.known ? (
             <View>
               <T style={{ fontFamily: font.bold }}>Senin fiyatlarına göre tahmini {formatPrice(basket.total)} TL</T>
@@ -143,7 +150,7 @@ function MarketList() {
 
         {!lines.length ? (
           <View style={{ marginTop: 20 }}>
-            <Empty icon="basket-outline" title={week === 0 ? 'Bu hafta için liste boş' : 'Gelecek hafta için liste boş'} text="Akşam yemeklerini seçince malzemeleri reyon reyon burada toplarız. İstersen yukarıdan kendin de ekle.">
+            <Empty icon="basket-outline" emoji="🛒" title={week === 0 ? 'Bu hafta için liste boş' : 'Gelecek hafta için liste boş'} text="Akşam yemeklerini seçince malzemeleri reyon reyon burada toplarız. İstersen yukarıdan kendin de ekle.">
               <Button label="Haftamı kur" icon="calendar-outline" onPress={() => router.push('/hafta')} style={{ marginTop: 8 }} />
             </Empty>
           </View>
@@ -155,8 +162,8 @@ function MarketList() {
 
         {sections.map((section) => (
           <View key={section.key}>
-            <AisleHead label={section.label} count={section.items.length} />
-            <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: p.line }}>
+            <AisleHead aisle={section.key} label={section.label} count={section.items.length} />
+            <View>
               {section.items.map((line, i) => (
                 <Row key={line.name} line={line} first={!i} checked={s.checked.includes(line.name)} price={s.prices[line.name]?.price} onToggle={() => s.toggleChecked(line.name)} onDetails={() => setSelected(line.name)} />
               ))}
@@ -245,7 +252,7 @@ function Suggestions({ exclude, onAdd }: { exclude: string[]; onAdd: (name: stri
       </T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {chips.map(({ name, icon }) => (
-          <Chip key={name} icon={icon} label={capitalize(name)} onPress={() => onAdd(name)} />
+          <Chip key={name} icon={icon === 'alert-circle-outline' ? icon : undefined} emoji={ingredientEmoji(name)} label={capitalize(name)} onPress={() => onAdd(name)} />
         ))}
       </View>
     </View>
@@ -269,6 +276,7 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
         accessibilityLabel={[capitalize(line.name), amount, hint, why].filter(Boolean).join(', ')}
         style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={[styles.box, { borderColor: checked ? p.brand : p.inkMuted, backgroundColor: checked ? p.brand : 'transparent' }]}>{checked ? <Ionicons name="checkmark" size={19} color={p.brandInk} /> : null}</View>
+        <EmojiBadge emoji={ingredientEmoji(line.name)} size={40} bg={p.surfaceAlt} />
         <View style={{ flex: 1 }}>
           <T style={{ fontFamily: font.semi, color: checked ? p.inkMuted : p.ink, textDecorationLine: checked ? 'line-through' : 'none' }}>{capitalize(line.name)}</T>
           {why && !checked ? (
@@ -302,6 +310,7 @@ function Optional({ item, onAdd }: { item: ShoppingItem; onAdd: () => void }) {
   const meals = mealsOf(item.recipeIds);
   return (
     <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${capitalize(item.name)} listeye ekle`} style={({ pressed }) => [styles.optional, { opacity: pressed ? 0.6 : 1 }]}>
+      <Emoji size={22}>{ingredientEmoji(item.name)}</Emoji>
       <View style={{ flex: 1 }}>
         <T style={{ fontFamily: font.semi }}>{[capitalize(item.name), item.amounts.join(' + ')].filter(Boolean).join(' · ')}</T>
         <T v="small" color={p.inkMuted}>

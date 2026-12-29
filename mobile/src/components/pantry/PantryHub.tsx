@@ -2,15 +2,17 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { EmojiBadge } from '@/src/components/Emoji';
 import { ReadyRail, useReady } from '@/src/components/pantry/ReadyRail';
 import { DatePrompt } from '@/src/components/pantry/Expiry';
 import { QuickAdd } from '@/src/components/pantry/QuickAdd';
 import { SectionRow, T } from '@/src/components/ui';
 import type { PantryItem } from '@/src/engine';
+import { ingredientEmoji } from '@/src/lib/emoji';
 import { COMMON } from '@/src/lib/pantry';
 import { capitalize } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
-import { usePalette } from '@/src/theme/tokens';
+import { radius, usePalette } from '@/src/theme/tokens';
 
 const unstocked = (names: string[]) => COMMON.filter((name) => !names.includes(name)).slice(0, 8);
 
@@ -42,13 +44,20 @@ export function PantryHub() {
   return (
     <View>
       <SectionRow title="Dolabım" right={stocked.length ? 'Ne pişer?' : 'Aç'} onRight={() => router.push(stocked.length ? { pathname: '/dolap', params: { gorunum: 'pisir' } } : '/dolap')} />
-      <View style={{ gap: 14 }}>
-        <Pressable onPress={() => router.push('/dolap')} accessibilityRole="button" accessibilityLabel="Dolabımı aç" style={{ minHeight: 44, justifyContent: 'center' }}>
-          <T v="small" muted>
+      <View style={{ gap: 14, padding: 14, borderRadius: radius.xl, backgroundColor: p.tint.cupboard.bg, borderWidth: 1, borderColor: p.tint.cupboard.line }}>
+        <Pressable onPress={() => router.push('/dolap')} accessibilityRole="button" accessibilityLabel="Dolabımı aç" style={{ minHeight: 44, justifyContent: 'center', gap: 6 }}>
+          {stocked.length ? (
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {stocked.slice(0, 7).map((item) => (
+                <EmojiBadge key={item.id} emoji={ingredientEmoji(item.name)} size={40} bg={p.surface} />
+              ))}
+            </View>
+          ) : null}
+          <T v="small">
             {stocked.length ? `${stocked.length} ürün · ${count} tarif hemen yapılır` : 'Evde olanlara dokun, pişebilecekleri gösterelim.'}
           </T>
           {urgent.length ? (
-            <T v="small" color={p.accentInk} numberOfLines={1}>
+            <T v="small" color={p.tint.tomato.fg} numberOfLines={1}>
               {`Azalan: ${urgent.slice(0, 4).map((item) => capitalize(item.name)).join(', ')}`}
             </T>
           ) : null}

@@ -2,12 +2,17 @@ import { Pressable, View } from 'react-native';
 
 import { DishArt, hasPhoto } from '@/src/components/DishArt';
 import { Rail } from '@/src/components/Rail';
+import { EmojiBadge } from '@/src/components/Emoji';
 import { selectedProps, T } from '@/src/components/ui';
 import type { Recipe } from '@/src/engine';
 import { CuisineKey, inCuisine, shownCuisines } from '@/src/lib/cuisine';
+import { CUISINE_EMOJI } from '@/src/lib/emoji';
 import { font, usePalette } from '@/src/theme/tokens';
+import type { TintKey } from '@/src/theme/tokens';
 
 const COVER: Partial<Record<CuisineKey, string>> = { italyan: 'recipe_spagetti_bolonez', asya: 'recipe_kizarmis_pilav', turk: 'recipe_karniyarik' };
+
+const CUISINE_TINT: Record<CuisineKey, TintKey> = { italyan: 'tomato', asya: 'cupboard', meksika: 'leaf', ortadogu: 'freezer', turk: 'fridge' };
 
 /** Resimli mutfak düğmeleri. */
 export function CuisineRail({ recipes, selected, onSelect }: { recipes: Recipe[]; selected?: CuisineKey | null; onSelect: (key: CuisineKey) => void }) {
@@ -30,13 +35,13 @@ export function CuisineRail({ recipes, selected, onSelect }: { recipes: Recipe[]
               {cover ? (
                 <DishArt recipe={cover} style={{ width: 64, height: 64, borderRadius: 32 }} />
               ) : (
-                // Fotoğrafı olmayan mutfak: baş harf.
-                <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: p.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                  <T accessible={false} style={{ fontFamily: font.display, fontSize: 24, lineHeight: 30 }} color={p.inkMuted}>
-                    {cuisine.label[0]}
-                  </T>
-                </View>
+                <EmojiBadge emoji={CUISINE_EMOJI[cuisine.key]} size={64} bg={p.tint[CUISINE_TINT[cuisine.key]].bg} />
               )}
+              {cover ? (
+                <View style={{ position: 'absolute', right: -2, bottom: -2 }}>
+                  <EmojiBadge emoji={CUISINE_EMOJI[cuisine.key]} size={28} bg={p.tint[CUISINE_TINT[cuisine.key]].bg} />
+                </View>
+              ) : null}
             </View>
             <T v="tiny" color={on ? p.brand : p.ink} style={{ fontFamily: on ? font.bold : font.medium }}>
               {cuisine.label}

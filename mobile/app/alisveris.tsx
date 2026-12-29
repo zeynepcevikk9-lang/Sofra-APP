@@ -16,6 +16,9 @@ import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import type { ShoppingSnapshot } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
+import { Emoji, EmojiBadge } from '@/src/components/Emoji';
+import { Pop } from '@/src/components/Pop';
+import { ingredientEmoji } from '@/src/lib/emoji';
 
 export function generateMetadata() {
   return appScreenMetadata('Alışverişte', 'Markette tek elle işaretlenen alışveriş listesi.');
@@ -78,33 +81,47 @@ function StoreMode() {
 
       <ScrollView contentContainerStyle={[styles.column, { paddingHorizontal: 16, paddingBottom: 32 }]}>
         {finished ? (
-          <View style={{ marginTop: 20 }}>
-            <Empty icon="checkmark-done-outline" title="Alışveriş bitti" text={`${finished.count} ürün dolabına kondu.`}>
-              <Button label="Listeye dön" onPress={() => router.replace('/market')} style={{ marginTop: 8 }} />
-              <Button
-                label="Geri al"
-                kind="ghost"
-                icon="arrow-undo-outline"
-                onPress={() => {
-                  s.restoreShopping(finished.before);
-                  setFinished(null);
-                }}
-              />
-            </Empty>
-          </View>
+          <Pop style={[styles.party, { backgroundColor: p.tint.leaf.bg, borderColor: p.tint.leaf.line }]}>
+            <Emoji size={56}>🎉</Emoji>
+            <T v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
+              Alışveriş bitti
+            </T>
+            <T style={{ textAlign: 'center' }}>{`${finished.count} ürün dolabına kondu.`}</T>
+            <Button label="Listeye dön" onPress={() => router.replace('/market')} style={{ marginTop: 8, alignSelf: 'stretch' }} />
+            <Button
+              label="Geri al"
+              kind="ghost"
+              icon="arrow-undo-outline"
+              onPress={() => {
+                s.restoreShopping(finished.before);
+                setFinished(null);
+              }}
+            />
+          </Pop>
         ) : !lines.length ? (
           <View style={{ marginTop: 20 }}>
-            <Empty icon="basket-outline" title="Liste boş" text="Önce listeye ürün ekle ya da haftanı kur.">
+            <Empty icon="basket-outline" emoji="🛒" title="Liste boş" text="Önce listeye ürün ekle ya da haftanı kur.">
               <Button label="Listeye dön" onPress={() => router.replace('/market')} style={{ marginTop: 8 }} />
             </Empty>
           </View>
         ) : (
           <>
+            {!left.length ? (
+              <Pop style={[styles.party, { backgroundColor: p.tint.cupboard.bg, borderColor: p.tint.cupboard.line }]}>
+                <Emoji size={48}>🎉</Emoji>
+                <T v="h2" style={{ textAlign: 'center' }}>
+                  Sepet tamam!
+                </T>
+                <T v="small" style={{ textAlign: 'center' }}>
+                  Bitirince aldıkların dolaba girer.
+                </T>
+              </Pop>
+            ) : null}
             {sections.map((section) => {
               const items = section.items.filter((line) => !s.checked.includes(line.name));
               return items.length ? (
                 <View key={section.key}>
-                  <AisleHead label={section.label} count={items.length} />
+                  <AisleHead aisle={section.key} label={section.label} count={items.length} />
                   {items.map((line) => (
                     <BigRow key={line.name} line={line} checked={false} onPress={() => s.toggleChecked(line.name)} />
                   ))}
@@ -113,7 +130,7 @@ function StoreMode() {
             })}
             {inCart.length ? (
               <View>
-                <AisleHead label="Sepette" count={inCart.length} />
+                <AisleHead aisle="sepette" label="Sepette" count={inCart.length} />
                 {inCart.map((line) => (
                   <BigRow key={line.name} line={line} checked onPress={() => s.toggleChecked(line.name)} />
                 ))}
@@ -151,6 +168,7 @@ function BigRow({ line, checked, onPress }: { line: MarketLine; checked: boolean
       aria-checked={checked}
       accessibilityLabel={[capitalize(line.name), amount].filter(Boolean).join(', ')}
       style={({ pressed }) => [styles.row, { backgroundColor: checked ? p.surfaceAlt : p.surface, borderColor: p.line, opacity: pressed ? 0.7 : 1 }]}>
+      <EmojiBadge emoji={ingredientEmoji(line.name)} size={checked ? 36 : 48} bg={p.surfaceAlt} />
       <View style={{ flex: 1 }}>
         <T style={{ fontFamily: font.bold, fontSize: checked ? 16 : 20, lineHeight: checked ? 22 : 26, color: checked ? p.inkMuted : p.ink, textDecorationLine: checked ? 'line-through' : 'none' }}>{capitalize(line.name)}</T>
         {amount && !checked ? <T color={p.inkMuted}>{amount}</T> : null}
@@ -164,6 +182,7 @@ function BigRow({ line, checked, onPress }: { line: MarketLine; checked: boolean
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 16, paddingBottom: 14 },
   column: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: 0, rowGap: 10 },
+  party: { marginTop: 20, padding: 20, gap: 8, alignItems: 'center', borderRadius: radius.xl, borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.lg, borderWidth: 1, marginBottom: 8 },
   box: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   bar: { borderTopWidth: 1, paddingTop: 12, paddingHorizontal: 16, alignItems: 'center' },

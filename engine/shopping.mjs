@@ -1,8 +1,8 @@
 /** Plandan market listesi ve yalnız kullanıcının girdiği fiyatlarla sepet tahmini. */
 import { formatAmount, parseAmount } from './amounts.mjs';
 import { AISLES, findIngredient, sameIngredient } from './ingredients.mjs';
-import { isStale, pricesFor, STORES, packSize } from './prices.mjs';
-import { isShort, convertQty, PER_KILO } from './units.mjs';
+import { isStale, packsFor, pricesFor, STORES } from './prices.mjs';
+import { isShort } from './units.mjs';
 
 const VOLUME_ML = { L: 1000,  'çay kaşığı': 5, 'tatlı kaşığı': 10, 'yemek kaşığı': 15, 'su bardağı': 200, ml: 1, litre: 1000 };
 const WEIGHT_G = { g: 1, kg: 1000 };
@@ -121,21 +121,6 @@ export function estimateBasket(items, prices, now = new Date()) {
     if (isStale(entry.date, now)) stale.push(name);
   }
   return { total: kurus / 100, known, count: unique.size, single, stale };
-}
-
-function packsFor(packText, amounts, name) {
-  const pack = packSize(packText);
-  if (!pack || !amounts.length) return null;
-  let need = 0;
-  for (const text of amounts) {
-    const amount = parseAmount(text);
-    let value = amount && convertQty(amount.value, amount.unit, pack.unit);
-    // Adet yazan sebze kiloyla satılıyorsa ortalama boydan yaklaşık çevrilir ("Tartıyla yaklaşık 2 kg").
-    if ((value === null || value === undefined) && amount?.unit === 'adet' && pack.unit === 'kg' && PER_KILO[name]) value = amount.value / PER_KILO[name];
-    if (value === null || value === undefined) return null;
-    need += value;
-  }
-  return Math.max(1, Math.ceil(need / pack.size - 1e-9));
 }
 
 /*

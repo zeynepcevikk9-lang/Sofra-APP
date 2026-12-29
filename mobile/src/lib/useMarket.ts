@@ -30,7 +30,7 @@ export function useMarket(week: Week) {
     left,
     done: lines.length - left.length,
     basket: estimateBasket(lines, s.prices),
-    stores: compareStores(lines.map((line) => line.name), s.prices),
+    stores: compareStores(lines, s.prices),
     days: marketDays(week).filter((day) => s.plan[day]?.dishes.length),
   };
 }

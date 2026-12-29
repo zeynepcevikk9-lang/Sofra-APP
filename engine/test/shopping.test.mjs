@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AISLES, buildShoppingList, estimateBasket, makeTrip, marketList, parseAmount, readAmounts, readBudget, readTrips, spentOn, suggestBuys, suggestWeek } from '../index.mjs';
+import { AISLES, buildShoppingList, compareStores, estimateBasket, makeTrip, marketList, parseAmount, readAmounts, readBudget, readTrips, spentOn, suggestBuys, suggestWeek } from '../index.mjs';
 import { days, PREFS, RECIPES, stock } from './helpers.mjs';
 
 const now = new Date(2026, 11, 28, 12);
@@ -136,4 +136,11 @@ test('tahmini tutar: adetle yazılan domates kilo fiyatına yaklaşık çevrilir
   const basket = estimateBasket([{ name: 'domates', amounts: ['16 adet'] }], book, now);
   assert.equal(basket.total, 100);
   assert.equal(basket.single, 0);
+});
+
+test('market karşılaştırması tahminle aynı miktarı kullanır', () => {
+  const price = (store, value) => ({ price: value, packText: '1 kg', store, date: '2026-12-25' });
+  const { stores, common } = compareStores([{ name: 'domates', amounts: ['16 adet'] }], { domates: [price('migros', 60), price('a101', 50)] }, now);
+  assert.deepEqual(stores.map((row) => row.total), [120, 100]);
+  assert.deepEqual(common.totals.map((row) => row.total), [120, 100]);
 });

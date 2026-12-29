@@ -5,7 +5,8 @@
  * Bir üründe her market için en son kayıt tutulur.
  */
 import { findIngredient, foldText } from './ingredients.js';
-import { parseQty } from './units.js';
+import { parseAmount } from './amounts.js';
+import { convertQty, parseQty, PER_KILO } from './units.js';
 
 export const STORES = Object.freeze([
   { key: 'migros', label: 'Migros', at: 'Migros’ta' },
@@ -116,6 +117,22 @@ export function costFor(record, base) {
   return foldText(record.packText ?? '') === foldText(base.packText ?? '') ? record.price : null;
 }
 
+/** Listedeki miktar için kaç paket gerekir; ölçüler karşılaştırılamıyorsa null. */
+export function packsFor(packText, amounts, name) {
+  const pack = packSize(packText);
+  if (!pack || !amounts.length) return null;
+  let need = 0;
+  for (const text of amounts) {
+    const amount = parseAmount(text);
+    let value = amount && convertQty(amount.value, amount.unit, pack.unit);
+    // Adet yazan sebze kiloyla satılıyorsa ortalama boydan yaklaşık çevrilir ("Tartıyla yaklaşık 2 kg").
+    if ((value === null || value === undefined) && amount?.unit === 'adet' && pack.unit === 'kg' && PER_KILO[name]) value = amount.value / PER_KILO[name];
+    if (value === null || value === undefined) return null;
+    need += value;
+  }
+  return Math.max(1, Math.ceil(need / pack.size - 1e-9));
+}
+
 const kurus = (value) => Math.round(value * 100);
 
 /** Karşılaştırılabilen marketler arasında biri gerçekten daha ucuzsa o kayıt; yoksa null. Ölçüt en yeni kayıttır. */
@@ -148,16 +165,19 @@ export function cheaperAt(records, now = new Date()) {
  * Listenin marketlere göre dökümü. `stores`: her markette yalnız orada fiyatı yazılı ürünlerin toplamı
  * (kapsamları farklı olduğundan birbiriyle karşılaştırılmaz). `common`: seçilen marketlerin hepsinde
  * karşılaştırılabilir fiyatı olan ürünler, aynı miktar için. Hepsinde ortak ürün yoksa en çok ortağı olan iki market.
+ * `lines`: ad ya da { name, amounts }; miktar paket boyuyla karşılaştırılabiliyorsa gereken paket sayısıyla çarpılır.
  */
-export function compareStores(names, prices, now = new Date()) {
-  const unique = [...new Set(names)];
+export function compareStores(lines, prices, now = new Date()) {
+  const amounts = new Map(lines.map((line) => (typeof line === 'string' ? [line, []] : [line.name, line.amounts ?? []])));
+  const unique = [...amounts.keys()];
   const items = unique.map((name) => ({ name, records: tidy(pricesFor(prices, name)) })).filter((item) => item.records.length);
   const found = new Map();
-  for (const { records } of items) {
+  for (const { name, records } of items) {
     for (const record of records) {
       const key = priceKey(record);
+      const packs = packsFor(record.packText, amounts.get(name), name) ?? 1;
       const row = found.get(key) ?? { key, store: record.store, label: storeLabel(record), sum: 0, known: 0, stale: 0 };
-      row.sum += kurus(record.price);
+      row.sum += kurus(record.price) * packs;
       row.known += 1;
       row.stale += isStale(record.date, now) ? 1 : 0;
       found.set(key, row);
@@ -171,7 +191,11 @@ export function compareStores(names, prices, now = new Date()) {
       const picked = keys.map((key) => records.find((record) => priceKey(record) === key));
       if (picked.some((record) => !record)) return [];
       const base = records.find((record) => picked.includes(record));
-      const costs = picked.map((record) => costFor(record, base));
+      const packs = packsFor(base.packText, amounts.get(name), name) ?? 1;
+      const costs = picked.map((record) => {
+        const cost = costFor(record, base);
+        return cost === null ? null : cost * packs;
+      });
       return costs.includes(null) ? [] : [{ name, costs, unsized: !packSize(base.packText), stale: picked.map((record) => isStale(record.date, now)) }];
     });
   let keys = stores.map((row) => row.key);

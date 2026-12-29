@@ -80,7 +80,8 @@ export type Cheaper = { record: Price; days: number; stale: boolean; oldOther: b
 export function cheaperAt(records: Price[] | undefined, now?: Date): Cheaper | null;
 export type StoreTotal = { key: string; store: StoreKey; label: string; total: number; known: number; stale: number };
 export type StoreComparison = { count: number; stores: StoreTotal[]; common: { names: string[]; unsized: number; totals: { key: string; label: string; total: number; stale: number }[] } | null };
-export function compareStores(names: string[], prices: Prices, now?: Date): StoreComparison;
+export function packsFor(packText: string, amounts: string[], name: string): number | null;
+export function compareStores(lines: (string | { name: string; amounts?: string[] })[], prices: Prices, now?: Date): StoreComparison;
 /** Bilinmeyen fiyat 0 sayılmaz; kaç ürünün fiyatı bilindiği ayrıca döner. 45 günden eski fiyat 'stale'. */
 export function estimateBasket(items: (string | { name: string; amounts?: string[] })[], prices: Prices, now?: Date): { total: number; known: number; count: number; single: number; stale: string[] };
 export type MarketLine = { name: string; aisle: string; amounts: string[]; planAmounts: string[]; edited: boolean; recipeIds: string[]; extraId?: string; pantryNote?: string };

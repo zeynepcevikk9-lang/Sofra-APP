@@ -91,58 +91,34 @@ function Tile({ item, picking, on, onPress, onQuantity }: { item: PantryItem; pi
   );
 }
 
-/** "Önce bunu kullan": tarihi yaklaşan ve azalanlar, yanında somut tarif. */
-export function RescueStrip({ list, onItem, onRecipe }: { list: Rescue[]; onItem: (item: PantryItem) => void; onRecipe: (id: string) => void }) {
+/** Tek satırlık uyarı: tarihi yaklaşan ve azalanlar. Dokununca tarifler açılır. */
+export function RescueStrip({ list, onPick }: { list: Rescue[]; onPick: (entry: Rescue) => void }) {
   const p = usePalette();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
-      {list.map(({ item, kind, days, recipes }) => (
-        <View key={item.id} style={[styles.rescue, { backgroundColor: p.accentSoft }]}>
-          <Pressable onPress={() => onItem(item)} accessibilityRole="button" accessibilityHint="Ürünü düzenle" style={({ pressed }) => [styles.rescueHead, { opacity: pressed ? 0.6 : 1 }]}>
-            <View style={[styles.days, { backgroundColor: p.accentInk }]}>
-              {days === null || days < 0 ? <Ionicons name="alert" size={24} color={p.brandInk} /> : <T style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 20, color: p.brandInk }}>{days}</T>}
-              {days === null || days < 0 ? null : <T style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 14, color: p.brandInk }}>gün</T>}
-            </View>
-            <Emoji size={24}>{ingredientEmoji(item.name)}</Emoji>
-            <View style={{ flex: 1 }}>
-              <T style={{ fontFamily: font.bold, fontSize: 15, lineHeight: 20 }}>{capitalize(item.name)}</T>
-              <T v="tiny" color={p.accentInk}>
-                {kind === 'low' ? 'Azaldı' : days! < 0 ? 'Tarihi geçti' : days === 0 ? 'Son günü bugün' : days === 1 ? 'Son günü yarın' : `${days} gün kaldı`}
-              </T>
-            </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, flexGrow: 0, marginTop: 12 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
+      {list.map((entry) => {
+        const { item, kind, days } = entry;
+        const when = kind === 'low' ? 'azaldı' : days! < 0 ? 'tarihi geçti' : days === 0 ? 'son gün bugün' : days === 1 ? 'son gün yarın' : `${days} gün kaldı`;
+        return (
+          <Pressable key={item.id} onPress={() => onPick(entry)} accessibilityRole="button" accessibilityLabel={`${capitalize(item.name)}, ${when}. Tarif bul`} style={({ pressed }) => [styles.rescue, { backgroundColor: p.accentSoft, opacity: pressed ? 0.6 : 1 }]}>
+            <Emoji size={18}>{ingredientEmoji(item.name)}</Emoji>
+            <T v="label" color={p.accentInk}>{`${capitalize(item.name)} · ${when}`}</T>
+            <Ionicons name="chevron-forward" size={14} color={p.accentInk} />
           </Pressable>
-          {recipes.map((idea) => (
-            <Pressable key={idea.recipe.id} onPress={() => onRecipe(idea.recipe.id)} accessibilityRole="link" style={({ pressed }) => [styles.rescueRecipe, { backgroundColor: p.surface, opacity: pressed ? 0.7 : 1 }]}>
-              <T numberOfLines={1} style={{ fontFamily: font.semi, fontSize: 14, lineHeight: 18 }}>
-                {idea.recipe.title}
-              </T>
-              <T v="tiny" muted>
-                {idea.missing.length ? `${idea.missing.length} eksik` : 'Hemen yapılır'} · {idea.recipe.mins} dk
-              </T>
-            </Pressable>
-          ))}
-          {!recipes.length ? (
-            <T v="small" muted>
-              {kind === 'expired' ? 'Kullanmadan önce kontrol et. Tarihi geçen ürüne tarif önermiyoruz.' : 'Buna uyan tarif bulamadık.'}
-            </T>
-          ) : null}
-        </View>
-      ))}
+        );
+      })}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  shelf: { borderRadius: 20, borderWidth: 1, padding: 10 },
+  shelf: { borderRadius: 16, borderWidth: 1, padding: 8 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, paddingHorizontal: 2 },
-  tile: { flexGrow: 1, gap: 6, borderRadius: 14, borderWidth: 1, padding: 6 },
+  tile: { flexGrow: 1, gap: 6, borderRadius: 12, borderWidth: 1, padding: 6 },
   tileMain: { flexGrow: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
-  amount: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 8 },
-  amountText: { fontFamily: font.bold, fontSize: 14, lineHeight: 18, flexShrink: 1 },
-  name: { fontFamily: font.semi, fontSize: 14, lineHeight: 18 },
+  amount: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 8 },
+  amountText: { fontFamily: font.bold, fontSize: 13, lineHeight: 18, flexShrink: 1 },
+  name: { fontFamily: font.semi, fontSize: 13, lineHeight: 18 },
   qty: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
-  days: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  rescue: { width: 232, borderRadius: 20, padding: 12, gap: 8 },
-  rescueHead: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  rescueRecipe: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, minHeight: 48, justifyContent: 'center' },
+  rescue: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderRadius: 22, paddingHorizontal: 14 },
 });

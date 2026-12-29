@@ -1,18 +1,12 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { DishRow } from '@/src/components/MenuCard';
-import { Field, TextButton } from '@/src/components/parts';
+import { Field } from '@/src/components/parts';
 import { QtyEditor } from '@/src/components/QtyEditor';
-import { Sheet } from '@/src/components/Sheet';
 import { Button, Chip, IconButton, SwitchRow, T } from '@/src/components/ui';
-import { cookIdeas } from '@/src/engine';
-import type { PantryItem } from '@/src/engine';
 import { fromKey } from '@/src/lib/dates';
 import { getPermission, notificationsSupported, requestPermission } from '@/src/lib/notify';
-import { expiringSoon, expiryText, inDays, parseDate } from '@/src/lib/pantry';
+import { expiryText, inDays, parseDate } from '@/src/lib/pantry';
 import { capitalize } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
@@ -107,72 +101,6 @@ export function DatePrompt({ name, onClose }: { name: string | null; onClose: ()
       <ExpiryPicker key={item.id} value={item.expiry} onChange={(expiry) => s.updatePantry(item.id, { expiry })} />
       {item.expiry ? <ExpiryOffer /> : null}
       {item.expiry || item.quantity ? <Button label="Tamam" kind="soft" onPress={onClose} /> : null}
-    </View>
-  );
-}
-
-/** Ana sayfa hatırlatması: üç gün içinde bitecek ya da tarihi geçmiş ürünler. */
-export function ExpiryReminder() {
-  const p = usePalette();
-  const router = useRouter();
-  const s = useStore();
-  const [cook, setCook] = useState<string | null>(null);
-  const [edit, setEdit] = useState<string | null>(null);
-  const soon = expiringSoon(s.pantry);
-  const editing = s.pantry.find((item) => item.id === edit);
-  const ideas = cook ? cookIdeas(s.menuContext, [cook]) : null;
-  const recipes = ideas ? [...ideas.ready, ...ideas.almost, ...ideas.more].slice(0, 6) : [];
-  const passed = (item: PantryItem) => item.expiry < inDays(0);
-  if (!soon.length && !editing) return null;
-  return (
-    <View style={{ gap: 6, padding: 14, borderRadius: radius.xl, backgroundColor: p.accentSoft, marginTop: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Ionicons name="alarm-outline" size={20} color={p.accentInk} />
-        <T v="h3" accessibilityRole="header" color={p.accentInk} style={{ flex: 1 }}>
-          Tarihi yaklaşıyor
-        </T>
-      </View>
-      {soon.slice(0, 3).map((item) => (
-        <View key={item.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <View style={{ flex: 1 }}>
-            <T style={{ fontFamily: font.bold }}>{capitalize(item.name)}</T>
-            <T v="small" color={p.accentInk}>
-              {expiryText(item.expiry)}
-            </T>
-          </View>
-          {passed(item) ? null : <Button label="Yemek bul" kind="ghost" hint={`${capitalize(item.name)} kullanan tarifleri gösterir`} onPress={() => setCook(item.name)} style={{ minHeight: 44, paddingHorizontal: 14 }} />}
-          <IconButton icon="calendar-outline" color={p.accentInk} label={`${capitalize(item.name)} tarihini düzenle`} onPress={() => setEdit(item.id)} />
-        </View>
-      ))}
-      {soon.length > 3 ? <TextButton icon="file-tray-stacked-outline" label={`${soon.length - 3} ürün daha: Dolabım`} onPress={() => router.push('/dolap')} /> : null}
-
-      <Sheet visible={!!cook} onClose={() => setCook(null)} title={cook ? `${capitalize(cook)} ile` : ''}>
-        {recipes.length ? (
-          recipes.map(({ recipe, missing }) => (
-            <DishRow
-              key={recipe.id}
-              recipe={recipe}
-              note={missing.length ? `Eksik: ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? '…' : ''}` : 'Hepsi dolabında görünüyor'}
-              hint="Tarifi açar"
-              onPress={() => {
-                setCook(null);
-                router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } });
-              }}
-            />
-          ))
-        ) : (
-          <T muted>{s.prefs.allergies.length ? 'Alerji seçtiğin için yalnız doğrulanmış tarif önerilir; henüz yok.' : 'Bunu kullanan, tercihlerine uyan bir tarif bulamadık.'}</T>
-        )}
-      </Sheet>
-      <Sheet visible={!!editing} onClose={() => setEdit(null)} title={editing ? `${capitalize(editing.name)}: son kullanma` : ''}>
-        {editing ? (
-          <View style={{ gap: 14 }}>
-            <ExpiryPicker value={editing.expiry} onChange={(expiry) => s.updatePantry(editing.id, { expiry })} />
-            {editing.expiry ? <ExpiryOffer /> : null}
-            <Button label="Tamam" onPress={() => setEdit(null)} />
-          </View>
-        ) : null}
-      </Sheet>
     </View>
   );
 }

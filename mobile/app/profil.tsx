@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ReactNode, useCallback, useContext, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -10,11 +10,10 @@ import { Collapse, Notice, SearchField, Segmented, TextButton, Toast } from '@/s
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { AccountBlock } from '@/src/components/profile/AccountBlock';
-import { Block } from '@/src/components/profile/Block';
 import { NotificationBlock } from '@/src/components/profile/NotificationBlock';
 import { ProfileCard } from '@/src/components/profile/ProfileCard';
 import { Sheet } from '@/src/components/Sheet';
-import { BackLink, Button, Chip, SectionRow, Skeleton, Stepper, T } from '@/src/components/ui';
+import { BackLink, Button, Card, Chip, SectionRow, Skeleton, Stepper, T } from '@/src/components/ui';
 import { findIngredient } from '@/src/engine';
 import type { Allergen, Prefs } from '@/src/engine';
 import { fromKey, shortDate } from '@/src/lib/dates';
@@ -28,7 +27,7 @@ import { useTimers } from '@/src/state/timers';
 import { EMPTY_STATE, useStore } from '@/src/state/store';
 import type { CookLog } from '@/src/state/store';
 import { ThemeContext } from '@/src/theme/ThemeContext';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, useHydrated, usePalette } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Profil', 'Ev halkı, tercihler ve mutfak defterin.');
@@ -58,38 +57,70 @@ const logDate = (date: string) => {
   return `${shortDate(key)} ${fromKey(key).getFullYear()}`;
 };
 
+type Section = 'saved' | 'own' | 'collections' | 'recent' | 'log' | 'home' | 'food' | 'allergy' | 'notify' | 'theme' | 'data';
+const TITLES: Record<Section, string> = {
+  saved: 'Kaydettiğim tarifler',
+  own: 'Kendi tariflerim',
+  collections: 'Koleksiyonlarım',
+  recent: 'Son baktıklarım',
+  log: 'Mutfak defterim',
+  home: 'Ev halkı',
+  food: 'Yemek tercihleri',
+  allergy: 'Alerji',
+  notify: 'Bildirimler',
+  theme: 'Görünüm',
+  data: 'Verilerin ve hakkında',
+};
+
+/** `?bolum=` verilirse aynı ekran o bölümün alt sayfası olur. */
 export default function Profile() {
   const { ready } = useStore();
   const router = useRouter();
   const p = usePalette();
+  const { bolum } = useLocalSearchParams<{ bolum?: string }>();
+  const hydrated = useHydrated(); // statik HTML adres parametresi olmadan üretilir
+  const section = hydrated && bolum && Object.prototype.hasOwnProperty.call(TITLES, bolum) ? (bolum as Section) : null;
   const [toast, setToast] = useState<ToastState>(null);
   const hideToast = useCallback(() => setToast(null), []);
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <Screen>
-        <BackLink label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <BackLink label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace(section ? '/profil' : '/'))} />
         <T v="title" accessibilityRole="header" style={{ marginBottom: 16 }}>
-          Profil
+          {section ? TITLES[section] : 'Profil'}
         </T>
-        {ready ? <ProfileBody notify={(text) => setToast({ text })} /> : <Skeleton heights={[60, 60, 24, 120, 120]} />}
+        {ready ? <ProfileBody section={section} notify={(text) => setToast({ text })} /> : <Skeleton heights={[60, 60, 24, 120, 120]} />}
       </Screen>
       <Toast toast={toast} onHide={hideToast} />
     </View>
   );
 }
 
-function ProfileBody({ notify }: { notify: (text: string) => void }) {
+function Row({ title, note, onPress }: { title: string; note?: string; onPress: () => void }) {
   const p = usePalette();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="link" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderBottomWidth: 1, borderColor: p.line, opacity: pressed ? 0.6 : 1 })}>
+      <T style={{ flex: 1, fontFamily: font.semi }}>{title}</T>
+      {note ? (
+        <T v="small" muted>
+          {note}
+        </T>
+      ) : null}
+      <Ionicons name="chevron-forward" size={18} color={p.inkMuted} />
+    </Pressable>
+  );
+}
+
+function ProfileBody({ section, notify }: { section: Section | null; notify: (text: string) => void }) {
   const router = useRouter();
   const s = useStore();
   const account = useAccount();
   const timers = useTimers();
   const theme = useContext(ThemeContext);
-  const [open, setOpen] = useState<'saved' | 'own' | 'collections' | 'recent' | 'log' | 'about' | null>(null);
+  const [about, setAbout] = useState(false);
   const [disliked, setDisliked] = useState('');
   const [deleting, setDeleting] = useState(false);
   const { prefs } = s;
-  const toggleOpen = (key: NonNullable<typeof open>) => () => setOpen(open === key ? null : key);
 
   const toggleDislike = (key: string) => {
     s.setPrefs({ dislikes: prefs.dislikes.includes(key) ? prefs.dislikes.filter((x) => x !== key) : [...prefs.dislikes, key] });
@@ -125,32 +156,44 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
   const own = s.recipes.filter((recipe) => recipe.own);
   const recent = s.recent.flatMap((id) => recipeById(id) ?? []);
 
-  return (
-    <>
-      <ProfileCard />
-      <AccountBlock />
-
-      <SectionRow title="Mutfağım" />
-      <Collapse title={`Kaydettiğim tarifler (${saved.length})`} open={open === 'saved'} onToggle={toggleOpen('saved')}>
+  if (section === 'saved') {
+    return (
+      <>
         {saved.length ? saved.map((recipe) => <DishRow key={recipe.id} recipe={recipe} onPress={() => router.push(`/recipe/${recipe.id}`)} />) : <T muted>Bir tarifin sayfasındaki kalbe dokununca burada birikir.</T>}
-      </Collapse>
-      <Collapse title={`Kendi tariflerim (${own.length})`} open={open === 'own'} onToggle={toggleOpen('own')}>
+      </>
+    );
+  }
+  if (section === 'own') {
+    return (
+      <>
         {own.map((recipe) => (
           <DishRow key={recipe.id} recipe={recipe} onPress={() => router.push(`/recipe/${recipe.id}`)} />
         ))}
         <TextButton icon="add" label="Kendi tarifini ekle" onPress={() => router.push('/tarif-yaz')} />
-      </Collapse>
-      <Collapse title={`Koleksiyonlarım (${s.collections.length})`} open={open === 'collections'} onToggle={toggleOpen('collections')}>
+      </>
+    );
+  }
+  if (section === 'collections') {
+    return (
+      <>
         {s.collections.length ? (
           s.collections.map((c) => <TextButton key={c.id} icon="albums-outline" label={`${c.name} (${c.recipeIds.length})`} onPress={() => router.push({ pathname: '/tarifler', params: { liste: c.id } })} style={{ alignSelf: 'stretch' }} />)
         ) : (
           <T muted>Bir tarifin sayfasında “Koleksiyon”a dokunup “Ramazan” ya da “Misafirlik” gibi listeler kurabilirsin.</T>
         )}
-      </Collapse>
-      <Collapse title={`Son baktıklarım (${recent.length})`} open={open === 'recent'} onToggle={toggleOpen('recent')}>
+      </>
+    );
+  }
+  if (section === 'recent') {
+    return (
+      <>
         {recent.length ? recent.map((recipe) => <DishRow key={recipe.id} recipe={recipe} onPress={() => router.push(`/recipe/${recipe.id}`)} />) : <T muted>Açtığın tarifler burada görünür.</T>}
-      </Collapse>
-      <Collapse title={`Mutfak defterim (${s.cookLog.length})`} open={open === 'log'} onToggle={toggleOpen('log')}>
+      </>
+    );
+  }
+  if (section === 'log') {
+    return (
+      <>
         {s.cookLog.length ? (
           <View style={{ gap: 18 }}>
             {s.cookLog.map((log) => (
@@ -172,13 +215,13 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
         ) : (
           <T muted>Bir yemeği pişirip bitirdiğinde nasıl olduğunu sorarız; yanıtların burada durur.</T>
         )}
-      </Collapse>
-      <Pressable onPress={() => router.push('/fit')} accessibilityRole="link" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', minHeight: 60, borderTopWidth: 1, borderBottomWidth: 1, borderColor: p.line, opacity: pressed ? 0.6 : 1 })}>
-        <T style={{ flex: 1, fontFamily: font.semi, lineHeight: 22 }}>Fit: kalori ve hedef</T>
-        <Ionicons name="chevron-forward" size={20} color={p.inkMuted} />
-      </Pressable>
-
-      <Block title="Ev halkı">
+      </>
+    );
+  }
+  if (section === 'home') {
+    return (
+      <>
+      <Card style={{ gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <T>Sofrada kaç kişi?</T>
           <Stepper label="Kişi sayısı" value={prefs.people} min={1} max={12} onChange={(people) => s.setPrefs({ people })} />
@@ -188,9 +231,14 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
             <Chip key={item.label} label={item.label} selected={prefs.kidAge === item.value} onPress={() => s.setPrefs({ kidAge: item.value })} />
           ))}
         </Group>
-      </Block>
-
-      <Block title="Yemek tercihleri">
+      </Card>
+      </>
+    );
+  }
+  if (section === 'food') {
+    return (
+      <>
+      <Card style={{ gap: 16 }}>
         <View style={{ gap: 10 }}>
           <T>Hafta içi ana yemek en çok ne kadar sürsün?</T>
           <Segmented label="Hafta içi süre" options={MINUTES} value={prefs.weekdayMinutes} onChange={(weekdayMinutes) => s.setPrefs({ weekdayMinutes })} />
@@ -222,11 +270,13 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
             </View>
           ) : null}
         </View>
-      </Block>
-
-      <NotificationBlock />
-
-      <SectionRow title="Alerji" />
+      </Card>
+      </>
+    );
+  }
+  if (section === 'allergy') {
+    return (
+      <>
       <Notice icon="shield-outline" tone="warm" style={{ marginBottom: 14 }}>
         <T style={{ fontSize: 15, lineHeight: 22 }}>Alerjen bilgisi doğrulanmış tarifimiz henüz yok. Bir alerji seçersen öneriler boş kalır; yanlış güven vermek istemiyoruz.</T>
         <T style={{ fontSize: 15, lineHeight: 22 }}>Sofra çölyak için uygun değildir.</T>
@@ -236,11 +286,26 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
           <Chip key={key} label={ALLERGEN_LABEL[key]} selected={prefs.allergies.includes(key)} onPress={() => toggleAllergy(key)} />
         ))}
       </View>
-
-      <SectionRow title="Görünüm" />
-      <Segmented label="Tema" options={THEMES} value={theme?.pref ?? 'system'} onChange={(pref) => theme?.setPref(pref)} />
-
-      <SectionRow title="Verilerin" />
+      </>
+    );
+  }
+  if (section === 'notify') {
+    return (
+      <>
+        <NotificationBlock />
+      </>
+    );
+  }
+  if (section === 'theme') {
+    return (
+      <>
+        <Segmented label="Tema" options={THEMES} value={theme?.pref ?? 'system'} onChange={(pref) => theme?.setPref(pref)} />
+      </>
+    );
+  }
+  if (section === 'data') {
+    return (
+      <>
       <T muted>{account.user ? 'Yazdıkların bu cihazda durur ve hesabına yedeklenir.' : 'Yazdıkların yalnız bu cihazda durur.'}</T>
       <T v="small" muted>
         Dışa aktarmaya ve yedeğe tariflerinin fotoğrafları girmez.
@@ -252,7 +317,7 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
       </View>
 
       <View style={{ marginTop: 24 }}>
-        <Collapse title="Hakkında ve kaynaklar" open={open === 'about'} onToggle={toggleOpen('about')}>
+        <Collapse title="Hakkında ve kaynaklar" open={about} onToggle={() => setAbout(!about)}>
           <View style={{ gap: 12 }}>
             <T>Uygulamadaki tarifleri kendimiz yazdık. Hepsi taslak: mutfakta denenip düzeltildikçe bu işaret kalkacak.</T>
             <T>Besin değerleri USDA FoodData Central verileriyle malzemelerden hesaplanır ve yaklaşıktır. Pişirme kaybı ve marka farkı dahil değildir.</T>
@@ -272,9 +337,39 @@ function ProfileBody({ notify }: { notify: (text: string) => void }) {
           <Button label="Vazgeç" kind="ghost" onPress={() => setDeleting(false)} />
         </View>
       </Sheet>
+      </>
+    );
+  }
+
+  const go = (bolum: Section) => () => router.push({ pathname: '/profil', params: { bolum } });
+  const some = (n: number) => (n ? String(n) : undefined);
+  return (
+    <>
+      <ProfileCard />
+      <AccountBlock />
+
+      <SectionRow title="Mutfağım" />
+      <Row title={TITLES.saved} note={some(saved.length)} onPress={go('saved')} />
+      <Row title={TITLES.own} note={some(own.length)} onPress={go('own')} />
+      <Row title={TITLES.collections} note={some(s.collections.length)} onPress={go('collections')} />
+      <Row title={TITLES.recent} onPress={go('recent')} />
+      <Row title={TITLES.log} note={some(s.cookLog.length)} onPress={go('log')} />
+
+      <SectionRow title="Sofram" />
+      <Row title={TITLES.home} note={`${prefs.people} kişi`} onPress={go('home')} />
+      <Row title={TITLES.food} onPress={go('food')} />
+      <Row title={TITLES.allergy} note={prefs.allergies.length ? `${prefs.allergies.length} seçili` : undefined} onPress={go('allergy')} />
+      <Row title="Miniklerin sofrası" onPress={() => router.push('/cocuk')} />
+      <Row title="Fit: kalori ve hedef" onPress={() => router.push('/fit')} />
+
+      <SectionRow title="Uygulama" />
+      <Row title={TITLES.notify} onPress={go('notify')} />
+      <Row title={TITLES.theme} onPress={go('theme')} />
+      <Row title={TITLES.data} onPress={go('data')} />
     </>
   );
 }
+
 
 function Group({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   return (

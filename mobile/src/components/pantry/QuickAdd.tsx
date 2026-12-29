@@ -27,10 +27,10 @@ export function QuickAdd({ names, wrap, onToggle }: { names: string[]; wrap?: bo
         accessibilityRole="checkbox"
         aria-checked={on}
         accessibilityLabel={capitalize(name)}
-        style={({ pressed }) => [styles.chip, { backgroundColor: on ? p.brand : p.surface, borderColor: on ? p.brand : p.chipBorder, opacity: pressed ? 0.6 : 1 }]}>
+        style={({ pressed }) => [styles.chip, { backgroundColor: on ? p.brandSoft : p.surface, borderColor: on ? p.brand : p.chipBorder, opacity: pressed ? 0.6 : 1 }]}>
         <Emoji size={18}>{ingredientEmoji(name)}</Emoji>
-        <T style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 18, color: on ? p.brandInk : p.ink }}>{capitalize(name)}</T>
-        <Ionicons name={on ? 'checkmark' : 'add'} size={16} color={on ? p.brandInk : p.inkMuted} />
+        <T style={{ fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: on ? p.brand : p.ink }}>{capitalize(name)}</T>
+        <Ionicons name={on ? 'checkmark' : 'add'} size={16} color={on ? p.brand : p.inkMuted} />
       </Pressable>
     );
   });

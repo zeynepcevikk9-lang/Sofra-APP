@@ -123,7 +123,8 @@ export const font = {
   heavy: 'DMSans_800ExtraBold',
 } as const;
 
-export const radius = { sm: 8, md: 10, lg: 12, xl: 16, pill: 999 } as const;
+// 12 düğme/alan, 16 kart, hap biçimli çipler.
+export const radius = { sm: 12, md: 12, lg: 12, xl: 16, pill: 999 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 const never = () => () => {};

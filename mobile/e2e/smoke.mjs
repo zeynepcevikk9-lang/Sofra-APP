@@ -47,8 +47,8 @@ let failed = false;
 try {
   // İlk açılış soruları
   await page.goto(base);
-  await sees('Soframız hazırlanıyor'); // açılış animasyonu
-  await tap('Başlayalım');
+  await tap('Başlayalım'); // açılış ekranı beklenmeden ilk soru gelir
+  assert.equal(await page.getByText('Soframız hazırlanıyor').count(), 0);
   await page.getByLabel('Kişi sayısı: artır').click();
   await tap('Devam', true);
   await tap('45 dakika');
@@ -57,11 +57,25 @@ try {
   await tap('Bu akşamın menüsünü göster');
   await waitState((s) => s.onboarded && s.prefs.people === 5 && s.pantry.some((item) => item.name === 'yumurta'), 'hoş geldin');
 
+  // Ana sayfa: tek ana düğme ilk ekranda, market ve dolap blokları, seçenekler pencerede
+  const main = page.getByRole('button', { name: /Bu akşam bunu yapalım|Pişirmeye başla/ });
+  const box = await main.boundingBox();
+  assert.ok(box && box.y + box.height <= 844 - 72, 'ana düğme ilk ekranda değil');
+  await sees('Dolabım');
+  await sees('Market');
+  await tap('Değiştir', true);
+  await sees('Kendim seçeyim');
+  await page.getByLabel('Kişi sayısı: artır').filter({ visible: true }).waitFor();
+  await page.getByLabel('Kapat', { exact: true }).click();
+
   // Haftayı kur
   await page.goto(`${base}/hafta`);
   await tap(/Haftamı kur|Boş günleri doldur/);
   const planned = await waitState((s) => Object.keys(s.plan).length > 0, 'hafta planı');
   for (const menu of Object.values(planned.plan)) assert.ok(menu.dishes.length >= 1);
+  await page.goto(base);
+  await sees(/ürün alınacak/);
+  await sees('Alışverişe başla');
 
   // Market → işaretle → dolap
   await page.goto(`${base}/market`);
@@ -118,6 +132,8 @@ try {
   await page.goto(`${base}/profil`);
   await page.getByLabel('Adın').fill('Ayşe');
   await waitState((s) => s.profile.name === 'Ayşe', 'profil adı');
+  assert.equal(await page.getByText('Google ile giriş yap').count(), 0);
+  await tap('Bildirimler', true);
   await sees(/Hatırlatmalar telefon uygulamasında çalışır/);
   assert.equal(await page.getByText('Google ile giriş yap').count(), 0);
 

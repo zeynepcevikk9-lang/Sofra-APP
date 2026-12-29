@@ -1,11 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, ScrollViewInstance, View } from 'react-native';
-import Animated, { FadeInDown, FadeInLeft, FadeInRight, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { Intro } from '@/src/components/Intro';
 
 import { Button, Chip, IconButton, Skeleton, Stepper, SwitchRow, T } from '@/src/components/ui';
 import type { Prefs } from '@/src/engine';
@@ -37,26 +34,12 @@ const DISLIKES = [
 ];
 const COMMON = ['yumurta', 'soğan', 'patates', 'domates', 'salça', 'yoğurt', 'pirinç', 'bulgur', 'makarna', 'kırmızı mercimek', 'nohut', 'kıyma', 'tavuk göğsü', 'havuç', 'beyaz peynir', 'limon'];
 const STEPS = 4;
-const INTRO_KEY = 'sofra.intro';
 
 export default function Welcome() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const { ready } = useStore();
-  const reduced = useReducedMotion();
-  // Açılış animasyonu bir kez oynar; hareket azaltılmışsa hiç oynamaz.
-  const [intro, setIntro] = useState<'bak' | 'oynat' | 'bitti'>('bak');
-  useEffect(() => {
-    AsyncStorage.getItem(INTRO_KEY)
-      .catch(() => null)
-      .then((seen) => {
-        setIntro(seen || reduced ? 'bitti' : 'oynat');
-        if (!seen) AsyncStorage.setItem(INTRO_KEY, '1').catch(() => {});
-      });
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- bilerek yalnız bu tetikleyiciler
-  }, []);
-  if (ready && intro === 'oynat') return <Intro onDone={() => setIntro('bitti')} />;
-  if (ready && intro === 'bitti') return <Flow />;
+  if (ready) return <Flow />;
   return (
     <View style={{ flex: 1, backgroundColor: p.bg, paddingTop: insets.top + 80, paddingHorizontal: 24, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
       <Skeleton heights={[200, 24, 52]} />
@@ -120,7 +103,7 @@ function Flow() {
                 </T>
               </Animated.View>
               <Animated.View entering={FadeInDown.duration(420).delay(240)}>
-                <T muted style={{ textAlign: 'center', fontSize: 17, lineHeight: 26, maxWidth: 330 }}>
+                <T muted style={{ textAlign: 'center', maxWidth: 330 }}>
                   Birkaç kısa soruyla akşam yemeğini, listeni ve dolabını hazırlayalım.
                 </T>
               </Animated.View>

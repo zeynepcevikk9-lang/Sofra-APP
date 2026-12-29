@@ -41,7 +41,7 @@ export default function History() {
             const dishes = [...new Map([...cooked, ...planned].map((recipe) => [recipe.id, recipe])).values()];
             if (!dishes.length) return null;
             return (
-              <View key={day} style={{ backgroundColor: p.surface, borderColor: p.line, borderWidth: 1, borderRadius: 22, paddingHorizontal: 12, paddingTop: 12 }}>
+              <View key={day} style={{ backgroundColor: p.surface, borderColor: p.line, borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingTop: 12 }}>
                 <T v="h3" accessibilityRole="header">{`${shortDate(day)}, ${dayName(day)}`}</T>
                 {dishes.map((recipe) => {
                   const log = logs.find((entry) => entry.recipeId === recipe.id);

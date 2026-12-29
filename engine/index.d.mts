@@ -174,3 +174,4 @@ export function isShort(have: string, needs: string[]): boolean;
 export function isBuyAmount(text: string): boolean;
 export function buyLine(line: { amounts: string[]; edited: boolean }): { buy: string; recipe: string };
 export function defaultUnit(name: string): string;
+export function unitChoices(name: string, current?: string): string[];

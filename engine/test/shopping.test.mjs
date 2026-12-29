@@ -114,3 +114,10 @@ test('alışveriş kaydı: tutar yalnız yazılan fiyattan, bozuk kayıt atılı
   assert.deepEqual(readAmounts({ süt: ' 2 litre ', un: 5 }), { süt: '2 litre' });
   assert.deepEqual([readBudget(1500), readBudget(-1), readBudget('5')], [1500, 0, 0]);
 });
+
+test('birim seçenekleri ürüne göre gelir, seçili birim kaybolmaz', async () => {
+  const { unitChoices } = await import('../units.mjs');
+  assert.deepEqual(unitChoices('kıyma').slice(0, 2), ['g', 'kg']);
+  assert.ok(!unitChoices('kıyma').includes('L'));
+  assert.ok(unitChoices('kıyma', 'kutu').includes('kutu'));
+});

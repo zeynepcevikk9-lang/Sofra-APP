@@ -105,3 +105,22 @@ export function defaultUnit(name) {
   const found = findIngredient(name);
   return found ? (BY_NAME.get(found.name) ?? BY_AISLE[found.aisle] ?? 'adet') : 'adet';
 }
+
+const CHOICES = {
+  adet: ['adet', 'kg', 'paket'],
+  g: ['g', 'kg', 'paket', 'adet'],
+  kg: ['kg', 'g', 'paket', 'adet'],
+  L: ['L', 'ml', 'paket', 'kutu'],
+  ml: ['ml', 'L', 'kutu', 'kavanoz'],
+  demet: ['demet', 'adet', 'g'],
+  paket: ['paket', 'g', 'kg', 'adet'],
+  kavanoz: ['kavanoz', 'g', 'kg'],
+  kutu: ['kutu', 'g', 'adet'],
+};
+
+/** Ürüne uyan birimler, en olası önce. Seçili birim listede yoksa sona eklenir; başkası "diğer" ile yazılır. */
+export function unitChoices(name, current) {
+  if (!findIngredient(name)) return [...UNITS];
+  const list = CHOICES[defaultUnit(name)];
+  return current && UNITS.includes(current) && !list.includes(current) ? [...list, current] : [...list];
+}

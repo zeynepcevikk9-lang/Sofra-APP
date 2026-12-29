@@ -229,7 +229,7 @@ function PantryList() {
 
         {!empty && view === 'shelves' && !picking && cookable.list.length ? (
           <>
-            <SectionRow title="Şimdi pişirebilirsin" right="Tümü" onRight={() => setView('cook')} />
+            <SectionRow title={cookable.list.some((idea) => !idea.missing.length) ? 'Şimdi pişirebilirsin' : 'Az eksikle pişer'} right="Tümü" onRight={() => setView('cook')} />
             <ReadyRail list={cookable.list} />
           </>
         ) : null}

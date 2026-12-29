@@ -38,9 +38,10 @@ test('aynı tarif iki günde iki kez sayılır; aynı gün iki kez verilse de bi
 test('dolap durumu', () => {
   const plan = { d1: { dishes: ['a', 'b'] } };
   const withPantry = (...pantry) => list(plan, { pantry });
-  const have = withPantry(stock('domatesler', { quantity: '2 adet' }));
+  assert.equal(find(withPantry(stock('domates', { quantity: '2 adet' })), 'domates').status, 'need', 'yetmeyen miktar listeye girer');
+  const have = withPantry(stock('domatesler', { quantity: '5 adet' }));
   assert.equal(find(have, 'domates').status, 'maybe_have');
-  assert.equal(find(have, 'domates').pantryNote, 'Dolabında: 2 adet');
+  assert.equal(find(have, 'domates').pantryNote, 'Dolabında: 5 adet');
   assert.ok(have.maybeHave.some((item) => item.name === 'domates'));
   for (const state of ['low', 'finished']) assert.equal(find(withPantry(stock('domates', { state })), 'domates').status, 'need');
   assert.equal(find(withPantry(stock('zeytinyağı', { state: 'finished' })), 'zeytinyağı').status, 'need', 'biten temel ürün listeye girer');

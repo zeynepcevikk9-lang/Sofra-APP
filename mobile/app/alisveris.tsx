@@ -9,6 +9,7 @@ import { FinishSheet } from '@/src/components/market/FinishSheet';
 import { AisleHead, ProgressBar } from '@/src/components/market/parts';
 import { Screen } from '@/src/components/Screen';
 import { Button, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
+import { buyLine } from '@/src/engine';
 import type { MarketLine } from '@/src/engine';
 import { capitalize } from '@/src/lib/recipes';
 import { useMarket, useWeekState } from '@/src/lib/useMarket';
@@ -160,7 +161,8 @@ function StoreMode() {
 
 function BigRow({ line, checked, onPress }: { line: MarketLine; checked: boolean; onPress: () => void }) {
   const p = usePalette();
-  const amount = line.amounts.join(' + ');
+  const { buy, recipe } = buyLine(line);
+  const amount = buy || (recipe && `${line.recipeIds.length ? 'tarifte' : 'sofrada'} ${recipe}`);
   return (
     <Pressable
       onPress={onPress}

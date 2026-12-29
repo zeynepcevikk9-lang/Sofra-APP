@@ -11,7 +11,7 @@ import { Collapse, Field, SearchField, Segmented, TextButton, Toast } from '@/sr
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { Button, Chip, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
-import { findIngredient, sameIngredient, spentOn, suggestBuys } from '@/src/engine';
+import { buyLine, findIngredient, sameIngredient, spentOn, suggestBuys } from '@/src/engine';
 import type { MarketLine, ShoppingItem } from '@/src/engine';
 import { shortDate, weekKeys } from '@/src/lib/dates';
 import { formatPrice, listAsText, openPriceComparison, parsePrice, pricedNote, shopHint } from '@/src/lib/market';
@@ -261,7 +261,8 @@ function Suggestions({ exclude, onAdd }: { exclude: string[]; onAdd: (name: stri
 
 function Row({ line, first, checked, price, onToggle, onDetails }: { line: MarketLine; first: boolean; checked: boolean; price?: number; onToggle: () => void; onDetails: () => void }) {
   const p = usePalette();
-  const amount = line.amounts.join(' + ');
+  const { buy, recipe } = buyLine(line);
+  const measure = recipe && `${line.recipeIds.length ? 'tarifte' : 'sofrada'} ${recipe}`;
   const hint = line.edited ? '' : shopHint(line.name, line.amounts);
   const why = mealsOf(line.recipeIds) || (line.extraId ? 'Sen ekledin' : '');
   // Satırda ilk yemek ve kalanların sayısı; tamamı ürün ayrıntısında.
@@ -269,16 +270,24 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
   const whyShort = firstMeal && line.recipeIds.length > 1 ? `${firstMeal} +${line.recipeIds.length - 1} yemek` : why;
   return (
     <View style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: p.line }]}>
-      <Pressable
-        onPress={onToggle}
-        accessibilityRole="checkbox"
-        aria-checked={checked}
-        accessibilityLabel={[capitalize(line.name), amount, hint, why].filter(Boolean).join(', ')}
-        style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
+      {/* Kutu ve emoji işaretler; yazıya dokunmak ayrıntıyı açar. */}
+      <Pressable onPress={onToggle} accessibilityRole="checkbox" aria-checked={checked} accessibilityLabel={[capitalize(line.name), buy, measure, line.pantryNote, hint, why].filter(Boolean).join(', ')} style={({ pressed }) => [styles.check, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={[styles.box, { borderColor: checked ? p.brand : p.inkMuted, backgroundColor: checked ? p.brand : 'transparent' }]}>{checked ? <Ionicons name="checkmark" size={19} color={p.brandInk} /> : null}</View>
         <EmojiBadge emoji={ingredientEmoji(line.name)} size={40} bg={p.surfaceAlt} />
+      </Pressable>
+      <Pressable onPress={onDetails} accessibilityRole="button" accessibilityLabel={`${capitalize(line.name)}: ${buy ? `${buy}, ` : ''}${price ? `${formatPrice(price)} TL, ` : ''}miktar ve fiyatı düzenle`} style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={{ flex: 1 }}>
           <T style={{ fontFamily: font.semi, color: checked ? p.inkMuted : p.ink, textDecorationLine: checked ? 'line-through' : 'none' }}>{capitalize(line.name)}</T>
+          {measure && !checked ? (
+            <T v="small" color={p.ink}>
+              {measure}
+            </T>
+          ) : null}
+          {line.pantryNote && !checked ? (
+            <T v="small" color={p.accentInk}>
+              {line.pantryNote}
+            </T>
+          ) : null}
           {why && !checked ? (
             <T v="small" muted numberOfLines={2}>
               {whyShort}
@@ -290,16 +299,22 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
             </T>
           ) : null}
         </View>
-      </Pressable>
-      <Pressable onPress={onDetails} accessibilityRole="button" accessibilityLabel={`${capitalize(line.name)}: ${amount ? `${amount}, ` : ''}${price ? `${formatPrice(price)} TL, ` : ''}miktar ve fiyatı düzenle`} style={({ pressed }) => [styles.side, { opacity: pressed ? 0.6 : 1 }]}>
-        {amount ? (
-          <View style={[styles.qty, { backgroundColor: p.surfaceAlt }]}>
-            <T v="tiny" numberOfLines={2} style={{ textAlign: 'center' }}>
-              {amount}
-            </T>
-          </View>
-        ) : null}
-        {price ? <T v="tiny" color={p.brand}>{`${formatPrice(price)} TL`}</T> : <Ionicons name="create-outline" size={18} color={p.inkMuted} />}
+        <View style={styles.side}>
+          {buy ? (
+            <View style={[styles.qty, { backgroundColor: p.surfaceAlt }]}>
+              <T v="label" numberOfLines={2} style={{ textAlign: 'center' }}>
+                {buy}
+              </T>
+            </View>
+          ) : !checked ? (
+            <View style={[styles.qty, { borderWidth: 1, borderColor: p.chipBorder }]}>
+              <T v="tiny" muted>
+                Miktar seç
+              </T>
+            </View>
+          ) : null}
+          {price ? <T v="tiny" color={p.brand}>{`${formatPrice(price)} TL`}</T> : null}
+        </View>
       </Pressable>
     </View>
   );
@@ -308,11 +323,12 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
 function Optional({ item, onAdd }: { item: ShoppingItem; onAdd: () => void }) {
   const p = usePalette();
   const meals = mealsOf(item.recipeIds);
+  const { buy, recipe } = buyLine({ amounts: item.amounts, edited: false });
   return (
     <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${capitalize(item.name)} listeye ekle`} style={({ pressed }) => [styles.optional, { opacity: pressed ? 0.6 : 1 }]}>
       <Emoji size={22}>{ingredientEmoji(item.name)}</Emoji>
       <View style={{ flex: 1 }}>
-        <T style={{ fontFamily: font.semi }}>{[capitalize(item.name), item.amounts.join(' + ')].filter(Boolean).join(' · ')}</T>
+        <T style={{ fontFamily: font.semi }}>{[capitalize(item.name), buy || (recipe && `tarifte ${recipe}`)].filter(Boolean).join(' · ')}</T>
         <T v="small" color={p.inkMuted}>
           {[item.pantryNote, meals].filter(Boolean).join(' · ')}
         </T>
@@ -412,7 +428,8 @@ function History() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'stretch' },
-  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 76, minHeight: 64, paddingRight: 12 },
+  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 10 },
   box: { width: 28, height: 28, borderRadius: radius.sm, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   side: { minWidth: 56, maxWidth: 110, paddingLeft: 8, alignItems: 'flex-end', justifyContent: 'center', gap: 2 },
   qty: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },

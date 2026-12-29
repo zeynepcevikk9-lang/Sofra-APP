@@ -18,7 +18,7 @@ export function dayBadge(days: number) {
 const SHELF_TINT: Record<string, TintKey> = { buzdolabi: 'fridge', sebzelik: 'leaf', kiler: 'cupboard', dondurucu: 'freezer' };
 
 /** Dört raf, her biri kendi renginde; her ürün iki sütunlu bir kutu. Seçim kipinde dokunmak ürünü işaretler. */
-export function Shelves({ pantry, picking, picked, onPress }: { pantry: PantryItem[]; picking: boolean; picked: string[]; onPress: (item: PantryItem) => void }) {
+export function Shelves({ pantry, picking, picked, onPress, onQuantity }: { pantry: PantryItem[]; picking: boolean; picked: string[]; onPress: (item: PantryItem) => void; onQuantity: (item: PantryItem) => void }) {
   const p = usePalette();
   return (
     <View style={{ gap: 14 }}>
@@ -39,7 +39,7 @@ export function Shelves({ pantry, picking, picked, onPress }: { pantry: PantryIt
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 }}>
               {items.map((item) => (
-                <Tile key={item.id} item={item} picking={picking} on={picked.includes(item.name)} onPress={() => onPress(item)} />
+                <Tile key={item.id} item={item} picking={picking} on={picked.includes(item.name)} onPress={() => onPress(item)} onQuantity={() => onQuantity(item)} />
               ))}
             </View>
           </View>
@@ -49,7 +49,7 @@ export function Shelves({ pantry, picking, picked, onPress }: { pantry: PantryIt
   );
 }
 
-function Tile({ item, picking, on, onPress }: { item: PantryItem; picking: boolean; on: boolean; onPress: () => void }) {
+function Tile({ item, picking, on, onPress, onQuantity }: { item: PantryItem; picking: boolean; on: boolean; onPress: () => void; onQuantity: () => void }) {
   const p = usePalette();
   const days = item.state === 'finished' ? null : daysLeft(item);
   const badge = item.state !== 'available' ? STATE_LABEL[item.state] : days !== null && days <= 7 ? dayBadge(days) : null;
@@ -57,26 +57,36 @@ function Tile({ item, picking, on, onPress }: { item: PantryItem; picking: boole
   const off = item.state === 'finished' || (picking && days !== null && days < 0);
   return (
     <View style={{ width: '50%', padding: 4 }}>
-      <Pressable
-        onPress={onPress}
-        disabled={picking && off}
-        accessibilityRole={picking ? 'checkbox' : 'button'}
-        {...(picking ? { 'aria-checked': on } : null)}
-        accessibilityLabel={[capitalize(item.name), item.quantity, badge].filter(Boolean).join(', ')}
-        style={({ pressed }) => [styles.tile, { backgroundColor: on ? p.brandSoft : p.surface, borderColor: on ? p.brand : urgent ? p.accent : p.surface, opacity: off ? 0.55 : pressed ? 0.7 : 1 }]}>
-        <Emoji size={24}>{ingredientEmoji(item.name)}</Emoji>
-        <View style={{ flex: 1 }}>
-          <T numberOfLines={2} style={styles.name}>
-            {capitalize(item.name)}
-          </T>
-          {item.quantity || badge ? (
-            <T numberOfLines={1} style={[styles.qty, { color: urgent ? p.accentInk : p.inkMuted }]}>
-              {[item.quantity, badge].filter(Boolean).join(' · ')}
+      <View style={[styles.tile, { backgroundColor: on ? p.brandSoft : p.surface, borderColor: on ? p.brand : urgent ? p.accent : p.surface, opacity: off ? 0.55 : 1 }]}>
+        <Pressable
+          onPress={onPress}
+          disabled={picking && off}
+          accessibilityRole={picking ? 'checkbox' : 'button'}
+          {...(picking ? { 'aria-checked': on } : null)}
+          accessibilityLabel={[capitalize(item.name), item.quantity, badge].filter(Boolean).join(', ')}
+          style={({ pressed }) => [styles.tileMain, { opacity: pressed ? 0.6 : 1 }]}>
+          <Emoji size={24}>{ingredientEmoji(item.name)}</Emoji>
+          <View style={{ flex: 1 }}>
+            <T numberOfLines={2} style={styles.name}>
+              {capitalize(item.name)}
             </T>
-          ) : null}
-        </View>
-        {on ? <Ionicons name="checkmark-circle" size={20} color={p.brand} /> : null}
-      </Pressable>
+            {badge ? (
+              <T numberOfLines={1} style={[styles.qty, { color: urgent ? p.accentInk : p.inkMuted }]}>
+                {badge}
+              </T>
+            ) : null}
+          </View>
+          {on ? <Ionicons name="checkmark-circle" size={20} color={p.brand} /> : null}
+        </Pressable>
+        {picking ? null : (
+          <Pressable onPress={onQuantity} accessibilityRole="button" accessibilityLabel={`${capitalize(item.name)}: ${item.quantity ? `${item.quantity}, miktarı değiştir` : 'miktar ekle'}`} style={({ pressed }) => [styles.amount, { backgroundColor: p.surfaceAlt, opacity: pressed ? 0.6 : 1 }]}>
+            <T numberOfLines={1} style={[styles.amountText, { color: item.quantity ? p.ink : p.inkMuted }]}>
+              {item.quantity || 'Miktar ekle'}
+            </T>
+            <Ionicons name={item.quantity ? 'chevron-down' : 'add'} size={15} color={p.inkMuted} />
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
@@ -125,7 +135,10 @@ export function RescueStrip({ list, onItem, onRecipe }: { list: Rescue[]; onItem
 const styles = StyleSheet.create({
   shelf: { borderRadius: 20, borderWidth: 1, padding: 10 },
   shelfHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4, paddingHorizontal: 2 },
-  tile: { minHeight: 56, flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 8 },
+  tile: { flexGrow: 1, gap: 6, borderRadius: 14, borderWidth: 1, padding: 6 },
+  tileMain: { flexGrow: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 },
+  amount: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 8 },
+  amountText: { fontFamily: font.bold, fontSize: 14, lineHeight: 18, flexShrink: 1 },
   name: { fontFamily: font.semi, fontSize: 14, lineHeight: 18 },
   qty: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
   days: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

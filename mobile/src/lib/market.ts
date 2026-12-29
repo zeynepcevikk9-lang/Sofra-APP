@@ -1,5 +1,6 @@
 import { Linking } from 'react-native';
 
+import { buyLine } from '@/src/engine';
 import type { ShoppingItem } from '@/src/engine';
 import { capitalize } from '@/src/lib/recipes';
 import { todayKey, weekKeys } from '@/src/lib/dates';
@@ -55,10 +56,16 @@ export function shopHint(name: string, amounts: string[]): string {
   return '';
 }
 
-export function listAsText(title: string, sections: { label: string; items: Pick<ShoppingItem, 'name' | 'amounts'>[] }[], checked: Set<string>): string {
+export function listAsText(title: string, sections: { label: string; items: (Pick<ShoppingItem, 'name' | 'amounts'> & { edited?: boolean })[] }[], checked: Set<string>): string {
+  const line = (item: (typeof sections)[number]['items'][number]) => {
+    const { buy, recipe } = buyLine({ amounts: item.amounts, edited: !!item.edited });
+    const amount = buy || (recipe && `tarifte ${recipe}`);
+    const hint = item.edited ? '' : shopHint(item.name, item.amounts);
+    return `- ${capitalize(item.name)}${amount ? ` (${amount})` : ''}${hint ? `: ${hint}` : ''}`;
+  };
   const blocks = sections
     .map((section) => ({ ...section, items: section.items.filter((item) => !checked.has(item.name)) }))
     .filter((section) => section.items.length)
-    .map((section) => `${section.label}\n${section.items.map((item) => `- ${capitalize(item.name)}${item.amounts.length ? ` (${item.amounts.join(' + ')})` : ''}${shopHint(item.name, item.amounts) ? `: ${shopHint(item.name, item.amounts)}` : ''}`).join('\n')}`);
+    .map((section) => `${section.label}\n${section.items.map(line).join('\n')}`);
   return [title, ...blocks].join('\n\n');
 }

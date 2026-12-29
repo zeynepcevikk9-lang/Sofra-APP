@@ -3,8 +3,11 @@
  * Kaydetmez: kullanıcı önizlemeyi onaylamadan dolap değişmez. Miktar uydurmaz.
  */
 import { detectIngredient, findIngredient, foldText } from './ingredients.mjs';
+import { formatQty } from './units.mjs';
 
-const UNITS = { kg: 'kg', kilo: 'kg', g: 'g', gr: 'g', gram: 'g', adet: 'adet', tane: 'adet', litre: 'l', l: 'l', ml: 'ml', paket: 'paket', kutu: 'kutu', demet: 'demet', bag: 'demet', sise: 'şişe', kavanoz: 'kavanoz', dilim: 'dilim', dis: 'diş' };
+const UNITS = { kg: 'kg', kilo: 'kg', g: 'g', gr: 'g', gram: 'g', adet: 'adet', tane: 'adet', litre: 'L', lt: 'L', l: 'L', ml: 'ml', paket: 'paket', kutu: 'kutu', demet: 'demet', bag: 'demet', sise: 'şişe', kavanoz: 'kavanoz', dilim: 'dilim', dis: 'diş' };
+/** Mutfak ölçüsü "adet" sanılmasın. */
+const MEASURES = { 'su bardagi': 'su bardağı', bardak: 'su bardağı', 'cay bardagi': 'çay bardağı', 'yemek kasigi': 'yemek kaşığı', 'tatli kasigi': 'tatlı kaşığı', 'cay kasigi': 'çay kaşığı' };
 const WORD_NUMBERS = { yarim: 0.5, bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 };
 
 function statusFor(chunk) {
@@ -15,12 +18,14 @@ function statusFor(chunk) {
 }
 
 export function parseQuantityText(value) {
-  const text = foldText(value).replace(/(\d),(\d)/g, '$1.$2');
-  const match = text.match(/(?:^| )(\d+(?:\.\d+)?|yarim|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on)(?: ?([a-z]+))?/);
+  const text = foldText(value)
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/(^| )(\d+)\/(\d+)/g, (_, gap, top, bottom) => `${gap}${Number(top) / Number(bottom)}`);
+  const match = text.match(/(?:^| )(\d+(?:\.\d+)?|yarim|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on)( bucuk)?(?: ?((?:su|cay) bardagi|(?:yemek|tatli|cay) kasigi|[a-z]+))?/);
   if (!match) return { text: null, value: null, unit: null };
-  const number = WORD_NUMBERS[match[1]] ?? Number(match[1]);
-  const unit = UNITS[match[2]] ?? 'adet';
-  return { text: `${String(number).replace('.', ',')} ${unit}`, value: number, unit };
+  const number = (WORD_NUMBERS[match[1]] ?? Number(match[1])) + (match[2] ? 0.5 : 0);
+  const unit = MEASURES[match[3]] ?? UNITS[match[3]] ?? 'adet';
+  return { text: formatQty(number, unit), value: number, unit };
 }
 
 export function canonicalizeIngredient(value) {

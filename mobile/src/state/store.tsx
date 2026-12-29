@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, NOTIFY_DEFAULTS, parseClock, readNotify, makeTrip, ownToRecipe, readAmounts, readBudget, readTrips, readOwnRecipe, readOwnRecipes, sameIngredient, SHELVES } from '@/src/engine';
+import { calculateFitTarget, COURSES, findIngredient, GUEST_STYLES, normalizeQuantity, NOTIFY_DEFAULTS, parseClock, readNotify, makeTrip, ownToRecipe, readAmounts, readBudget, readTrips, readOwnRecipe, readOwnRecipes, sameIngredient, SHELVES } from '@/src/engine';
 import type { FitProfile, FitTarget, GuestDishes, GuestStyle, Menu, MenuContext, NotifySettings, OwnRecipe, PantryItem, ParsedItem, Plan, Prefs, Price, Recipe, StockState, Trip } from '@/src/engine';
 import { todayKey } from '@/src/lib/dates';
 import { RECIPES, setOwnRecipes } from '@/src/lib/recipes';
@@ -111,7 +111,7 @@ function readState(raw: unknown): AppState {
       .map((item) => ({
         id: text(item.id) ? item.id : uid(),
         name: item.name,
-        quantity: typeof item.quantity === 'string' ? item.quantity : '',
+        quantity: typeof item.quantity === 'string' ? normalizeQuantity(item.quantity) : '',
         state: ['available', 'low', 'finished'].includes(item.state) ? item.state : 'available',
         expiry: DAY_KEY.test(item.expiry) ? item.expiry : '',
         addedAt: typeof item.addedAt === 'string' ? item.addedAt : '',
@@ -124,7 +124,7 @@ function readState(raw: unknown): AppState {
     prices: Object.fromEntries(
       Object.entries(isObject(saved.prices) ? saved.prices : {}).filter(([, price]: [string, any]) => Number.isFinite(price?.price) && price.price > 0 && text(price?.date)),
     ) as Record<string, Price>,
-    listAmounts: readAmounts(saved.listAmounts),
+    listAmounts: Object.fromEntries(Object.entries(readAmounts(saved.listAmounts)).map(([name, amount]) => [name, normalizeQuantity(amount)])),
     trips: readTrips(saved.trips),
     budget: readBudget(saved.budget),
     mealTimes: Object.fromEntries(Object.entries(isObject(saved.mealTimes) ? saved.mealTimes : {}).filter(([day, time]) => DAY_KEY.test(day) && parseClock(time as string) !== null)) as Record<string, string>,
@@ -199,7 +199,7 @@ type Store = AppState & {
   addCookLog: (entry: Omit<CookLog, 'id'>) => void;
   toggleChecked: (name: string) => void;
   /** Alışverişi bitirir: işaretlenenler dolaba "var" olarak girer, geçmişe yazılır. Dönen kayıt "Geri al" içindir. */
-  finishShopping: (items: { name: string; amount: string }[], expiries: Record<string, string>) => ShoppingSnapshot;
+  finishShopping: (items: { name: string; amount: string; quantity?: string }[], expiries: Record<string, string>) => ShoppingSnapshot;
   restoreShopping: (snapshot: ShoppingSnapshot) => void;
   setListAmount: (name: string, amount: string) => void;
   setBudget: (budget: number) => void;
@@ -359,7 +359,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const id = uid();
       edit((s) => ({
         // Yeni alınan ürüne eski paketin miktarı ve tarihi kalmasın; miktar yalnız kullanıcı yazdıysa gelir.
-        pantry: names.reduce((pantry, name) => upsert(pantry, name, { state: 'available', quantity: s.listAmounts[name] ?? '', expiry: expiries[name] ?? '' }), s.pantry),
+        pantry: items.reduce((pantry, { name, quantity }) => upsert(pantry, name, { state: 'available', quantity: (quantity ?? s.listAmounts[name] ?? '').trim(), expiry: expiries[name] ?? '' }), s.pantry),
         extras: s.extras.filter((extra) => !names.includes(extra.name)),
         checked: s.checked.filter((name) => !names.includes(name)),
         listAmounts: Object.fromEntries(Object.entries(s.listAmounts).filter(([name]) => !names.includes(name))),

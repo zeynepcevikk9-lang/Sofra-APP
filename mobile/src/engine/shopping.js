@@ -2,8 +2,9 @@
 /** Plandan market listesi ve yalnız kullanıcının girdiği fiyatlarla sepet tahmini. */
 import { formatAmount, parseAmount } from './amounts.js';
 import { AISLES, findIngredient, foldText, sameIngredient } from './ingredients.js';
+import { isShort } from './units.js';
 
-const VOLUME_ML = { 'çay kaşığı': 5, 'tatlı kaşığı': 10, 'yemek kaşığı': 15, 'su bardağı': 200, ml: 1, litre: 1000 };
+const VOLUME_ML = { L: 1000,  'çay kaşığı': 5, 'tatlı kaşığı': 10, 'yemek kaşığı': 15, 'su bardağı': 200, ml: 1, litre: 1000 };
 const WEIGHT_G = { g: 1, kg: 1000 };
 /** Markette yarısı alınamayan birimler: liste yukarı yuvarlanır. */
 const PIECES = new Set(['adet', 'kutu', 'paket', 'demet', 'kase', 'kavanoz', 'şişe', 'diş', 'dilim', 'yaprak', 'dal', 'avuç', 'tutam']);
@@ -52,7 +53,7 @@ function pantryStatus(name, pantry, today) {
   const exact = pantry.filter((item) => canonical(item.name) === name);
   const expired = (item) => Boolean(item.expiry) && item.expiry < today;
   const fresh = exact.find((item) => item.state === 'available' && !expired(item));
-  if (fresh) return { have: true, note: fresh.quantity?.trim() ? `Dolabında: ${fresh.quantity.trim()}` : 'Dolabında kayıtlı' };
+  if (fresh) return { have: true, quantity: fresh.quantity?.trim(), note: fresh.quantity?.trim() ? `Dolabında: ${fresh.quantity.trim()}` : 'Dolabında kayıtlı' };
   if (exact.some((item) => item.state === 'low')) return { have: false, note: 'Dolabında azalmış' };
   if (exact.some((item) => item.state === 'finished')) return { have: false, note: 'Dolabında bitmiş' };
   if (exact.length) return { have: false, note: 'Dolabındakinin tarihi geçmiş' };
@@ -85,8 +86,12 @@ export function buildShoppingList({ recipes, plan, dateKeys, pantry = [], people
     const known = findIngredient(name);
     const stock = pantryStatus(name, pantry, today);
     const runningOut = pantry.some((item) => canonical(item.name) === name) && !stock.have;
-    const status = stock.have ? 'maybe_have' : known?.staple && !runningOut ? 'staple' : 'need';
-    return { name, emoji: known?.emoji ?? '🧺', aisle: known?.aisle ?? 'diger', amounts: sumAmounts(need.entries), recipeIds: need.recipeIds, status, pantryNote: stock.note };
+    const amounts = sumAmounts(need.entries);
+    // Dolaptaki miktar aynı ölçüde ve kesin olarak azsa ürün listeye girer.
+    const short = stock.have && isShort(stock.quantity, amounts);
+    const status = short ? 'need' : stock.have ? 'maybe_have' : known?.staple && !runningOut ? 'staple' : 'need';
+    const pantryNote = short ? `Dolabında ${stock.quantity} var, yetmeyebilir` : stock.note;
+    return { name, emoji: known?.emoji ?? '🧺', aisle: known?.aisle ?? 'diger', amounts, recipeIds: need.recipeIds, status, pantryNote, ...(short ? { short } : null) };
   });
   items.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
@@ -144,7 +149,7 @@ export function marketList({ list, other, extras = [], checked = [], amounts = {
     ...(extra ? { extraId: extra.id } : null),
   });
   // Plandan gelen satır silinemez; `extraId` yalnız elle eklenende vardır.
-  const lines = needed.map((item) => line(item.name, item.amounts, item.recipeIds));
+  const lines = needed.map((item) => ({ ...line(item.name, item.amounts, item.recipeIds), ...(item.short ? { pantryNote: item.pantryNote } : null) }));
   for (const extra of extras) {
     const name = canonical(extra.name);
     if (names.has(name)) continue;

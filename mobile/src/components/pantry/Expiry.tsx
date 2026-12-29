@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { DishRow } from '@/src/components/MenuCard';
 import { Field, TextButton } from '@/src/components/parts';
+import { QtyEditor } from '@/src/components/QtyEditor';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Chip, IconButton, SwitchRow, T } from '@/src/components/ui';
 import { cookIdeas } from '@/src/engine';
@@ -81,7 +82,7 @@ export function ExpiryOffer() {
   );
 }
 
-/** Yeni eklenen ürüne hemen tarih yazma kartı. */
+/** Yeni eklenen ürüne hemen miktar ve tarih yazma kartı; ikisi de isteğe bağlı. */
 export function DatePrompt({ name, onClose }: { name: string | null; onClose: () => void }) {
   const p = usePalette();
   const s = useStore();
@@ -91,16 +92,21 @@ export function DatePrompt({ name, onClose }: { name: string | null; onClose: ()
     <View style={{ gap: 10, padding: 14, borderRadius: radius.xl, backgroundColor: p.surface, borderWidth: 1, borderColor: p.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <T style={{ fontFamily: font.semi }}>{`${capitalize(item.name)}: son kullanma tarihi?`}</T>
+          <T style={{ fontFamily: font.semi }}>{`${capitalize(item.name)}: ne kadar var?`}</T>
           <T v="small" muted>
-            {item.expiry ? expiryText(item.expiry) : 'İstersen yaz; yaklaşınca hatırlatırız.'}
+            İsteğe bağlı.
           </T>
         </View>
-        <IconButton icon="close" label="Tarih kartını kapat" onPress={onClose} />
+        <IconButton icon="close" label="Ürün kartını kapat" onPress={onClose} />
       </View>
+      <QtyEditor key={`q${item.id}`} name={item.name} value={item.quantity} onChange={(quantity) => s.updatePantry(item.id, { quantity })} />
+      <T style={{ fontFamily: font.semi }}>Son kullanma tarihi</T>
+      <T v="small" muted>
+        {item.expiry ? expiryText(item.expiry) : 'İstersen yaz; yaklaşınca hatırlatırız.'}
+      </T>
       <ExpiryPicker key={item.id} value={item.expiry} onChange={(expiry) => s.updatePantry(item.id, { expiry })} />
       {item.expiry ? <ExpiryOffer /> : null}
-      {item.expiry ? <Button label="Tamam" kind="soft" onPress={onClose} /> : null}
+      {item.expiry || item.quantity ? <Button label="Tamam" kind="soft" onPress={onClose} /> : null}
     </View>
   );
 }

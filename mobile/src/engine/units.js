@@ -92,6 +92,9 @@ export function buyLine(line) {
   return line.amounts.every(isBuyAmount) ? { buy: all, recipe: '' } : { buy: '', recipe: all };
 }
 
+/** Ortalama boyla bir kiloya giren adet; yalnız yaklaşık tartı ipucu ve tahmini tutar içindir. */
+export const PER_KILO = { domates: 8, soğan: 8, patates: 6, havuç: 12, salatalık: 7, limon: 8 };
+
 const DEFAULTS = {
   adet: ['yumurta', 'yumurta sarısı', 'limon', 'avokado', 'muz', 'elma', 'portakal', 'ayva', 'marul', 'lahana', 'kırmızı lahana', 'karnabahar', 'brokoli', 'bal kabağı', 'enginar', 'kereviz', 'ekmek', 'hamburger ekmeği', 'yufka', 'levrek', 'çipura', 'alabalık'],
   demet: ['maydanoz', 'dereotu', 'nane', 'fesleğen', 'roka', 'semizotu', 'pazı'],

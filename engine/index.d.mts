@@ -194,5 +194,6 @@ export function stepQty(text: string, direction: 1 | -1, unit: string): string;
 export function isShort(have: string, needs: string[]): boolean;
 export function isBuyAmount(text: string): boolean;
 export function buyLine(line: { amounts: string[]; edited: boolean }): { buy: string; recipe: string };
+export const PER_KILO: Record<string, number>;
 export function defaultUnit(name: string): string;
 export function unitChoices(name: string, current?: string): string[];

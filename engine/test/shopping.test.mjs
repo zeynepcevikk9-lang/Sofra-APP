@@ -130,3 +130,10 @@ test('tahmini tutar paket boyu ve miktarla hesaplanır, ölçü uymazsa bir pake
   assert.equal(basket.total, 170);
   assert.equal(basket.single, 2);
 });
+
+test('tahmini tutar: adetle yazılan domates kilo fiyatına yaklaşık çevrilir', () => {
+  const book = { domates: { price: 50, packText: '1 kg', store: 'Mahalle', date: '2026-12-20' } };
+  const basket = estimateBasket([{ name: 'domates', amounts: ['16 adet'] }], book, now);
+  assert.equal(basket.total, 100);
+  assert.equal(basket.single, 0);
+});

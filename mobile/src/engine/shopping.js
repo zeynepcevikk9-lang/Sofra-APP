@@ -3,7 +3,7 @@
 import { formatAmount, parseAmount } from './amounts.js';
 import { AISLES, findIngredient, sameIngredient } from './ingredients.js';
 import { isStale, pricesFor, STORES, packSize } from './prices.js';
-import { isShort, convertQty } from './units.js';
+import { isShort, convertQty, PER_KILO } from './units.js';
 
 const VOLUME_ML = { L: 1000,  'çay kaşığı': 5, 'tatlı kaşığı': 10, 'yemek kaşığı': 15, 'su bardağı': 200, ml: 1, litre: 1000 };
 const WEIGHT_G = { g: 1, kg: 1000 };
@@ -116,7 +116,7 @@ export function estimateBasket(items, prices, now = new Date()) {
     const entry = pricesFor(prices, name)[0];
     if (!entry || !Number.isFinite(entry.price) || entry.price <= 0) continue;
     known += 1;
-    const packs = packsFor(entry.packText, amounts);
+    const packs = packsFor(entry.packText, amounts, name);
     if (packs === null) single += 1;
     kurus += Math.round(entry.price * 100) * (packs ?? 1);
     if (isStale(entry.date, now)) stale.push(name);
@@ -124,13 +124,15 @@ export function estimateBasket(items, prices, now = new Date()) {
   return { total: kurus / 100, known, count: unique.size, single, stale };
 }
 
-function packsFor(packText, amounts) {
+function packsFor(packText, amounts, name) {
   const pack = packSize(packText);
   if (!pack || !amounts.length) return null;
   let need = 0;
   for (const text of amounts) {
     const amount = parseAmount(text);
-    const value = amount && convertQty(amount.value, amount.unit, pack.unit);
+    let value = amount && convertQty(amount.value, amount.unit, pack.unit);
+    // Adet yazan sebze kiloyla satılıyorsa ortalama boydan yaklaşık çevrilir ("Tartıyla yaklaşık 2 kg").
+    if ((value === null || value === undefined) && amount?.unit === 'adet' && pack.unit === 'kg' && PER_KILO[name]) value = amount.value / PER_KILO[name];
     if (value === null || value === undefined) return null;
     need += value;
   }

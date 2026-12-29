@@ -116,7 +116,7 @@ function MarketList() {
             <View>
               <T style={{ fontFamily: font.bold }}>Senin fiyatlarına göre tahmini {formatPrice(basket.total)} TL</T>
               <T v="tiny" muted>
-                {pricedNote(basket.known, basket.count)}.{basket.single ? ` ${basket.single} üründe bir paket sayıldı; paket boyunu yazarsan miktara göre hesaplanır.` : ' Paket boyuna ve miktara göre hesaplandı.'}
+                {pricedNote(basket.known, basket.count)}.{basket.single ? ` ${basket.single} üründe miktar paket boyuyla karşılaştırılamadı, bir paket sayıldı.` : ' Paket boyuna ve miktara göre hesaplandı.'}
                 {basket.stale.length ? ` 45 günden eski fiyat: ${basket.stale.map(capitalize).join(', ')}.` : ''}
               </T>
             </View>

@@ -2,7 +2,6 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Banner } from '@/src/components/Banner';
 import { CookResults, PantryMenu } from '@/src/components/pantry/CookResults';
 import { DatePrompt } from '@/src/components/pantry/Expiry';
 import { ItemSheet, STATE_LABEL } from '@/src/components/pantry/ItemSheet';
@@ -11,14 +10,13 @@ import { ReadyRail, useReady } from '@/src/components/pantry/ReadyRail';
 import { RescueStrip, Shelves } from '@/src/components/pantry/Shelves';
 import { SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
-import { Tile } from '@/src/components/Rail';
 import { Screen } from '@/src/components/Screen';
 import { Sheet } from '@/src/components/Sheet';
-import { Button, Card, Chip, IconButton, SectionRow, Skeleton, T } from '@/src/components/ui';
+import { Button, Card, Chip, IconButton, ScreenHead, SectionRow, Skeleton, T } from '@/src/components/ui';
 import { cookIdeas, findIngredient, rescueIdeas } from '@/src/engine';
 import type { PantryItem } from '@/src/engine';
 import { COMMON, readNote, suggestIngredients } from '@/src/lib/pantry';
-import { capitalize, recipeById } from '@/src/lib/recipes';
+import { capitalize } from '@/src/lib/recipes';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useSpeech } from '@/src/lib/speech';
 import { useStore } from '@/src/state/store';
@@ -34,9 +32,7 @@ export default function Pantry() {
     <PantryList />
   ) : (
     <Screen>
-      <T v="title" accessibilityRole="header" style={{ marginBottom: 20 }}>
-        Dolabım
-      </T>
+      <ScreenHead title="Dolabım" />
       <Skeleton heights={[52, 120, 24, 60, 60]} />
     </Screen>
   );
@@ -142,10 +138,8 @@ function PantryList() {
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
-      <Screen padTop={false}>
-        <View style={{ marginHorizontal: -20, marginTop: -12, marginBottom: 16 }}>
-          <Banner image="mutfak" title="Dolabım" sub={empty ? 'Evde olanı söyle, ne pişeceğini gör.' : `${s.pantry.filter((item) => item.state !== 'finished').length} ürün · ${ideas.ready.length} tarif hemen yapılır`} />
-        </View>
+      <Screen>
+        <ScreenHead title="Dolabım" sub={empty ? 'Evde ne var?' : `${s.pantry.filter((item) => item.state !== 'finished').length} ürün · ${ideas.ready.length} tarif hemen yapılır`} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}>
             <SearchField icon="add" value={text} onChangeText={setText} placeholder={speech.listening ? 'Dinliyorum…' : 'Ne aldın, ne bitti?'} returnKeyType="done" submitBehavior="submit" onSubmitEditing={() => (note ? confirmNote() : add(text))} />
@@ -189,7 +183,7 @@ function PantryList() {
             {empty ? (
               <View style={{ marginTop: 12, gap: 8 }}>
                 <T v="small" muted>
-                  Cümleyle yazabilirsin. Denemek için dokun:
+                  Cümleyle de yazabilirsin:
                 </T>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {EXAMPLES.map((example) => (
@@ -214,7 +208,7 @@ function PantryList() {
 
         {empty && !text ? (
           <T muted style={{ marginTop: 20 }}>
-            Hepsini yazman gerekmez. Birkaç ürün yeter; yazmadıklarını “yok” saymayız.
+            Yazmadıklarını “yok” saymayız.
           </T>
         ) : null}
 
@@ -254,7 +248,6 @@ function PantryList() {
           </View>
         ) : null}
 
-        <Tile recipe={recipeById('recipe_karniyarik')!} title="Misafirin mi var?" text="Çorbadan tatlıya sofra, alışveriş ve hazırlık saati." height={150} style={{ marginTop: 28 }} onPress={() => router.push('/misafir')} />
       </Screen>
       {picking && chosen.length ? (
         <View style={[styles.pickBar, { backgroundColor: p.surface, borderTopColor: p.line }]}>

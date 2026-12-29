@@ -26,8 +26,8 @@ export function QuickAdd({ names, wrap, onToggle }: { names: string[]; wrap?: bo
         aria-checked={on}
         accessibilityLabel={capitalize(name)}
         style={({ pressed }) => [styles.chip, { backgroundColor: on ? p.brand : p.surface, borderColor: on ? p.brand : p.chipBorder, opacity: pressed ? 0.6 : 1 }]}>
-        <Ionicons name={on ? 'checkmark' : 'add'} size={18} color={on ? p.brandInk : p.accentInk} />
-        <T style={{ fontFamily: font.semi, fontSize: 14, lineHeight: 18, color: on ? p.brandInk : p.ink }}>{capitalize(name)}</T>
+        <Ionicons name={on ? 'checkmark' : 'add'} size={18} color={on ? p.brandInk : p.inkMuted} />
+        <T style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 18, color: on ? p.brandInk : p.ink }}>{capitalize(name)}</T>
       </Pressable>
     );
   });

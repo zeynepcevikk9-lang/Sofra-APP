@@ -9,7 +9,7 @@ import { upcomingPrep } from '@/src/engine';
 import type { PrepTask } from '@/src/engine';
 import { dayName } from '@/src/lib/dates';
 import { useStore } from '@/src/state/store';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, radius, usePalette } from '@/src/theme/tokens';
 
 /**
  * Akşamdan hazırlık. `tonight`: yalnız bu akşam yapılacaklar (ana sayfa); değilse yaklaşan günlerin hepsi.
@@ -26,17 +26,17 @@ export function PrepCard({ today, tonight = false }: { today: string; tonight?: 
   const groups = [...new Set(shown.map((task) => task.due))].sort();
 
   return (
-    <View style={{ padding: 16, borderRadius: 24, backgroundColor: p.brandSoft, gap: 4 }}>
+    <View style={{ padding: 14, borderRadius: radius.xl, backgroundColor: p.surfaceAlt, gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Ionicons name="moon-outline" size={20} color={p.brandDark} />
-        <T v="h3" accessibilityRole="header" color={p.brandDark} style={{ flex: 1 }}>
+        <Ionicons name="moon-outline" size={20} color={p.ink} />
+        <T v="h3" accessibilityRole="header" color={p.ink} style={{ flex: 1 }}>
           Akşamdan hazırlık
         </T>
       </View>
       {groups.map((due) => (
         <View key={due}>
           {tonight ? null : (
-            <T v="label" color={p.brandDark} style={{ marginTop: 10 }}>
+            <T v="label" color={p.ink} style={{ marginTop: 10 }}>
               {due === today ? 'Bu akşam' : `${dayName(due)} akşamı`}
             </T>
           )}
@@ -48,7 +48,7 @@ export function PrepCard({ today, tonight = false }: { today: string; tonight?: 
       {tonight && later ? (
         <View>
           {shown.length ? null : (
-            <T v="small" color={p.brandDark}>
+            <T v="small" color={p.ink}>
               Bu akşamlık iş yok.
             </T>
           )}
@@ -63,14 +63,14 @@ function Row({ task, done, onPress }: { task: PrepTask; done: boolean; onPress: 
   const p = usePalette();
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" aria-checked={done} style={({ pressed }) => ({ flexDirection: 'row', gap: 12, minHeight: 52, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
-      <Ionicons name={done ? 'checkbox' : 'square-outline'} size={22} color={p.brandDark} style={{ marginTop: 1 }} />
+      <Ionicons name={done ? 'checkbox' : 'square-outline'} size={22} color={p.ink} style={{ marginTop: 1 }} />
       <View style={{ flex: 1, gap: 2 }}>
-        <T color={p.brandDark} style={{ fontFamily: font.semi, fontSize: 15, lineHeight: 21, textDecorationLine: done ? 'line-through' : 'none' }}>
+        <T color={p.ink} style={{ fontFamily: font.semi, fontSize: 15, lineHeight: 21, textDecorationLine: done ? 'line-through' : 'none' }}>
           {task.title}
         </T>
-        <T v="tiny" color={p.brandDark}>{`${dayName(task.mealDate)}: ${task.dish}${task.optional ? ' · istersen' : ''}`}</T>
+        <T v="tiny" color={p.ink}>{`${dayName(task.mealDate)}: ${task.dish}${task.optional ? ' · istersen' : ''}`}</T>
         {done ? null : (
-          <T v="small" color={p.brandDark}>
+          <T v="small" color={p.ink}>
             {task.note}
           </T>
         )}

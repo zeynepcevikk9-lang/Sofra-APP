@@ -57,20 +57,20 @@ function StoreMode() {
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
-      <View style={[styles.head, { paddingTop: insets.top + 10, backgroundColor: p.brandSoft }]}>
+      <View style={[styles.head, { paddingTop: insets.top + 10, backgroundColor: p.surface, borderBottomWidth: 1, borderBottomColor: p.line }]}>
         <View style={styles.column}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ flex: 1 }}>
               <T v="h2" accessibilityRole="header">
                 Alışverişte
               </T>
-              <T v="small" color={p.brandDark} accessibilityLiveRegion="polite">
+              <T v="small" muted accessibilityLiveRegion="polite">
                 {left.length ? `${left.length} ürün kaldı · ${inCart.length} sepette` : lines.length ? 'Hepsi sepette' : 'Listede ürün yok'}
               </T>
             </View>
-            <IconButton icon="close" label="Alışveriş modunu kapat" onPress={close} style={{ backgroundColor: p.surface }} />
+            <IconButton icon="close" label="Alışveriş modunu kapat" onPress={close} style={{ backgroundColor: p.surfaceAlt }} />
           </View>
-          {lines.length ? <ProgressBar label="Alınan ürünler" value={inCart.length} max={lines.length} color={p.brand} track={p.surface} /> : null}
+          {lines.length ? <ProgressBar label="Alınan ürünler" value={inCart.length} max={lines.length} color={p.brand} track={p.surfaceAlt} /> : null}
         </View>
       </View>
 
@@ -102,7 +102,7 @@ function StoreMode() {
               const items = section.items.filter((line) => !s.checked.includes(line.name));
               return items.length ? (
                 <View key={section.key}>
-                  <AisleHead aisle={section.key} label={section.label} count={items.length} />
+                  <AisleHead label={section.label} count={items.length} />
                   {items.map((line) => (
                     <BigRow key={line.name} line={line} checked={false} onPress={() => s.toggleChecked(line.name)} />
                   ))}
@@ -111,7 +111,7 @@ function StoreMode() {
             })}
             {inCart.length ? (
               <View>
-                <AisleHead aisle="alinan" label="Sepette" count={inCart.length} />
+                <AisleHead label="Sepette" count={inCart.length} />
                 {inCart.map((line) => (
                   <BigRow key={line.name} line={line} checked onPress={() => s.toggleChecked(line.name)} />
                 ))}

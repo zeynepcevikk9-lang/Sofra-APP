@@ -1,12 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CollectionPicker } from '@/src/components/CollectionPicker';
-import { DishArt } from '@/src/components/DishArt';
+import { DishArt, hasPhoto } from '@/src/components/DishArt';
 import { Notice, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { Sheet } from '@/src/components/Sheet';
@@ -16,12 +15,12 @@ import { RECIPE_PHOTOS } from '@/src/content/photos';
 import { findIngredient, kidNotes, sameIngredient, scaleQuantity } from '@/src/engine';
 import type { KidNote, Menu, Prefs, Recipe } from '@/src/engine';
 import { dateKey, dayName, shortDate } from '@/src/lib/dates';
-import { setOwnPhoto } from '@/src/lib/ownPhotos';
+import { setOwnPhoto, useOwnPhoto } from '@/src/lib/ownPhotos';
 import { ALLERGEN_LABEL, capitalize, kcalText, recipeById, ROLE_LABEL } from '@/src/lib/recipes';
 import { useStore } from '@/src/state/store';
 import { useTimers } from '@/src/state/timers';
 import { useToday } from '@/src/lib/useToday';
-import { font, usePalette, onPhoto, onPhotoAccent, onPhotoSoft, shade } from '@/src/theme/tokens';
+import { font, usePalette } from '@/src/theme/tokens';
 
 const KID_LABEL: Record<NonNullable<Prefs['kidAge']>, string> = { '12-23ay': '12-23 aylık', '2-3yas': '2-3 yaş', '4+': '4 yaş ve üstü' };
 const KID_ICON: Record<KidNote['kind'], IconName> = { ayir: 'restaurant-outline', doku: 'cut-outline', dikkat: 'alert-circle-outline', verme: 'close-circle-outline' };
@@ -67,6 +66,8 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
     return !known?.hidden && !known?.staple && !inPantry(name);
   });
   const saved = s.ready && s.saved.includes(recipe.id);
+  const own = useOwnPhoto(recipe.id);
+  const pictured = !!own || hasPhoto(recipe.id);
   const allergyOn = s.ready && s.prefs.allergies.length > 0;
   const conflicts = allergyOn ? s.prefs.allergies.filter((key) => recipe.safety.allergens.includes(key)) : [];
   const notes = s.ready && s.prefs.kidAge ? kidNotes(recipe, s.prefs.kidAge) : [];
@@ -86,24 +87,19 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 }}>
-        <View style={{ height: 400 + insets.top }}>
-          <DishArt recipe={recipe} strong style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={[shade(0.35), shade(0), shade(0.9)]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
-          <View style={styles.heroText}>
-            <T v="label" color={onPhotoAccent}>
-              {recipe.own ? `${ROLE_LABEL[recipe.role]} · Senin tarifin` : ROLE_LABEL[recipe.role]}
-            </T>
-            <T v="headline" color={onPhoto} accessibilityRole="header">
-              {recipe.title}
-            </T>
-            <T v="small" color={onPhotoSoft}>
-              {recipe.mins} dk{recipe.nutrition ? ` · porsiyonu ${kcalText(recipe.nutrition.kcal)}` : ''}
-            </T>
-          </View>
-        </View>
+        {pictured ? <DishArt recipe={recipe} style={{ height: 320 + insets.top }} /> : <View style={{ height: 56 + insets.top }} />}
         <View style={styles.page}>
+          <T v="small" muted style={{ marginTop: 12 }}>
+            {recipe.own ? `${ROLE_LABEL[recipe.role]} · Senin tarifin` : ROLE_LABEL[recipe.role]}
+          </T>
+          <T v="headline" accessibilityRole="header">
+            {recipe.title}
+          </T>
+          <T v="small" muted style={{ marginTop: 4 }}>
+            {recipe.mins} dk{recipe.nutrition ? ` · porsiyonu ${kcalText(recipe.nutrition.kcal)}` : ''}
+          </T>
           {recipe.draft ? (
-            <T v="small" style={{ marginTop: 10, color: p.accentInk }}>
+            <T v="small" style={{ marginTop: 8, color: p.accentInk }}>
               Taslak tarif: henüz mutfakta denenmedi, miktar ve süreler değişebilir.
             </T>
           ) : null}
@@ -156,7 +152,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
           <View style={{ gap: 20 }}>
             {recipe.instructions.map((text, i) => (
               <View key={i} style={{ flexDirection: 'row', gap: 16 }}>
-                <T v="h2" color={p.brand} style={{ width: 24 }}>
+                <T v="h2" muted style={{ width: 24 }}>
                   {i + 1}
                 </T>
                 <T style={{ flex: 1, paddingTop: 2 }}>{text}</T>
@@ -319,7 +315,7 @@ function Action({ icon, label, onPress, pressed: on, disabled }: { icon: IconNam
   const p = usePalette();
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" aria-pressed={on} style={({ pressed }) => [styles.action, { opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}>
-      <Ionicons name={icon} size={24} color={on ? p.accentInk : p.brand} />
+      <Ionicons name={icon} size={24} color={on ? p.accentInk : p.ink} />
       <T v="small" style={{ textAlign: 'center' }}>
         {label}
       </T>
@@ -329,7 +325,6 @@ function Action({ icon, label, onPress, pressed: on, disabled }: { icon: IconNam
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingTop: 8 },
-  heroText: { position: 'absolute', left: 20, right: 20, bottom: 18, gap: 6 },
   back: { position: 'absolute', alignSelf: 'center', width: '100%', maxWidth: 520, paddingHorizontal: 16 },
   actions: { flexDirection: 'row', marginTop: 12, borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: 8 },
   action: { flex: 1, alignItems: 'center', gap: 4, minHeight: 64, paddingVertical: 8, paddingHorizontal: 4 },

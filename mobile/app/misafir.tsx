@@ -91,7 +91,7 @@ function GuestTable() {
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <Screen>
         <BackLink label="Geri" onPress={goBack} />
-        <ScreenHead eyebrow="Ağırlama" title="Misafir" accent="sofrası" sub="Kaç kişi, saat kaçta? Sofrayı, alışverişi ve hazırlık sırasını çıkaralım." />
+        <ScreenHead title="Misafir sofrası" />
 
         <Card style={{ gap: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -119,7 +119,7 @@ function GuestTable() {
               {GUEST_STYLES.find((item) => item.key === style)!.hint}
             </T>
           </View>
-          {!dishes ? <Button label="Sofrayı kur" icon="sparkles-outline" onPress={() => build(style, seed)} /> : null}
+          {!dishes ? <Button label="Sofrayı kur" onPress={() => build(style, seed)} /> : null}
         </Card>
 
         {s.prefs.allergies.length ? (
@@ -147,7 +147,7 @@ function GuestTable() {
                       <Pressable onPress={() => router.push(`/recipe/${recipe.id}`)} accessibilityRole="link" style={({ pressed }) => [styles.courseMain, { opacity: pressed ? 0.7 : 1 }]}>
                         <DishArt recipe={recipe} size={58} style={styles.art} />
                         <View style={{ flex: 1 }}>
-                          <T v="tiny" color={p.eyebrow}>
+                          <T v="tiny" muted>
                             {label}
                           </T>
                           <T style={{ fontFamily: font.semi, lineHeight: 21 }}>{recipe.title}</T>
@@ -156,8 +156,8 @@ function GuestTable() {
                           </T>
                         </View>
                       </Pressable>
-                      <Pressable onPress={() => setSwap(key)} accessibilityRole="button" accessibilityLabel={`${label}: değiştir`} style={({ pressed }) => [styles.swap, { backgroundColor: p.brandSoft, opacity: pressed ? 0.6 : 1 }]}>
-                        <Ionicons name="swap-horizontal" size={20} color={p.brandDark} />
+                      <Pressable onPress={() => setSwap(key)} accessibilityRole="button" accessibilityLabel={`${label}: değiştir`} style={({ pressed }) => [styles.swap, { backgroundColor: p.surfaceAlt, opacity: pressed ? 0.6 : 1 }]}>
+                        <Ionicons name="swap-horizontal" size={20} color={p.ink} />
                       </Pressable>
                     </View>
                   );
@@ -291,7 +291,7 @@ function GuestTable() {
                 }}
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.line, { borderBottomColor: p.line, opacity: pressed ? 0.6 : 1 }]}>
-                <T style={{ fontSize: 24, lineHeight: 30 }}>{recipe.emoji}</T>
+                <DishArt recipe={recipe} size={40} style={{ width: 44, height: 44, borderRadius: 8 }} />
                 <T style={{ flex: 1, fontFamily: font.semi }}>{recipe.title}</T>
                 <T v="small" muted>
                   {recipe.mins} dk
@@ -306,11 +306,11 @@ function GuestTable() {
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  course: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 18, borderWidth: 1, padding: 10, marginTop: 10 },
+  course: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, borderWidth: 1, padding: 10, marginTop: 10 },
   courseMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72 },
-  art: { width: 72, height: 72, borderRadius: 14 },
+  art: { width: 72, height: 72, borderRadius: 10 },
   swap: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, borderBottomWidth: 1, paddingVertical: 6 },
   step: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: 1, minHeight: 56 },
-  saved: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 18, borderWidth: 1, paddingLeft: 14, paddingRight: 8, marginTop: 10 },
+  saved: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, borderWidth: 1, paddingLeft: 14, paddingRight: 8, marginTop: 10 },
 });

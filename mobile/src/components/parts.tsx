@@ -4,7 +4,7 @@ import { Pressable, StyleProp, StyleSheet, TextInput, TextInputProps, View, View
 
 import { IconButton, T } from '@/src/components/ui';
 import type { IconName } from '@/src/components/ui';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, radius, usePalette } from '@/src/theme/tokens';
 
 /** Liste içi reyon başlığı; satırlara yakın durur. */
 export function AisleTitle({ children }: { children: string }) {
@@ -30,12 +30,12 @@ export function TextButton({ label, onPress, icon, tone = 'brand', style }: { la
 export function Segmented<V extends string | number>({ options, value, onChange, label }: { options: readonly { value: V; label: string }[]; value: V; onChange: (value: V) => void; label: string }) {
   const p = usePalette();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: p.surfaceAlt, borderRadius: 16, padding: 4 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: p.surfaceAlt, borderRadius: radius.lg, padding: 3 }}>
       {options.map((option) => {
         const on = option.value === value;
         return (
-          <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="radio" aria-checked={on} style={[styles.segment, on && { backgroundColor: p.brand }]}>
-            <T style={{ fontFamily: font.semi, fontSize: 14, lineHeight: 19, textAlign: 'center', color: on ? p.brandInk : p.chipText }}>{option.label}</T>
+          <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="radio" aria-checked={on} style={[styles.segment, on && { backgroundColor: p.surface, borderColor: p.line }]}>
+            <T style={{ fontFamily: font.semi, fontSize: 14, lineHeight: 19, textAlign: 'center', color: on ? p.ink : p.inkMuted }}>{option.label}</T>
           </Pressable>
         );
       })}
@@ -52,7 +52,7 @@ export function Field({ label, hint, style, ...input }: TextInputProps & { label
         accessibilityLabel={label ?? input.placeholder}
         placeholderTextColor={p.inkMuted}
         {...input}
-        style={[styles.input, { color: p.ink, backgroundColor: p.surfaceAlt, borderColor: p.chipBorder }]}
+        style={[styles.input, { color: p.ink, backgroundColor: p.surface, borderColor: p.chipBorder }]}
       />
       {hint ? <T style={[styles.note, { color: p.inkMuted }]}>{hint}</T> : null}
     </View>
@@ -64,7 +64,7 @@ export function SearchField({ value, onChangeText, icon = 'search', ...input }: 
   const p = usePalette();
   return (
     <View style={[styles.search, { backgroundColor: p.surface, borderColor: p.chipBorder }]}>
-      <Ionicons name={icon} size={20} color={p.brand} />
+      <Ionicons name={icon} size={20} color={p.inkMuted} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -83,8 +83,8 @@ export function SearchField({ value, onChangeText, icon = 'search', ...input }: 
 export function Notice({ icon, children, tone = 'soft', style }: { icon: IconName; children: ReactNode; tone?: 'soft' | 'warm'; style?: StyleProp<ViewStyle> }) {
   const p = usePalette();
   return (
-    <View style={[styles.notice, { backgroundColor: tone === 'warm' ? p.accentSoft : p.brandSoft }, style]}>
-      <Ionicons name={icon} size={20} color={tone === 'warm' ? p.accentInk : p.brand} style={{ marginTop: 1 }} />
+    <View style={[styles.notice, { backgroundColor: tone === 'warm' ? p.accentSoft : p.surfaceAlt }, style]}>
+      <Ionicons name={icon} size={20} color={tone === 'warm' ? p.accentInk : p.inkMuted} style={{ marginTop: 1 }} />
       <View style={{ flex: 1, gap: 6 }}>{typeof children === 'string' ? <T style={styles.noticeText}>{children}</T> : children}</View>
     </View>
   );
@@ -142,11 +142,11 @@ export function Toast({ toast, onHide, bottom = 12 }: { toast: ToastState; onHid
 const styles = StyleSheet.create({
   note: { fontSize: 14, lineHeight: 20 },
   textButton: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, alignSelf: 'flex-start' },
-  segment: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 4 },
-  input: { height: 50, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 4, minHeight: 52, borderRadius: 18, borderWidth: 1 },
-  notice: { flexDirection: 'row', gap: 12, padding: 16, borderRadius: 18 },
-  noticeText: { fontSize: 15, lineHeight: 22 },
+  segment: { flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 4 },
+  input: { height: 48, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 4, minHeight: 48, borderRadius: radius.lg, borderWidth: 1 },
+  notice: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.lg },
+  noticeText: { fontSize: 14, lineHeight: 20 },
   collapse: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 10 },
   toastBox: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 488, borderRadius: 16, paddingHorizontal: 18, minHeight: 50 },

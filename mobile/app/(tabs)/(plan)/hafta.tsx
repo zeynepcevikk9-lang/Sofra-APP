@@ -87,9 +87,9 @@ function Content() {
 
       {ahead.length ? (
         <View style={{ marginBottom: 12, gap: 10 }}>
-          {empty.length ? <Button label={empty.length === ahead.length ? 'Haftamı kur' : 'Boş günleri doldur'} icon="sparkles-outline" onPress={() => fill(empty)} /> : null}
+          {empty.length ? <Button label={empty.length === ahead.length ? 'Haftamı kur' : 'Boş günleri doldur'} onPress={() => fill(empty)} /> : null}
           {notice ? (
-            <T v="small" color={p.brandDark} accessibilityLiveRegion="polite">
+            <T v="small" color={p.ink} accessibilityLiveRegion="polite">
               {notice}
             </T>
           ) : null}
@@ -151,7 +151,7 @@ function DayRow({ day, today, first, onPress }: { day: string; today: string; fi
       accessibilityLabel={`${isToday ? 'Bugün, ' : ''}${dayName(day)} ${shortDate(day)}: ${main ? `${main.title}${sideText ? `, yanında ${sideText}` : ''}, ${meta}` : 'boş'}`}
       accessibilityHint={main ? 'Menüyü açar' : 'Yemek eklemek için açar'}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 76, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: p.line, opacity: pressed ? 0.6 : 1 })}>
-      <View style={{ width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.brand : 'transparent' }}>
+      <View style={{ width: 48, height: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.brand : 'transparent' }}>
         <T v="tiny" color={isToday ? p.brandInk : p.inkMuted}>
           {dayShort(day)}
         </T>
@@ -262,7 +262,7 @@ function DaySheet({ day, today, onClose }: { day: string | null; today: string; 
           <AllergyWarning recipes={dishes} />
           <View style={{ gap: 10, marginTop: 20 }}>
             {dishes.length && day >= today ? <Button label="Sofra Saati" icon="time-outline" hint="Hangi yemeğe kaçta başlayacağını gösterir" onPress={() => setMode('saat')} /> : null}
-            {!dishes.length && day >= today ? <Button label="Bana öner" icon="sparkles-outline" onPress={suggest} /> : null}
+            {!dishes.length && day >= today ? <Button label="Bana öner" onPress={suggest} /> : null}
             {meal === 'menu' || !dishes.length ? <Button label="Yemek ekle" icon="add" kind="soft" onPress={() => setMode('ekle')} /> : null}
             {dishes.length ? <Button label="Şimdi pişir" kind="soft" onPress={() => go(() => router.push({ pathname: '/pisir', params: { id: dishes[0].id, people } }))} /> : null}
             {dishes.length ? <Button label="Bu günü boşalt" kind="ghost" onPress={() => s.setMenu(day, null)} /> : null}

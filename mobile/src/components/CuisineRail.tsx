@@ -7,8 +7,6 @@ import type { Recipe } from '@/src/engine';
 import { CuisineKey, inCuisine, shownCuisines } from '@/src/lib/cuisine';
 import { font, usePalette } from '@/src/theme/tokens';
 
-/** Fotoğrafı olmayan mutfakta simge gösterilir. */
-const EMOJI: Record<CuisineKey, string> = { italyan: '🍝', asya: '🍜', meksika: '🌮', ortadogu: '🧆', turk: '🥘' };
 const COVER: Partial<Record<CuisineKey, string>> = { italyan: 'recipe_spagetti_bolonez', asya: 'recipe_kizarmis_pilav', turk: 'recipe_karniyarik' };
 
 /** Resimli mutfak düğmeleri. */
@@ -28,18 +26,19 @@ export function CuisineRail({ recipes, selected, onSelect }: { recipes: Recipe[]
             accessibilityLabel={`${cuisine.label} mutfağı, ${list.length} tarif`}
             {...(selected === undefined ? null : selectedProps(on))}
             style={({ pressed }) => ({ width: 76, alignItems: 'center', gap: 4, opacity: pressed ? 0.75 : 1 })}>
-            <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 3, borderColor: on ? p.brand : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 72, height: 72, borderRadius: 36, borderWidth: 2, borderColor: on ? p.brand : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               {cover ? (
-                <DishArt recipe={cover} style={{ width: 62, height: 62, borderRadius: 31 }} />
+                <DishArt recipe={cover} style={{ width: 64, height: 64, borderRadius: 32 }} />
               ) : (
-                <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: p.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                  <T accessible={false} style={{ fontSize: 30, lineHeight: 38 }}>
-                    {EMOJI[cuisine.key]}
+                // Fotoğrafı olmayan mutfak: baş harf.
+                <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: p.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                  <T accessible={false} style={{ fontFamily: font.display, fontSize: 24, lineHeight: 30 }} color={p.inkMuted}>
+                    {cuisine.label[0]}
                   </T>
                 </View>
               )}
             </View>
-            <T v="tiny" color={on ? p.brand : p.ink} style={{ fontFamily: on ? font.heavy : font.semi }}>
+            <T v="tiny" color={on ? p.brand : p.ink} style={{ fontFamily: on ? font.bold : font.medium }}>
               {cuisine.label}
             </T>
           </Pressable>

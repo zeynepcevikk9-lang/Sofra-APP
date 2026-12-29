@@ -78,7 +78,7 @@ function Group({ title, note, list, listed, onRecipe, onAdd }: { title: string; 
                 const on = listed(name);
                 return (
                   <Pressable key={name} disabled={on} onPress={() => onAdd(name)} accessibilityRole="button" accessibilityLabel={on ? `${capitalize(name)} market listesinde` : `${capitalize(name)}: market listesine ekle`} style={({ pressed }) => [styles.missing, { backgroundColor: on ? p.brandSoft : p.accentSoft, opacity: pressed ? 0.6 : 1 }]}>
-                    <Ionicons name={on ? 'checkmark' : 'cart-outline'} size={16} color={on ? p.brandDark : p.accentInk} />
+                    <Ionicons name={on ? 'checkmark' : 'cart-outline'} size={16} color={on ? p.brandDark : p.ink} />
                     <T style={{ fontFamily: font.semi, fontSize: 14, lineHeight: 18, color: on ? p.brandDark : p.accentInk }}>{on ? `${capitalize(name)} listede` : `${capitalize(name)} ekle`}</T>
                   </Pressable>
                 );
@@ -106,7 +106,7 @@ export function PantryMenu({ context, onRecipe, onSaved }: { context: MenuContex
   const same = current?.dishes.join() === found.menu.dishes.join();
   return (
     <Card tone="soft" style={{ marginTop: 16, gap: 8 }}>
-      <T v="label" color={p.brandDark}>
+      <T v="h3">
         Bu akşam için menü
       </T>
       <T v="small">{found.reason.text}</T>
@@ -130,7 +130,7 @@ export function PantryMenu({ context, onRecipe, onSaved }: { context: MenuContex
 }
 
 const styles = StyleSheet.create({
-  idea: { borderRadius: 18, borderWidth: 1, padding: 10, marginTop: 10 },
+  idea: { borderRadius: 12, borderWidth: 1, padding: 10, marginTop: 10 },
   ideaMain: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 },
   art: { width: 64, height: 64, borderRadius: 14 },
   missing: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, borderRadius: 22, paddingHorizontal: 14 },

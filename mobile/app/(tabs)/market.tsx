@@ -95,39 +95,22 @@ function MarketList() {
       <Screen>
         <Head right={left.length ? <IconButton icon="share-outline" label="Listeyi paylaş" onPress={share} /> : null} />
 
-        <View style={[styles.hero, { backgroundColor: p.accentInk }]}>
-          <Ionicons name="basket" size={132} color={p.brandInk} style={styles.heroArt} />
-          <T v="title" color={p.brandInk}>
-            {left.length ? `${left.length} ürün kaldı` : lines.length ? 'Hepsi sepette' : 'Listen boş'}
-          </T>
-          <T v="small" color={p.brandInk}>
+        <View style={{ gap: 8 }}>
+          <T v="h2">{left.length ? `${left.length} ürün kaldı` : lines.length ? 'Hepsi sepette' : 'Listen boş'}</T>
+          <T v="small" muted>
             {lines.length ? `${done} / ${lines.length} alındı · ${range}` : range}
           </T>
-          {lines.length ? <ProgressBar label="Alınan ürünler" value={done} max={lines.length} color={p.saffron} track="rgba(0,0,0,0.28)" /> : null}
+          {lines.length ? <ProgressBar label="Alınan ürünler" value={done} max={lines.length} color={p.brand} track={p.surfaceAlt} /> : null}
           {basket.known ? (
             <View>
-              <T color={p.brandInk} style={{ fontFamily: font.bold }}>
-                Senin fiyatlarına göre tahmini {formatPrice(basket.total)} TL
-              </T>
-              <T v="tiny" color={p.brandInk}>
+              <T style={{ fontFamily: font.bold }}>Senin fiyatlarına göre tahmini {formatPrice(basket.total)} TL</T>
+              <T v="tiny" muted>
                 {basket.count} ürünün {possessive(basket.known)}, her biri bir paket sayıldı.
                 {basket.stale.length ? ` 45 günden eski: ${basket.stale.map(capitalize).join(', ')}.` : ''}
               </T>
             </View>
-          ) : lines.length ? (
-            <T v="tiny" color={p.brandInk}>
-              Ödediğin fiyatları yazdıkça sepetin yaklaşık tutarı burada görünür.
-            </T>
           ) : null}
-          {lines.length ? (
-            <Pressable
-              onPress={() => router.push({ pathname: '/alisveris', params: { hafta: String(week) } })}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.start, { backgroundColor: p.surface, opacity: pressed ? 0.85 : 1 }]}>
-              <Ionicons name="cart" size={22} color={p.accentInk} />
-              <T style={{ fontFamily: font.bold, color: p.accentInk }}>Alışverişe başla</T>
-            </Pressable>
-          ) : null}
+          {lines.length ? <Button label="Alışverişe başla" icon="cart-outline" onPress={() => router.push({ pathname: '/alisveris', params: { hafta: String(week) } })} style={{ marginTop: 4 }} /> : null}
         </View>
 
         <View style={{ marginTop: 14 }}>
@@ -169,8 +152,8 @@ function MarketList() {
 
         {sections.map((section) => (
           <View key={section.key}>
-            <AisleHead aisle={section.key} label={section.label} count={section.items.length} />
-            <View style={[styles.card, { backgroundColor: p.surface, borderColor: p.line }]}>
+            <AisleHead label={section.label} count={section.items.length} />
+            <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: p.line }}>
               {section.items.map((line, i) => (
                 <Row key={line.name} line={line} first={!i} checked={s.checked.includes(line.name)} price={s.prices[line.name]?.price} onToggle={() => s.toggleChecked(line.name)} onDetails={() => setSelected(line.name)} />
               ))}
@@ -179,16 +162,16 @@ function MarketList() {
         ))}
 
         {have1.length || staples.length ? (
-          <View style={[styles.have, { backgroundColor: p.brandSoft }]}>
-            <T v="h2" accessibilityRole="header">
+          <View style={styles.have}>
+            <T v="h3" accessibilityRole="header">
               Evde var mı?
             </T>
-            <T v="small" color={p.brandDark}>
-              Bunlar listeye girmedi. Bir bak, yetmeyecekse dokunup ekle.
+            <T v="small" color={p.inkMuted}>
+              Listeye girmedi; yetmeyecekse ekle.
             </T>
             {have1.length ? (
               <View>
-                <T v="label" color={p.brandDark} style={{ marginTop: 10 }}>
+                <T v="label" color={p.inkMuted} style={{ marginTop: 10 }}>
                   Dolabında görünüyor
                 </T>
                 {have1.map((item) => (
@@ -207,7 +190,7 @@ function MarketList() {
           <View style={{ marginTop: 16 }}>
             <TextButton icon="open-outline" label="Güncel fiyatları marketfiyati.org.tr’de karşılaştır" onPress={openPriceComparison} />
             <T v="small" muted>
-              Başka bir siteye gidersin. Sofra market fiyatı toplamaz ve hiçbir marketle ortaklığı yoktur.
+              Dış site. Sofra fiyat toplamaz, market ortaklığı yoktur.
             </T>
           </View>
         ) : null}
@@ -255,7 +238,7 @@ function Suggestions({ exclude, onAdd }: { exclude: string[]; onAdd: (name: stri
   return chips.length ? (
     <View style={{ gap: 6 }}>
       <T v="tiny" muted>
-        Hızlı ekle: dolapta azalan, sık ve son aldıkların
+        Hızlı ekle
       </T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {chips.map(({ name, icon }) => (
@@ -288,7 +271,7 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
             </T>
           ) : null}
           {hint && !checked ? (
-            <T v="tiny" color={p.brandDark}>
+            <T v="tiny" color={p.inkMuted}>
               {hint}
             </T>
           ) : null}
@@ -315,7 +298,7 @@ function Optional({ item, onAdd }: { item: ShoppingItem; onAdd: () => void }) {
     <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${capitalize(item.name)} listeye ekle`} style={({ pressed }) => [styles.optional, { opacity: pressed ? 0.6 : 1 }]}>
       <View style={{ flex: 1 }}>
         <T style={{ fontFamily: font.semi }}>{[capitalize(item.name), item.amounts.join(' + ')].filter(Boolean).join(' · ')}</T>
-        <T v="small" color={p.brandDark}>
+        <T v="small" color={p.inkMuted}>
           {[item.pantryNote, meals].filter(Boolean).join(' · ')}
         </T>
       </View>
@@ -352,7 +335,7 @@ function Budget({ week, estimate }: { week: Week; estimate: number }) {
   return (
     <View style={[styles.budget, { backgroundColor: p.surface, borderColor: p.line }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Ionicons name="wallet-outline" size={22} color={p.plum} />
+        <Ionicons name="wallet-outline" size={22} color={p.ink} />
         <T v="h3" accessibilityRole="header" style={{ flex: 1 }}>
           Haftalık bütçe
         </T>
@@ -371,7 +354,7 @@ function Budget({ week, estimate }: { week: Week; estimate: number }) {
         </View>
       ) : s.budget ? (
         <>
-          <ProgressBar label="Bütçe kullanımı" value={total} max={s.budget} color={over ? p.danger : p.plum} track={p.plumSoft} />
+          <ProgressBar label="Bütçe kullanımı" value={total} max={s.budget} color={over ? p.danger : p.brand} track={p.surfaceAlt} />
           <T v="small" color={over ? p.danger : p.ink} style={{ fontFamily: font.semi }}>
             {over ? `Bütçeyi tahmini ${formatPrice(total - s.budget)} TL aşıyor` : `Tahmini ${formatPrice(s.budget - total)} TL kalıyor`} (bütçe {formatPrice(s.budget)} TL)
           </T>
@@ -413,16 +396,12 @@ function History() {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl + 5, padding: 18, gap: 10, overflow: 'hidden' },
-  heroArt: { position: 'absolute', right: -18, top: -14, opacity: 0.14 },
-  start: { minHeight: 52, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  card: { borderWidth: 1, borderRadius: radius.xl, paddingHorizontal: 12 },
   row: { flexDirection: 'row', alignItems: 'stretch' },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 },
   box: { width: 28, height: 28, borderRadius: radius.sm, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   side: { minWidth: 56, maxWidth: 110, paddingLeft: 8, alignItems: 'flex-end', justifyContent: 'center', gap: 2 },
   qty: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  have: { marginTop: 28, borderRadius: radius.xl, padding: 16, gap: 2 },
+  have: { marginTop: 28, gap: 2 },
   optional: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6 },
   budget: { marginTop: 20, borderWidth: 1, borderRadius: radius.xl, padding: 16, gap: 10 },
   bar: { borderTopWidth: 1, paddingVertical: 12, paddingHorizontal: 20, alignItems: 'center' },

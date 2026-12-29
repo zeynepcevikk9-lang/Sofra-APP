@@ -95,6 +95,6 @@ export function SwapList({ day, menu, dishId, seed, onPick }: { day: string; men
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingVertical: 6 },
-  thumb: { width: 60, height: 60, borderRadius: radius.lg },
+  thumb: { width: 56, height: 56, borderRadius: radius.md },
   name: { fontFamily: 'DMSans_600SemiBold', lineHeight: 21 },
 });

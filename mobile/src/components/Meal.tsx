@@ -10,7 +10,6 @@ import type { Menu, MenuContext, Recipe } from '@/src/engine';
 import { usedFromPantry } from '@/src/lib/pantry';
 import { capitalize, recipeById } from '@/src/lib/recipes';
 import { MealMode, useStore } from '@/src/state/store';
-import { font, usePalette } from '@/src/theme/tokens';
 
 const MODES = [
   { value: 'tek', label: 'Tek yemek' },
@@ -41,46 +40,29 @@ export function MealControls({ day, mode, onMode }: { day: string; mode: MealMod
   const s = useStore();
   const people = s.mealPeople[day] ?? s.prefs.people;
   return (
-    <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <T style={{ fontFamily: font.semi }}>Kaç kişi?</T>
-          <T v="tiny" muted>
-            Yalnız bu yemek için
-          </T>
-        </View>
-        <Stepper label="Kişi sayısı" value={people} onChange={(n) => s.setMealPeople(day, n)} />
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      <Stepper label="Kişi sayısı" value={people} unit="kişi" onChange={(n) => s.setMealPeople(day, n)} />
+      <View style={{ flex: 1, minWidth: 160 }}>
+        <Segmented label="Tek yemek ya da menü" options={MODES} value={mode} onChange={onMode} />
       </View>
-      <Segmented label="Tek yemek ya da menü" options={MODES} value={mode} onChange={onMode} />
     </View>
   );
 }
 
 /** Öneri ya da menü dolabındaki hangi ürünleri kullanıyor? */
 export function UsedFromPantry({ recipes }: { recipes: Recipe[] }) {
-  const p = usePalette();
   const { pantry } = useStore();
   const used = usedFromPantry(recipes, pantry);
   if (!used.length) return null;
+  const parts = used.map(({ item, days }) => {
+    const soon = days !== null && days <= 7;
+    const note = soon ? (days === 0 ? 'son gün bugün' : days === 1 ? 'son gün yarın' : `${days} gün kaldı`) : item.state === 'low' ? 'azaldı' : '';
+    return `${capitalize(item.name)}${note ? ` (${note})` : ''}`;
+  });
   return (
-    <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
-      <T v="small" color={p.brandDark} style={{ fontFamily: font.bold }}>
-        Dolabından kullanıyor
-      </T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {used.map(({ item, days }) => {
-          const soon = days !== null && days <= 7;
-          const note = soon ? (days === 0 ? 'son gün bugün' : days === 1 ? 'son gün yarın' : `${days} gün kaldı`) : item.state === 'low' ? 'azaldı' : '';
-          return (
-            <View key={item.id} style={{ borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: soon ? p.accentSoft : p.brandSoft }}>
-              <T v="tiny" color={soon ? p.accentInk : p.brandDark}>
-                {[capitalize(item.name), note].filter(Boolean).join(' · ')}
-              </T>
-            </View>
-          );
-        })}
-      </View>
-    </View>
+    <T v="small" muted accessibilityLiveRegion="polite">
+      {`Dolabından: ${parts.join(', ')}`}
+    </T>
   );
 }
 

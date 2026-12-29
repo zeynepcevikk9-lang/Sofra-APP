@@ -7,7 +7,7 @@ import { DishArt } from '@/src/components/DishArt';
 import { T } from '@/src/components/ui';
 import type { Recipe } from '@/src/engine';
 import { kcalText } from '@/src/lib/recipes';
-import { font, usePalette } from '@/src/theme/tokens';
+import { font, radius, usePalette } from '@/src/theme/tokens';
 
 type Props = { recipe: Recipe; showKcal?: boolean; saved?: boolean; note?: string };
 
@@ -45,10 +45,10 @@ export const RecipeCard = memo(function RecipeCard({ recipe, showKcal, saved, no
 
 const styles = StyleSheet.create({
   card: { flex: 1 },
-  art: { height: 200, borderRadius: 22 },
-  tag: { position: 'absolute', left: 8, bottom: 8, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 },
+  art: { height: 180, borderRadius: radius.lg },
+  tag: { position: 'absolute', left: 8, bottom: 8, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
   tagText: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
   heart: { position: 'absolute', right: 8, top: 8, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: font.display, fontSize: 17, lineHeight: 22, letterSpacing: -0.2, marginTop: 10 },
+  title: { fontFamily: font.semi, fontSize: 15, lineHeight: 20, marginTop: 8 },
   meta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, marginTop: 2 },
 });

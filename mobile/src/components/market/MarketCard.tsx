@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Button, T } from '@/src/components/ui';
-import { formatPrice } from '@/src/lib/market';
+import { formatPrice, pricedNote } from '@/src/lib/market';
 import { capitalize } from '@/src/lib/recipes';
 import { useDefaultWeek, useMarket } from '@/src/lib/useMarket';
 import { font, radius, usePalette } from '@/src/theme/tokens';
@@ -22,7 +22,7 @@ export function MarketCard() {
   return (
     <View style={{ marginTop: 20 }}>
       <View style={{ gap: 12, padding: 14, borderRadius: radius.xl, borderWidth: 1, borderColor: p.line, backgroundColor: p.surface }}>
-        <Pressable onPress={() => router.push('/market')} accessibilityRole="button" accessibilityLabel={`Market listesi: ${title}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+        <Pressable onPress={() => router.push({ pathname: '/market', params: { hafta: String(week) } })} accessibilityRole="button" accessibilityLabel={`Market listesi: ${title}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
           <Ionicons name="cart-outline" size={24} color={p.brand} />
           <View style={{ flex: 1, gap: 2 }}>
             <T v="h3" accessibilityRole="header">{`${week ? 'Market (gelecek hafta)' : 'Market'} · ${title}`}</T>
@@ -34,7 +34,7 @@ export function MarketCard() {
         </Pressable>
         {basket.known ? (
           <T v="small" style={{ fontFamily: font.semi }}>
-            {`Senin fiyatlarınla tahmini ${formatPrice(basket.total)} TL (${basket.known}/${basket.count} ürün)`}
+            {`Tahmini ${formatPrice(basket.total)} TL · ${pricedNote(basket.known, basket.count)}`}
           </T>
         ) : null}
         {lines.length ? (

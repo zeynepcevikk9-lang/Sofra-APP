@@ -110,7 +110,7 @@ function Content() {
 
       {planned > 0 ? (
         <View style={{ marginTop: 24, gap: 10 }}>
-          {ahead.length ? <Button label="Haftanın market listesi" icon="basket-outline" kind={empty.length ? 'soft' : 'primary'} onPress={() => router.push('/market')} /> : null}
+          {ahead.length && offset <= 1 ? <Button label="Haftanın market listesi" icon="basket-outline" kind={empty.length ? 'soft' : 'primary'} onPress={() => router.push({ pathname: '/market', params: { hafta: String(offset) } })} /> : null}
           {ahead.some((day) => s.plan[day]) ? <Button label="Baştan kur" icon="refresh" kind="ghost" onPress={() => setConfirm(true)} /> : null}
         </View>
       ) : null}

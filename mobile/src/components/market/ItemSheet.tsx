@@ -46,7 +46,7 @@ function Details({ line, days, onSaved, onRemove }: { line: MarketLine; days: st
       </View>
       <Field label="Miktar" value={quantity} onChangeText={setQuantity} maxLength={60} placeholder="2 adet, 1 kg…" hint={line.edited && planned ? `Tariflere göre: ${planned}` : undefined} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Field label="Ödediğin (TL)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="42,50" style={{ flex: 1 }} />
+        <Field label="Ödediğin (TL)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="42,50" hint={amount.trim() && !value ? 'Yalnız rakam yaz' : undefined} style={{ flex: 1 }} />
         <Field label="Paket" value={pack} onChangeText={setPack} placeholder="1 kg" style={{ flex: 1 }} />
       </View>
       <Field label="Nereden (isteğe bağlı)" value={store} onChangeText={setStore} placeholder="Mahalle marketi" />

@@ -64,13 +64,15 @@ function StoreMode() {
               <T v="h2" accessibilityRole="header">
                 Alışverişte
               </T>
-              <T v="small" muted accessibilityLiveRegion="polite">
-                {left.length ? `${left.length} ürün kaldı · ${inCart.length} sepette` : lines.length ? 'Hepsi sepette' : 'Listede ürün yok'}
-              </T>
+              {finished || !lines.length ? null : (
+                <T v="small" muted accessibilityLiveRegion="polite">
+                  {left.length ? `${left.length} ürün kaldı · ${inCart.length} sepette` : 'Hepsi sepette'}
+                </T>
+              )}
             </View>
             <IconButton icon="close" label="Alışveriş modunu kapat" onPress={close} style={{ backgroundColor: p.surfaceAlt }} />
           </View>
-          {lines.length ? <ProgressBar label="Alınan ürünler" value={inCart.length} max={lines.length} color={p.brand} track={p.surfaceAlt} /> : null}
+          {lines.length && !finished ? <ProgressBar label="Alınan ürünler" value={inCart.length} max={lines.length} color={p.brand} track={p.surfaceAlt} /> : null}
         </View>
       </View>
 

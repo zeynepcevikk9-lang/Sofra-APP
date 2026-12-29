@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -14,11 +14,11 @@ import { Button, Chip, Empty, IconButton, Skeleton, T } from '@/src/components/u
 import { findIngredient, sameIngredient, spentOn, suggestBuys } from '@/src/engine';
 import type { MarketLine, ShoppingItem } from '@/src/engine';
 import { shortDate, weekKeys } from '@/src/lib/dates';
-import { formatPrice, listAsText, openPriceComparison, parsePrice, possessive, shopHint } from '@/src/lib/market';
+import { formatPrice, listAsText, openPriceComparison, parsePrice, pricedNote, shopHint } from '@/src/lib/market';
 import { suggestIngredients } from '@/src/lib/pantry';
 import { capitalize, recipeById } from '@/src/lib/recipes';
 import { shareFeedback, shareText } from '@/src/lib/share';
-import { useMarket, useWeekState } from '@/src/lib/useMarket';
+import { useDefaultWeek, useMarket } from '@/src/lib/useMarket';
 import type { Week } from '@/src/lib/useMarket';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
@@ -57,7 +57,10 @@ function MarketList() {
   const p = usePalette();
   const router = useRouter();
   const s = useStore();
-  const [week, setWeek] = useWeekState();
+  // Hafta adreste durur: Planım'daki "Haftanın market listesi" doğru haftayı açar.
+  const { hafta } = useLocalSearchParams<{ hafta?: string }>();
+  const fallback = useDefaultWeek();
+  const week: Week = hafta === '1' ? 1 : hafta === '0' ? 0 : fallback;
   const { sections, have, lines, left, done, basket, days } = useMarket(week);
   const [typed, setTyped] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
@@ -86,7 +89,7 @@ function MarketList() {
     setToast({ text: `${capitalize(line.name)} listeden çıktı.`, action: 'Geri al', onAction: () => s.restoreExtras(before) });
   };
   const eaters = [...new Set(days.map((day) => s.mealPeople[day] ?? s.prefs.people))].sort((a, b) => a - b);
-  const range = days.length ? `${shortDate(days[0])}${days.length > 1 ? ` - ${shortDate(days[days.length - 1])}` : ''} arası ${days.length} akşam, ${eaters.join('-')} kişi` : 'Planlanmış akşam yok';
+  const range = days.length ? `${shortDate(days[0])}${days.length > 1 ? ` – ${shortDate(days[days.length - 1])}` : ''} · ${days.length} akşam · ${eaters.join('-')} kişilik` : 'Planlanmış akşam yok';
   const have1 = have.filter((item) => item.status === 'maybe_have');
   const staples = have.filter((item) => item.status === 'staple');
 
@@ -98,15 +101,15 @@ function MarketList() {
         <View style={{ gap: 8 }}>
           <T v="h2">{left.length ? `${left.length} ürün kaldı` : lines.length ? 'Hepsi sepette' : 'Listen boş'}</T>
           <T v="small" muted>
-            {lines.length ? `${done} / ${lines.length} alındı · ${range}` : range}
+            {range}
           </T>
           {lines.length ? <ProgressBar label="Alınan ürünler" value={done} max={lines.length} color={p.brand} track={p.surfaceAlt} /> : null}
           {basket.known ? (
             <View>
               <T style={{ fontFamily: font.bold }}>Senin fiyatlarına göre tahmini {formatPrice(basket.total)} TL</T>
               <T v="tiny" muted>
-                {basket.count} ürünün {possessive(basket.known)}, her biri bir paket sayıldı.
-                {basket.stale.length ? ` 45 günden eski: ${basket.stale.map(capitalize).join(', ')}.` : ''}
+                {pricedNote(basket.known, basket.count)}; her biri bir paket sayıldı.
+                {basket.stale.length ? ` 45 günden eski fiyat: ${basket.stale.map(capitalize).join(', ')}.` : ''}
               </T>
             </View>
           ) : null}
@@ -117,7 +120,7 @@ function MarketList() {
           <Segmented
             label="Hafta"
             value={week}
-            onChange={(next: Week) => setWeek(next)}
+            onChange={(next: Week) => router.setParams({ hafta: String(next) })}
             options={[
               { value: 0, label: 'Bu hafta' },
               { value: 1, label: 'Gelecek hafta' },
@@ -254,6 +257,9 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
   const amount = line.amounts.join(' + ');
   const hint = line.edited ? '' : shopHint(line.name, line.amounts);
   const why = mealsOf(line.recipeIds) || (line.extraId ? 'Sen ekledin' : '');
+  // Satırda ilk yemek ve kalanların sayısı; tamamı ürün ayrıntısında.
+  const [firstMeal] = line.recipeIds.map((id) => recipeById(id)?.title).filter(Boolean);
+  const whyShort = firstMeal && line.recipeIds.length > 1 ? `${firstMeal} +${line.recipeIds.length - 1} yemek` : why;
   return (
     <View style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: p.line }]}>
       <Pressable
@@ -266,8 +272,8 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
         <View style={{ flex: 1 }}>
           <T style={{ fontFamily: font.semi, color: checked ? p.inkMuted : p.ink, textDecorationLine: checked ? 'line-through' : 'none' }}>{capitalize(line.name)}</T>
           {why && !checked ? (
-            <T v="small" muted numberOfLines={1}>
-              {why}
+            <T v="small" muted numberOfLines={2}>
+              {whyShort}
             </T>
           ) : null}
           {hint && !checked ? (
@@ -356,7 +362,7 @@ function Budget({ week, estimate }: { week: Week; estimate: number }) {
         <>
           <ProgressBar label="Bütçe kullanımı" value={total} max={s.budget} color={over ? p.danger : p.brand} track={p.surfaceAlt} />
           <T v="small" color={over ? p.danger : p.ink} style={{ fontFamily: font.semi }}>
-            {over ? `Bütçeyi tahmini ${formatPrice(total - s.budget)} TL aşıyor` : `Tahmini ${formatPrice(s.budget - total)} TL kalıyor`} (bütçe {formatPrice(s.budget)} TL)
+            {over ? `${formatPrice(s.budget)} TL bütçeyi tahmini ${formatPrice(total - s.budget)} TL aşıyor` : `${formatPrice(s.budget)} TL bütçeden tahmini ${formatPrice(s.budget - total)} TL kalıyor`}
           </T>
         </>
       ) : null}

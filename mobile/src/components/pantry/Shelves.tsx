@@ -81,8 +81,8 @@ export function RescueStrip({ list, onItem, onRecipe }: { list: Rescue[]; onItem
         <View key={item.id} style={[styles.rescue, { backgroundColor: p.accentSoft }]}>
           <Pressable onPress={() => onItem(item)} accessibilityRole="button" accessibilityHint="Ürünü düzenle" style={({ pressed }) => [styles.rescueHead, { opacity: pressed ? 0.6 : 1 }]}>
             <View style={[styles.days, { backgroundColor: p.accentInk }]}>
-              {days === null || days < 0 ? <Ionicons name="alert" size={18} color={p.brandInk} /> : <T style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 20, color: p.brandInk }}>{days}</T>}
-              <T style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 14, color: p.brandInk }}>{days === null || days < 0 ? 'bak' : 'gün'}</T>
+              {days === null || days < 0 ? <Ionicons name="alert" size={24} color={p.brandInk} /> : <T style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 20, color: p.brandInk }}>{days}</T>}
+              {days === null || days < 0 ? null : <T style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 14, color: p.brandInk }}>gün</T>}
             </View>
             <View style={{ flex: 1 }}>
               <T style={{ fontFamily: font.bold, fontSize: 15, lineHeight: 20 }}>{capitalize(item.name)}</T>

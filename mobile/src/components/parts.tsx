@@ -142,7 +142,7 @@ export function Toast({ toast, onHide, bottom = 12 }: { toast: ToastState; onHid
 const styles = StyleSheet.create({
   note: { fontSize: 14, lineHeight: 20 },
   textButton: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, alignSelf: 'flex-start' },
-  segment: { flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 4 },
+  segment: { flex: 1, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, paddingVertical: 4 },
   input: { height: 48, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 4, minHeight: 48, borderRadius: radius.lg, borderWidth: 1 },
   notice: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.lg },

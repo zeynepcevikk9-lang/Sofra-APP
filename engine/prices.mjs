@@ -39,7 +39,8 @@ function readRecord(raw) {
   if (!raw || !Number.isFinite(raw.price) || raw.price <= 0 || raw.price > PRICE_MAX || !clip(raw.date)) return null;
   const listed = STORES.some((store) => store.key === raw.store);
   // Eski kayıtta `store` serbest yazıydı.
-  const where = listed ? { store: raw.store, storeName: raw.store === 'diger' ? clip(raw.storeName) : '' } : storeOf(raw.store);
+  // "Diğer" altına elle "Migros" yazılırsa aynı market ikinci kez sayılmasın.
+  const where = !listed ? storeOf(raw.store) : raw.store === 'diger' ? storeOf(raw.storeName) : { store: raw.store, storeName: '' };
   return { price: raw.price, packText: clip(raw.packText), ...where, date: clip(raw.date), source: raw.source === 'feed' ? 'feed' : 'user' };
 }
 
@@ -134,6 +135,8 @@ export function cheaperAt(records, now = new Date()) {
     record: low.record,
     days: priceAge(low.record.date, now),
     stale: isStale(low.record.date, now),
+    // Kıyaslandığı fiyat eskiyse bu da söylenmeli; yoksa fark güncel sanılır.
+    oldOther: costs.some((entry) => entry !== low && isStale(entry.record.date, now)),
     // Paket boyları farklıysa birim fiyat söylenir.
     unit: measured && costs.some((entry) => packSize(entry.record.packText)?.size !== measured.size) ? { name: measured.unit, price: kurus(low.record.price / measured.size) / 100 } : null,
     sizeUnknown: !measured,
@@ -168,7 +171,7 @@ export function compareStores(names, prices, now = new Date()) {
       if (picked.some((record) => !record)) return [];
       const base = records.find((record) => picked.includes(record));
       const costs = picked.map((record) => costFor(record, base));
-      return costs.includes(null) ? [] : [{ name, costs, stale: picked.map((record) => isStale(record.date, now)) }];
+      return costs.includes(null) ? [] : [{ name, costs, unsized: !packSize(base.packText), stale: picked.map((record) => isStale(record.date, now)) }];
     });
   let keys = stores.map((row) => row.key);
   let rows = keys.length > 1 ? shared(keys) : [];
@@ -184,6 +187,7 @@ export function compareStores(names, prices, now = new Date()) {
   const common = rows.length
     ? {
         names: rows.map((row) => row.name),
+        unsized: rows.filter((row) => row.unsized).length,
         totals: keys.map((key, i) => ({
           key,
           label: found.get(key).label,

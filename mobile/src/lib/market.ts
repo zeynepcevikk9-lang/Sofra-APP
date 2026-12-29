@@ -33,13 +33,13 @@ export const ageText = (days: number) => (days <= 0 ? 'bugün' : days === 1 ? 'd
 const UNIT_PRICE = { kg: 'kg’ı', L: 'litresi', adet: 'tanesi' };
 
 /** "BİM’de daha ucuz: 42 TL (senin fiyatın, 3 gün önce)". */
-export function cheaperText({ record, days, stale, unit, sizeUnknown }: Cheaper): string {
+export function cheaperText({ record, days, stale, oldOther, unit, sizeUnknown }: Cheaper): string {
   const price = unit ? `${UNIT_PRICE[unit.name]} ${formatPrice(unit.price)} TL` : `${formatPrice(record.price)} TL`;
   const where =
     record.store === 'diger' && record.storeName
       ? `Daha ucuz (${record.storeName})`
       : `${STORES.find((store) => store.key === record.store)?.at} daha ucuz`;
-  const notes = ['senin fiyatın', ageText(days), stale ? 'eski olabilir' : '', sizeUnknown ? 'paket boyu yazılmadı' : ''];
+  const notes = ['senin fiyatın', ageText(days), stale ? 'eski olabilir' : oldOther ? 'diğer fiyat eski' : '', sizeUnknown ? 'paket boyu yazılmadı' : ''];
   return `${where}: ${price} (${notes.filter(Boolean).join(', ')})`;
 }
 

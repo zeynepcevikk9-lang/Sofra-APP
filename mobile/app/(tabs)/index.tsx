@@ -30,7 +30,7 @@ export default function Today() {
   const { ready, onboarded } = useStore();
   if (ready && !onboarded) return <Redirect href="/hosgeldin" />;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} showsVerticalScrollIndicator={false} contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: p.bg }} showsVerticalScrollIndicator={false} contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 16 }}>
       {ready ? (
         <Content />
       ) : (
@@ -115,11 +115,11 @@ function Content() {
   const meta = main ? [`${main.mins} dk`, `${people} kişi`, s.prefs.fitOn && main.nutrition ? kcalText(main.nutrition.kcal) : null, main.draft ? 'Taslak tarif' : null, cooked ? 'Pişirdin' : null].filter(Boolean).join(' · ') : '';
 
   return (
-    <View style={{ paddingHorizontal: 20, gap: 24 }}>
+    <View style={{ paddingHorizontal: 20, gap: 16 }}>
       <Greeting />
 
       {menu && main ? (
-        <View style={{ gap: 12, marginTop: -8 }}>
+        <View style={{ gap: 12, marginTop: -4 }}>
           <Pressable onPress={open} accessibilityRole="link" accessibilityLabel={`${saved ? 'Bu akşam' : 'Bu akşam için öneri'}: ${main.title}, ${meta}. Tarifi aç`} style={({ pressed }) => ({ gap: 8, opacity: pressed ? 0.85 : 1 })}>
             <DishArt recipe={main} size={96} style={styles.art} />
             <View>
@@ -239,6 +239,6 @@ function NoSuggestion() {
 }
 
 const styles = StyleSheet.create({
-  art: { height: 200, borderRadius: radius.xl },
+  art: { height: 168, borderRadius: radius.xl },
   name: { fontFamily: font.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
 });

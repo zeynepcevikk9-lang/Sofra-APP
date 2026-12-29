@@ -121,6 +121,13 @@ function MarketList() {
               </T>
             </View>
           ) : null}
+          {stores.common ? (
+            // Karşılaştırmanın özeti listenin üstünde; ayrıntısı aşağıdaki "Marketlere göre"de.
+            <T v="small" style={{ fontFamily: font.semi }}>
+              Ortak {stores.common.names.length} üründe: {stores.common.totals.map((row) => `${row.label} ${formatPrice(row.total)} TL`).join(' · ')}
+              {stores.common.totals.some((row) => row.stale) ? ' (eski fiyat var)' : ''}
+            </T>
+          ) : null}
           {lines.length ? <Button label="Alışverişe başla" icon="cart-outline" kind={s.checked.length ? 'soft' : 'primary'} onPress={() => router.push({ pathname: '/alisveris', params: { hafta: String(week) } })} style={{ marginTop: 4 }} /> : null}
         </View>
 
@@ -406,7 +413,7 @@ function History() {
         <Collapse
           key={trip.id}
           title={[shortDate(trip.date), STORES.find((store) => store.key === trip.store)?.label, `${trip.items.length} ürün`].filter(Boolean).join(' · ')}
-          note={trip.known ? `${formatPrice(trip.total)} TL (${trip.known} ürünün fiyatı yazılı)` : 'Fiyat yazılmamış'}
+          note={trip.known ? `${formatPrice(trip.total)} TL (${trip.known} ürün, senin son fiyatlarınla)` : 'Fiyat yazılmamış'}
           open={open === trip.id}
           onToggle={() => setOpen(open === trip.id ? null : trip.id)}>
           {trip.items.map((item) => (

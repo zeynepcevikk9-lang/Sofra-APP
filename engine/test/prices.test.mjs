@@ -58,3 +58,11 @@ test('alışveriş kaydı: yazılan tutar, o marketin fiyatı, sonra son fiyat',
   assert.deepEqual([trip.total, trip.known, trip.store], [100, 3, 'migros']);
   assert.equal(readTrips([trip])[0].store, 'migros');
 });
+
+test('kıyaslanan fiyat eskiyse, boy yazılmamışsa ve binlik noktada yanıltmaz', () => {
+  assert.equal(cheaperAt([rec('bim', 50), rec('migros', 80, '', '2026-05-01')], now).oldOther, true);
+  assert.equal(cheaperAt([rec('bim', 50), rec('migros', 80)], now).oldOther, false);
+  assert.equal(compareStores(['un'], readPrices({ un: [rec('bim', 50), rec('a101', 60)] }), now).common.unsized, 1);
+  assert.deepEqual(cheaperAt([rec('bim', 50, '1.000 g'), rec('migros', 30, '500 g')], now).unit, { name: 'kg', price: 50 });
+  assert.equal(readPrices({ un: [{ price: 5, store: 'diger', storeName: 'Migros', date: '2026-12-01' }] }).un[0].store, 'migros');
+});

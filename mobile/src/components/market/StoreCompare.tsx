@@ -39,10 +39,11 @@ export function StoreCompare({ data }: { data: StoreComparison }) {
       {common ? (
         <View style={{ marginTop: 8, paddingTop: 10, gap: 4, borderTopWidth: 1, borderTopColor: p.line }}>
           <T v="label">
-            Ortak {common.names.length} ürün, aynı miktar
+            Ortak {common.names.length} ürün{common.unsized ? '' : ', aynı miktar'}
           </T>
           <T v="small" muted>
             {common.names.map(capitalize).join(', ')}
+            {common.unsized ? `. ${common.unsized} üründe paket boyu yazılmadı; aynı paket sayıldı.` : ''}
           </T>
           {common.totals.map((row) => line(row.label, row.total, old(row.stale)))}
         </View>

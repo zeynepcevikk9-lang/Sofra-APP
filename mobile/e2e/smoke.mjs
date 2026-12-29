@@ -113,7 +113,7 @@ try {
   await page.getByLabel('Ödediğin (TL)').fill('50');
   await tap('Kaydet', true);
   await sees('BİM’de daha ucuz: 42,50 TL (senin fiyatın, bugün, paket boyu yazılmadı)');
-  await sees('Ortak 1 ürün, aynı miktar');
+  await sees('1 üründe paket boyu yazılmadı; aynı paket sayıldı');
   await waitState((s) => Object.values(s.prices).some((records) => records.length === 2), 'market başına fiyat');
 
   // Dolap notu; yeniden yükleyince kalır

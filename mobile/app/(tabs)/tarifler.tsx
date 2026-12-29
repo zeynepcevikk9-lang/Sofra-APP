@@ -9,13 +9,16 @@ import { CollectionBar } from '@/src/components/CollectionBar';
 import { hasPhoto } from '@/src/components/DishArt';
 import { RecipeCard } from '@/src/components/RecipeCard';
 import { PhotoCard, Rail } from '@/src/components/Rail';
+import { Emoji } from '@/src/components/Emoji';
 import { Button, Chip, Empty, IconButton, T } from '@/src/components/ui';
 import { allowedRecipes, cookFromPantry, searchRecipes } from '@/src/engine';
 import type { Recipe } from '@/src/engine';
 import { CUISINES, CuisineKey, inCuisine } from '@/src/lib/cuisine';
+import { ROLE_EMOJI } from '@/src/lib/emoji';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, usePalette } from '@/src/theme/tokens';
+import type { TintKey } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Tarifler', 'Ev yemekleri: ara, süreye ya da dolabına göre süz.');
@@ -40,6 +43,7 @@ const FILTERS = [
   { key: 'benim', label: 'Kendi tariflerim' },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]['key'];
+const ROLE_TINT: Record<RoleKey, TintKey> = { hepsi: 'leaf', ana: 'tomato', corba: 'cupboard', yan: 'fridge', salata: 'leaf', kahvalti: 'cupboard', tatli: 'freezer', icecek: 'fridge' };
 type Row = { recipe: Recipe; note?: string };
 
 export default function Recipes() {
@@ -120,13 +124,15 @@ export default function Recipes() {
         Dünya mutfağı
       </T>
       <CuisineRail recipes={pool} selected={cuisine} onSelect={(key) => setCuisine(cuisine === key ? null : key)} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={{ paddingHorizontal: 20, gap: 22 }} accessibilityRole="tablist">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }} accessibilityRole="tablist">
         {ROLES.map((item) => {
           const on = item.key === role;
           return (
             <Pressable key={item.key} onPress={() => setRole(item.key)} accessibilityRole="tab" aria-selected={on} style={styles.tab}>
-              <T style={{ fontFamily: on ? font.bold : font.medium, fontSize: 15, color: on ? p.ink : p.inkMuted }}>{item.label}</T>
-              <View style={{ height: 3, borderRadius: 2, marginTop: 4, backgroundColor: on ? p.brand : 'transparent' }} />
+              <View style={[styles.tile, { backgroundColor: p.tint[ROLE_TINT[item.key]].bg, borderColor: on ? p.brand : 'transparent' }]}>
+                <Emoji size={28}>{ROLE_EMOJI[item.key]}</Emoji>
+              </View>
+              <T v="tiny" style={{ fontFamily: on ? font.bold : font.medium, color: on ? p.brand : p.ink, marginTop: 4, textAlign: 'center' }}>{item.label}</T>
             </Pressable>
           );
         })}
@@ -213,5 +219,6 @@ export default function Recipes() {
 
 const styles = StyleSheet.create({
   bleed: { marginHorizontal: -20, marginTop: 10, flexGrow: 0 },
-  tab: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'center' },
+  tab: { minHeight: 44, width: 68, alignItems: 'center' },
+  tile: { width: 60, height: 56, borderRadius: 18, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

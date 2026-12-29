@@ -78,6 +78,7 @@ try {
 
   // Alışveriş modu: işaretle, bitir
   await tap('Alışverişe başla');
+  await sees('Alışverişte'); // ekran çizilmeden alttaki sekmenin kutuları seçilmesin
   const next = page.getByRole('checkbox', { checked: false }).filter({ visible: true }).first();
   const other = (await next.getAttribute('aria-label')).split(',')[0].toLocaleLowerCase('tr-TR');
   await next.click();

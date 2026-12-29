@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { DishArt } from '@/src/components/DishArt';
 import { AllergyWarning, DishRow, MenuKcal, menuRecipes, SwapList } from '@/src/components/MenuCard';
 import { AddDish, appendDish, backToMenu, MealControls, mealModeOf, UsedFromPantry } from '@/src/components/Meal';
 import { PlanHead } from '@/src/components/PlanHead';
@@ -150,7 +151,7 @@ function DayRow({ day, today, first, onPress }: { day: string; today: string; fi
       accessibilityRole="button"
       accessibilityLabel={`${isToday ? 'Bugün, ' : ''}${dayName(day)} ${shortDate(day)}: ${main ? `${main.title}${sideText ? `, yanında ${sideText}` : ''}, ${meta}` : 'boş'}`}
       accessibilityHint={main ? 'Menüyü açar' : 'Yemek eklemek için açar'}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 76, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: p.line, opacity: pressed ? 0.6 : 1 })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: p.line, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ width: 48, height: 52, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? p.brand : 'transparent' }}>
         <T v="tiny" color={isToday ? p.brandInk : p.inkMuted}>
           {dayShort(day)}
@@ -159,6 +160,7 @@ function DayRow({ day, today, first, onPress }: { day: string; today: string; fi
           {fromKey(day).getDate()}
         </T>
       </View>
+      {main ? <DishArt recipe={main} size={56} style={{ width: 56, height: 56, borderRadius: 14, opacity: past ? 0.55 : 1 }} /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         {main ? (
           <>

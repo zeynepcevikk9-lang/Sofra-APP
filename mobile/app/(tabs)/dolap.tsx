@@ -11,6 +11,7 @@ import { RescueStrip, Shelves } from '@/src/components/pantry/Shelves';
 import { SearchField, Segmented, TextButton, Toast } from '@/src/components/parts';
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
+import { QtyEditor } from '@/src/components/QtyEditor';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, Card, Chip, IconButton, ScreenHead, SectionRow, Skeleton, T } from '@/src/components/ui';
 import { cookIdeas, findIngredient, rescueIdeas } from '@/src/engine';
@@ -59,6 +60,7 @@ function PantryList() {
   );
   const [dating, setDating] = useState<string | null>(null); // tarihi sorulan yeni ürün
   const [picking, setPicking] = useState(false);
+  const [counting, setCounting] = useState<string | null>(null); // kutudan yalnız miktarı değiştirilen
   const [picked, setPicked] = useState<string[]>([]);
   const [toast, setToast] = useState<ToastState>(null);
   const hideToast = useCallback(() => setToast(null), []);
@@ -94,6 +96,7 @@ function PantryList() {
   };
   const close = () => {
     setSelected(null);
+    setCounting(null);
     if (beforeEdit.current !== s.pantry) done('Ürün güncellendi.', beforeEdit.current);
   };
   const toggleQuick = (name: string) => {
@@ -131,6 +134,11 @@ function PantryList() {
     const before = s.extras;
     s.addExtra(name);
     setToast({ text: `${capitalize(name)} market listesine eklendi.`, action: 'Geri al', onAction: () => s.restoreExtras(before) });
+  };
+  const counted = s.pantry.find((item) => item.id === counting);
+  const count = (item: PantryItem) => {
+    beforeEdit.current = s.pantry;
+    setCounting(item.id);
   };
   const goRecipe = (id: string) => router.push(`/recipe/${id}`);
   const current = s.pantry.find((item) => item.id === selected);
@@ -233,11 +241,11 @@ function PantryList() {
               <>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 6 }}>
                   <T v="small" muted style={{ flex: 1 }}>
-                    {picking ? 'Kullanmak istediklerine dokun.' : 'Düzenlemek için ürüne dokun.'}
+                    {picking ? 'Kullanmak istediklerine dokun.' : 'Ürüne ya da miktarına dokun.'}
                   </T>
                   <TextButton icon={picking ? 'close' : 'checkmark-done'} label={picking ? 'Vazgeç' : 'Malzeme seç'} onPress={() => (setPicking(!picking), setPicked([]))} />
                 </View>
-                <Shelves pantry={s.pantry} picking={picking} picked={chosen} onPress={tap} />
+                <Shelves pantry={s.pantry} picking={picking} picked={chosen} onPress={tap} onQuantity={count} />
               </>
             ) : (
               <>
@@ -263,6 +271,9 @@ function PantryList() {
         </View>
       ) : null}
       <Toast toast={toast} onHide={hideToast} />
+      <Sheet visible={!!counted} onClose={close} title={counted ? `${capitalize(counted.name)}: ne kadar?` : ''} footer={<Button label="Tamam" onPress={close} />}>
+        {counted ? <QtyEditor key={counted.id} name={counted.name} value={counted.quantity} onChange={(quantity) => s.updatePantry(counted.id, { quantity })} /> : null}
+      </Sheet>
       <Sheet visible={!!current} onClose={close} title={current ? capitalize(current.name) : ''}>
         {current ? (
           <ItemSheet

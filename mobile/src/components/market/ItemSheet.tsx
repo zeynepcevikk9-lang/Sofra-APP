@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Field, TextButton } from '@/src/components/parts';
+import { QtyEditor } from '@/src/components/QtyEditor';
 import { Sheet } from '@/src/components/Sheet';
 import { Button, T } from '@/src/components/ui';
+import { normalizeQuantity, parseQty } from '@/src/engine';
 import type { MarketLine, Price } from '@/src/engine';
 import { dayName, fromKey, shortDate, todayKey } from '@/src/lib/dates';
 import { formatPrice, openMarketSearch, parsePrice } from '@/src/lib/market';
@@ -24,7 +26,9 @@ function Details({ line, days, onSaved, onRemove }: { line: MarketLine; days: st
   const s = useStore();
   const price: Price | undefined = s.prices[line.name];
   const planned = line.planAmounts.join(' + ');
-  const [quantity, setQuantity] = useState(line.amounts.join(' + '));
+  // Plan miktarı yalnız alınabilir tek ölçüyse hazır gelir; mutfak ölçüsü miktar yapılmaz.
+  const suggested = line.planAmounts.length === 1 && parseQty(line.planAmounts[0]) ? normalizeQuantity(line.planAmounts[0]) : '';
+  const [quantity, setQuantity] = useState(line.edited ? line.amounts[0] : suggested);
   const [amount, setAmount] = useState(price ? formatPrice(price.price) : '');
   const [pack, setPack] = useState(price?.packText ?? '');
   const [store, setStore] = useState(price?.store ?? '');
@@ -33,7 +37,7 @@ function Details({ line, days, onSaved, onRemove }: { line: MarketLine; days: st
     (s.plan[day]?.dishes ?? []).filter((id) => line.recipeIds.includes(id)).map((id) => `${dayName(day)}: ${recipeById(id)?.title ?? ''}`),
   );
   const save = () => {
-    s.setListAmount(line.name, quantity.trim() === planned ? '' : quantity);
+    s.setListAmount(line.name, quantity.trim() === suggested ? '' : quantity);
     // Fiyat alanı boşsa eski kayda dokunulmaz; silmek için ayrı düğme var.
     if (value) s.setPrice(line.name, { price: value, packText: pack.trim(), store: store.trim(), date: price && price.price === value ? price.date : todayKey() });
     onSaved();
@@ -44,7 +48,15 @@ function Details({ line, days, onSaved, onRemove }: { line: MarketLine; days: st
         <T style={{ fontFamily: font.semi }}>Neden listede?</T>
         {meals.length ? meals.map((meal, i) => <T key={i} muted>{meal}</T>) : <T muted>Sen ekledin.</T>}
       </View>
-      <Field label="Miktar" value={quantity} onChangeText={setQuantity} maxLength={60} placeholder="2 adet, 1 kg…" hint={line.edited && planned ? `Tariflere göre: ${planned}` : undefined} />
+      <View style={{ gap: 8 }}>
+        <T style={{ fontFamily: font.semi }}>Ne kadar alacaksın?</T>
+        {planned ? (
+          <T v="small" muted>
+            {line.recipeIds.length ? 'Tarifte' : 'Sofrana göre'} {planned}
+          </T>
+        ) : null}
+        <QtyEditor name={line.name} value={quantity} onChange={setQuantity} />
+      </View>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Field label="Ödediğin (TL)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="42,50" hint={amount.trim() && !value ? 'Yalnız rakam yaz' : undefined} style={{ flex: 1 }} />
         <Field label="Paket" value={pack} onChangeText={setPack} placeholder="1 kg" style={{ flex: 1 }} />

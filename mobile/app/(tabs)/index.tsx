@@ -26,6 +26,10 @@ import { useToday } from '@/src/lib/useToday';
 import { appScreenMetadata } from '@/src/seo/config';
 import { MealMode, useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
+import { Emoji, EmojiBadge } from '@/src/components/Emoji';
+import { Pop } from '@/src/components/Pop';
+import { useDefaultWeek, useMarket } from '@/src/lib/useMarket';
+import type { TintKey } from '@/src/theme/tokens';
 
 export function generateMetadata() {
   return appScreenMetadata('Bugün ne pişirsek?', 'Dolabına, vaktine ve damak zevkine göre bu akşamın menüsü.');
@@ -116,6 +120,7 @@ function Content() {
       <Greeting />
 
       <View style={{ paddingHorizontal: 20 }}>
+        <Shortcuts />
         <ExpiryReminder />
 
         {menu && main ? (
@@ -331,11 +336,11 @@ function KidSummary({ recipeId }: { recipeId: string }) {
 }
 
 // Yalnız tarif verisinin gerçekten söylediği süzgeçler: süre, Fit işareti, mutfak etiketi, tür.
-const MOODS: { key: string; label: string; filtre?: string; match: (r: Recipe) => boolean }[] = [
-  { key: 'hizli', label: '30 dakikada', filtre: 'hizli', match: (r) => r.mins <= 30 && r.role === 'ana' },
-  { key: 'hafif', label: 'Hafif', filtre: 'fit', match: (r) => r.fit && (r.role === 'ana' || r.role === 'corba' || r.role === 'salata') },
-  { key: 'corba', label: 'Çorba', match: (r) => r.role === 'corba' },
-  { key: 'kahvalti', label: 'Kahvaltı', match: (r) => r.role === 'kahvalti' },
+const MOODS: { key: string; label: string; emoji: string; filtre?: string; match: (r: Recipe) => boolean }[] = [
+  { key: 'hizli', emoji: '⏱️', label: '30 dakikada', filtre: 'hizli', match: (r) => r.mins <= 30 && r.role === 'ana' },
+  { key: 'hafif', emoji: '🥗', label: 'Hafif', filtre: 'fit', match: (r) => r.fit && (r.role === 'ana' || r.role === 'corba' || r.role === 'salata') },
+  { key: 'corba', emoji: '🥣', label: 'Çorba', match: (r) => r.role === 'corba' },
+  { key: 'kahvalti', emoji: '🍳', label: 'Kahvaltı', match: (r) => r.role === 'kahvalti' },
 ];
 
 function Mood({ allowed, skip }: { allowed: Recipe[]; skip?: string }) {
@@ -350,7 +355,7 @@ function Mood({ allowed, skip }: { allowed: Recipe[]; skip?: string }) {
       <View style={{ marginBottom: 12 }}>
         <Rail>
           {MOODS.map((m) => (
-            <Chip key={m.key} label={m.label} selected={m.key === key} onPress={() => setKey(m.key)} />
+            <Chip key={m.key} emoji={m.emoji} label={m.label} selected={m.key === key} onPress={() => setKey(m.key)} />
           ))}
         </Rail>
       </View>
@@ -367,23 +372,57 @@ function Mood({ allowed, skip }: { allowed: Recipe[]; skip?: string }) {
   );
 }
 
-/** Diğer bölümler: sade satırlar. */
+/** Üç kapı: dolap, market, dünya mutfağı. */
+function Shortcuts() {
+  const p = usePalette();
+  const router = useRouter();
+  const { pantry } = useStore();
+  const { left } = useMarket(useDefaultWeek());
+  const stocked = pantry.filter((item) => item.state !== 'finished').length;
+  const tiles: { key: TintKey; emoji: string; title: string; note: string; go: () => void }[] = [
+    { key: 'cupboard', emoji: '🫙', title: 'Dolabım', note: stocked ? `${stocked} ürün` : 'Ürün ekle', go: () => router.push('/dolap') },
+    { key: 'leaf', emoji: '🛒', title: 'Market', note: left.length ? `${left.length} alınacak` : 'Liste', go: () => router.push('/market') },
+    { key: 'tomato', emoji: '🌍', title: 'Mutfaklar', note: 'Dünyadan', go: () => router.push('/tarifler') },
+  ];
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+      {tiles.map((tile, i) => {
+        const tint = p.tint[tile.key];
+        return (
+          <Pop key={tile.title} delay={i * 70} style={{ flex: 1 }}>
+            <Pressable onPress={tile.go} accessibilityRole="button" accessibilityLabel={`${tile.title}. ${tile.note}`} style={({ pressed }) => [styles.shortcut, { backgroundColor: tint.bg, borderColor: tint.line, opacity: pressed ? 0.7 : 1 }]}>
+              <Emoji size={30}>{tile.emoji}</Emoji>
+              <T v="label" numberOfLines={1} color={tint.fg} style={{ fontFamily: font.bold }}>
+                {tile.title}
+              </T>
+              <T v="tiny" numberOfLines={1}>
+                {tile.note}
+              </T>
+            </Pressable>
+          </Pop>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Diğer bölümler: emojili satırlar. */
 function Links({ today }: { today: string }) {
   const p = usePalette();
   const router = useRouter();
   const { plan } = useStore();
   const count = weekKeys(0, fromKey(today)).filter((day) => plan[day]).length;
-  const rows: { icon: IconName; title: string; note: string; go: () => void }[] = [
-    { icon: 'calendar-outline', title: 'Haftalık plan', note: count ? `${count} akşam planlı` : 'Bu hafta plan yok', go: () => router.push('/hafta') },
-    { icon: 'ice-cream-outline', title: 'Tatlılar', note: 'Sütlü, şerbetli, meyveli', go: () => router.push('/tatli') },
-    { icon: 'people-outline', title: 'Misafir sofrası', note: 'Menü, alışveriş, hazırlık saati', go: () => router.push('/misafir') },
-    { icon: 'happy-outline', title: 'Miniklerin sofrası', note: 'Yaşa göre tabak notları', go: () => router.push('/cocuk') },
+  const rows: { emoji: string; tint: TintKey; title: string; note: string; go: () => void }[] = [
+    { emoji: '📅', tint: 'fridge', title: 'Haftalık plan', note: count ? `${count} akşam planlı` : 'Bu hafta plan yok', go: () => router.push('/hafta') },
+    { emoji: '🍮', tint: 'freezer', title: 'Tatlılar', note: 'Sütlü, şerbetli, meyveli', go: () => router.push('/tatli') },
+    { emoji: '🍽️', tint: 'tomato', title: 'Misafir sofrası', note: 'Menü, alışveriş, hazırlık saati', go: () => router.push('/misafir') },
+    { emoji: '🧒', tint: 'cupboard', title: 'Miniklerin sofrası', note: 'Yaşa göre tabak notları', go: () => router.push('/cocuk') },
   ];
   return (
-    <View style={{ marginTop: 32, borderTopWidth: 1, borderTopColor: p.line }}>
+    <View style={{ marginTop: 32, gap: 8 }}>
       {rows.map((row) => (
-        <Pressable key={row.title} onPress={row.go} accessibilityRole="button" accessibilityLabel={`${row.title}. ${row.note}`} style={({ pressed }) => [styles.linkRow, { borderBottomColor: p.line, opacity: pressed ? 0.6 : 1 }]}>
-          <Ionicons name={row.icon} size={22} color={p.ink} />
+        <Pressable key={row.title} onPress={row.go} accessibilityRole="button" accessibilityLabel={`${row.title}. ${row.note}`} style={({ pressed }) => [styles.linkRow, { borderColor: p.line, opacity: pressed ? 0.6 : 1 }]}>
+          <EmojiBadge emoji={row.emoji} size={44} bg={p.tint[row.tint].bg} />
           <View style={{ flex: 1 }}>
             <T style={{ fontFamily: font.semi }}>{row.title}</T>
             <T v="small" muted>
@@ -400,8 +439,9 @@ function Links({ today }: { today: string }) {
 const styles = StyleSheet.create({
   sides: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderTopWidth: 1, borderBottomWidth: 1 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: radius.lg, paddingHorizontal: 14 },
-  tonightArt: { height: 160, borderRadius: radius.xl },
+  tonightArt: { height: 250, borderRadius: 22 },
   tonightTitle: { fontFamily: font.display, fontSize: 24, lineHeight: 30, letterSpacing: -0.3 },
   square: { width: 48, height: 48, borderRadius: radius.md },
-  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderRadius: radius.xl },
+  shortcut: { minHeight: 92, alignItems: 'center', justifyContent: 'center', gap: 1, borderRadius: radius.xl, borderWidth: 1, paddingHorizontal: 4, paddingVertical: 8 },
 });

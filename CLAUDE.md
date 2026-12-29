@@ -15,6 +15,6 @@ Kullanıcıya görünen her şey Türkçe. Dosya düzeni:
 - Kalori yalnız `engine/data/nutrients.mjs` içindeki kaynaklı değerlerden hesaplanır, hep "~" ile yaklaşık gösterilir; eksikse "hesaplanamadı" denir, tahmin uydurulmaz.
 - Market fiyatı yalnız kullanıcının girdiği fiyattır. Canlı fiyat, "en ucuz market" iddiası ve site kazıma yok.
 - Dolapta olmayan ürün "yok" sayılmaz; miktar uydurulmaz.
-- Telifli siteden tarif/fotoğraf alınmaz. Fotoğraf yoksa `DishArt` sade yer tutucusu kullanılır; ana ekranlar fotoğraflı tarifi öne alır.
+- Telifli siteden tarif/fotoğraf alınmaz. Fotoğraf yoksa `DishArt` yer tutucusu (açık ton + yemek emojisi) kullanılır; ana ekranlar fotoğraflı tarifi öne alır.
 - Web varsayılanı noindex; yalnız `mobile/src/seo/verified-ids.json` indekslenebilir.
-- Renkler (`mobile/src/theme/tokens.ts`): beyaza yakın zemin, yaprak yeşili (ana), domates kırmızısı (tek vurgu), nötrler; koyu temada nötr koyu zemin. Arayüzde emoji yok. Yazı kontrastı iki temada en az 4.5:1. Fraunces başlık, DM Sans metin. Yazı 12'den küçük olmaz, dokunma alanı en az 44.
+- Renkler (`mobile/src/theme/tokens.ts`): beyaza yakın zemin, yaprak yeşili (ana), domates kırmızısı (vurgu) ve bölümleri ayıran uyumlu açık tonlar (`tint`); koyu temada nötr koyu zemin. Proje sahibinin isteği: çok sade olmasın, dikkat çeksin. Dolap, market, mutfak ve kategori öğelerinde yemek emojisi kullanılır (tek kaynak `mobile/src/lib/emoji.ts`, `<Emoji>` ile, ekran okuyucudan gizli). Sade editoryal düzen korunur: her yere geçiş (gradient), gökkuşağı karmaşası, sevimli slogan ve metin yığını yok; hareket az ve "hareketi azalt" ayarına uyar. Yazı kontrastı iki temada en az 4.5:1. Fraunces başlık, DM Sans metin. Yazı 12'den küçük olmaz, dokunma alanı en az 44.

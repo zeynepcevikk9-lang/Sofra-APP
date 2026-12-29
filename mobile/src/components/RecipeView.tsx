@@ -12,7 +12,7 @@ import { Sheet } from '@/src/components/Sheet';
 import { Button, IconButton, SectionRow, Stepper, T } from '@/src/components/ui';
 import type { IconName } from '@/src/components/ui';
 import { RECIPE_PHOTOS } from '@/src/content/photos';
-import { findIngredient, kidNotes, sameIngredient, scaleQuantity } from '@/src/engine';
+import { findIngredient, isShort, kidNotes, sameIngredient, scaleQuantity } from '@/src/engine';
 import type { KidNote, Menu, Prefs, Recipe } from '@/src/engine';
 import { dateKey, dayName, shortDate } from '@/src/lib/dates';
 import { setOwnPhoto, useOwnPhoto } from '@/src/lib/ownPhotos';
@@ -39,6 +39,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
   const [planning, setPlanning] = useState(false);
   const [collecting, setCollecting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const timers = useTimers();
   const { ready, addRecent } = s;
   useEffect(() => {
@@ -86,7 +87,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 }}>
+      <ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16} onScroll={(event) => setScrolled(event.nativeEvent.contentOffset.y > (pictured ? 250 : 8))} contentContainerStyle={{ width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 }}>
         {pictured ? <DishArt recipe={recipe} style={{ height: 320 + insets.top }} /> : <View style={{ height: 56 + insets.top }} />}
         <View style={styles.page}>
           <T v="small" muted style={{ marginTop: 12 }}>
@@ -126,18 +127,20 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
           </View>
           {recipe.ingredients.map(([quantity, name], i) => {
             const match = inPantry(name);
+            const need = scaleQuantity(quantity, factor);
+            const short = !!match && isShort(match.quantity, [need]);
             return (
               <View key={`${name}${i}`} style={[styles.ingredient, i > 0 && { borderTopWidth: 1, borderTopColor: p.line }]}>
                 <View style={{ flex: 1 }}>
                   <T style={{ fontFamily: font.medium }}>{capitalize(name)}</T>
                   {match ? (
-                    <T v="small" color={match.state === 'low' ? p.accentInk : p.brand}>
-                      {match.state === 'low' ? 'Dolabında azalmış görünüyor' : 'Dolabında görünüyor'}
+                    <T v="small" color={match.state === 'low' || short ? p.accentInk : p.brand}>
+                      {short ? `Dolabında ${match.quantity} var, yetmeyebilir` : match.state === 'low' ? 'Dolabında azalmış görünüyor' : match.quantity ? `Dolabında: ${match.quantity}` : 'Dolabında görünüyor'}
                     </T>
                   ) : null}
                 </View>
                 <T muted style={{ textAlign: 'right', maxWidth: '50%' }}>
-                  {scaleQuantity(quantity, factor)}
+                  {need}
                 </T>
               </View>
             );
@@ -237,8 +240,16 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
         </View>
       </ScrollView>
 
-      <View style={[styles.back, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <IconButton icon="chevron-back" label="Geri" color={p.ink} style={{ backgroundColor: p.surface }} onPress={() => (router.canGoBack() ? router.back() : router.replace('/tarifler'))} />
+      {/* Kayınca düğmenin altına opak şerit gelir; yazının üstüne binmez. */}
+      <View style={[styles.back, { paddingTop: insets.top + 12 }, scrolled && { backgroundColor: p.bg, borderBottomColor: p.line, borderBottomWidth: 1 }]} pointerEvents="box-none">
+        <View style={styles.backRow} pointerEvents="box-none">
+          <IconButton icon="chevron-back" label="Geri" color={p.ink} style={{ backgroundColor: p.surface }} onPress={() => (router.canGoBack() ? router.back() : router.replace('/tarifler'))} />
+          {scrolled ? (
+            <T v="h3" numberOfLines={1} style={{ flex: 1 }} aria-hidden>
+              {recipe.title}
+            </T>
+          ) : null}
+        </View>
       </View>
 
       <View style={[styles.bar, { backgroundColor: p.bg, borderTopColor: p.line, paddingBottom: insets.bottom + 12 }]}>
@@ -325,7 +336,8 @@ function Action({ icon, label, onPress, pressed: on, disabled }: { icon: IconNam
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingTop: 8 },
-  back: { position: 'absolute', alignSelf: 'center', width: '100%', maxWidth: 520, paddingHorizontal: 16 },
+  back: { position: 'absolute', top: 0, alignSelf: 'center', width: '100%', maxWidth: 520, paddingHorizontal: 16, paddingBottom: 8 },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   actions: { flexDirection: 'row', marginTop: 12, borderTopWidth: 1, borderBottomWidth: 1, paddingVertical: 8 },
   action: { flex: 1, alignItems: 'center', gap: 4, minHeight: 64, paddingVertical: 8, paddingHorizontal: 4 },
   servings: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },

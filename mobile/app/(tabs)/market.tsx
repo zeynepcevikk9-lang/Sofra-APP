@@ -11,7 +11,7 @@ import { Collapse, Field, SearchField, Segmented, TextButton, Toast } from '@/sr
 import type { ToastState } from '@/src/components/parts';
 import { Screen } from '@/src/components/Screen';
 import { Button, Chip, Empty, IconButton, Skeleton, T } from '@/src/components/ui';
-import { findIngredient, sameIngredient, spentOn, suggestBuys } from '@/src/engine';
+import { buyLine, findIngredient, sameIngredient, spentOn, suggestBuys } from '@/src/engine';
 import type { MarketLine, ShoppingItem } from '@/src/engine';
 import { shortDate, weekKeys } from '@/src/lib/dates';
 import { formatPrice, listAsText, openPriceComparison, parsePrice, pricedNote, shopHint } from '@/src/lib/market';
@@ -23,6 +23,8 @@ import type { Week } from '@/src/lib/useMarket';
 import { appScreenMetadata } from '@/src/seo/config';
 import { useStore } from '@/src/state/store';
 import { font, radius, usePalette } from '@/src/theme/tokens';
+import { Emoji, EmojiBadge } from '@/src/components/Emoji';
+import { ingredientEmoji } from '@/src/lib/emoji';
 
 export function generateMetadata() {
   return appScreenMetadata('Market', 'Haftalık planından çıkan alışveriş listesi.');
@@ -98,12 +100,17 @@ function MarketList() {
       <Screen>
         <Head right={left.length ? <IconButton icon="share-outline" label="Listeyi paylaş" onPress={share} /> : null} />
 
-        <View style={{ gap: 8 }}>
-          <T v="h2">{left.length ? `${left.length} ürün kaldı` : lines.length ? 'Hepsi sepette' : 'Listen boş'}</T>
-          <T v="small" muted>
-            {range}
-          </T>
-          {lines.length ? <ProgressBar label="Alınan ürünler" value={done} max={lines.length} color={p.brand} track={p.surfaceAlt} /> : null}
+        <View style={{ gap: 8, padding: 16, borderRadius: radius.xl, backgroundColor: p.tint.leaf.bg, borderWidth: 1, borderColor: p.tint.leaf.line }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <EmojiBadge emoji={left.length || !lines.length ? '🛒' : '🎉'} size={52} bg={p.surface} />
+            <View style={{ flex: 1 }}>
+              <T v="h2">{left.length ? `${left.length} ürün kaldı` : lines.length ? 'Hepsi sepette' : 'Listen boş'}</T>
+              <T v="small" muted>
+                {range}
+              </T>
+            </View>
+          </View>
+          {lines.length ? <ProgressBar label="Alınan ürünler" value={done} max={lines.length} color={p.brand} track={p.surface} /> : null}
           {basket.known ? (
             <View>
               <T style={{ fontFamily: font.bold }}>Senin fiyatlarına göre tahmini {formatPrice(basket.total)} TL</T>
@@ -143,7 +150,7 @@ function MarketList() {
 
         {!lines.length ? (
           <View style={{ marginTop: 20 }}>
-            <Empty icon="basket-outline" title={week === 0 ? 'Bu hafta için liste boş' : 'Gelecek hafta için liste boş'} text="Akşam yemeklerini seçince malzemeleri reyon reyon burada toplarız. İstersen yukarıdan kendin de ekle.">
+            <Empty icon="basket-outline" emoji="🛒" title={week === 0 ? 'Bu hafta için liste boş' : 'Gelecek hafta için liste boş'} text="Akşam yemeklerini seçince malzemeleri reyon reyon burada toplarız. İstersen yukarıdan kendin de ekle.">
               <Button label="Haftamı kur" icon="calendar-outline" onPress={() => router.push('/hafta')} style={{ marginTop: 8 }} />
             </Empty>
           </View>
@@ -155,8 +162,8 @@ function MarketList() {
 
         {sections.map((section) => (
           <View key={section.key}>
-            <AisleHead label={section.label} count={section.items.length} />
-            <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: p.line }}>
+            <AisleHead aisle={section.key} label={section.label} count={section.items.length} />
+            <View>
               {section.items.map((line, i) => (
                 <Row key={line.name} line={line} first={!i} checked={s.checked.includes(line.name)} price={s.prices[line.name]?.price} onToggle={() => s.toggleChecked(line.name)} onDetails={() => setSelected(line.name)} />
               ))}
@@ -245,7 +252,7 @@ function Suggestions({ exclude, onAdd }: { exclude: string[]; onAdd: (name: stri
       </T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {chips.map(({ name, icon }) => (
-          <Chip key={name} icon={icon} label={capitalize(name)} onPress={() => onAdd(name)} />
+          <Chip key={name} icon={icon === 'alert-circle-outline' ? icon : undefined} emoji={ingredientEmoji(name)} label={capitalize(name)} onPress={() => onAdd(name)} />
         ))}
       </View>
     </View>
@@ -254,7 +261,8 @@ function Suggestions({ exclude, onAdd }: { exclude: string[]; onAdd: (name: stri
 
 function Row({ line, first, checked, price, onToggle, onDetails }: { line: MarketLine; first: boolean; checked: boolean; price?: number; onToggle: () => void; onDetails: () => void }) {
   const p = usePalette();
-  const amount = line.amounts.join(' + ');
+  const { buy, recipe } = buyLine(line);
+  const measure = recipe && `${line.recipeIds.length ? 'tarifte' : 'sofrada'} ${recipe}`;
   const hint = line.edited ? '' : shopHint(line.name, line.amounts);
   const why = mealsOf(line.recipeIds) || (line.extraId ? 'Sen ekledin' : '');
   // Satırda ilk yemek ve kalanların sayısı; tamamı ürün ayrıntısında.
@@ -262,15 +270,24 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
   const whyShort = firstMeal && line.recipeIds.length > 1 ? `${firstMeal} +${line.recipeIds.length - 1} yemek` : why;
   return (
     <View style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: p.line }]}>
-      <Pressable
-        onPress={onToggle}
-        accessibilityRole="checkbox"
-        aria-checked={checked}
-        accessibilityLabel={[capitalize(line.name), amount, hint, why].filter(Boolean).join(', ')}
-        style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
+      {/* Kutu ve emoji işaretler; yazıya dokunmak ayrıntıyı açar. */}
+      <Pressable onPress={onToggle} accessibilityRole="checkbox" aria-checked={checked} accessibilityLabel={[capitalize(line.name), buy, measure, line.pantryNote, hint, why].filter(Boolean).join(', ')} style={({ pressed }) => [styles.check, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={[styles.box, { borderColor: checked ? p.brand : p.inkMuted, backgroundColor: checked ? p.brand : 'transparent' }]}>{checked ? <Ionicons name="checkmark" size={19} color={p.brandInk} /> : null}</View>
+        <EmojiBadge emoji={ingredientEmoji(line.name)} size={40} bg={p.surfaceAlt} />
+      </Pressable>
+      <Pressable onPress={onDetails} accessibilityRole="button" accessibilityLabel={`${capitalize(line.name)}: ${buy ? `${buy}, ` : ''}${price ? `${formatPrice(price)} TL, ` : ''}miktar ve fiyatı düzenle`} style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.6 : 1 }]}>
         <View style={{ flex: 1 }}>
           <T style={{ fontFamily: font.semi, color: checked ? p.inkMuted : p.ink, textDecorationLine: checked ? 'line-through' : 'none' }}>{capitalize(line.name)}</T>
+          {measure && !checked ? (
+            <T v="small" color={p.ink}>
+              {measure}
+            </T>
+          ) : null}
+          {line.pantryNote && !checked ? (
+            <T v="small" color={p.accentInk}>
+              {line.pantryNote}
+            </T>
+          ) : null}
           {why && !checked ? (
             <T v="small" muted numberOfLines={2}>
               {whyShort}
@@ -282,16 +299,22 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
             </T>
           ) : null}
         </View>
-      </Pressable>
-      <Pressable onPress={onDetails} accessibilityRole="button" accessibilityLabel={`${capitalize(line.name)}: ${amount ? `${amount}, ` : ''}${price ? `${formatPrice(price)} TL, ` : ''}miktar ve fiyatı düzenle`} style={({ pressed }) => [styles.side, { opacity: pressed ? 0.6 : 1 }]}>
-        {amount ? (
-          <View style={[styles.qty, { backgroundColor: p.surfaceAlt }]}>
-            <T v="tiny" numberOfLines={2} style={{ textAlign: 'center' }}>
-              {amount}
-            </T>
-          </View>
-        ) : null}
-        {price ? <T v="tiny" color={p.brand}>{`${formatPrice(price)} TL`}</T> : <Ionicons name="create-outline" size={18} color={p.inkMuted} />}
+        <View style={styles.side}>
+          {buy ? (
+            <View style={[styles.qty, { backgroundColor: p.surfaceAlt }]}>
+              <T v="label" numberOfLines={2} style={{ textAlign: 'center' }}>
+                {buy}
+              </T>
+            </View>
+          ) : !checked ? (
+            <View style={[styles.qty, { borderWidth: 1, borderColor: p.chipBorder }]}>
+              <T v="tiny" muted>
+                Miktar seç
+              </T>
+            </View>
+          ) : null}
+          {price ? <T v="tiny" color={p.brand}>{`${formatPrice(price)} TL`}</T> : null}
+        </View>
       </Pressable>
     </View>
   );
@@ -300,10 +323,12 @@ function Row({ line, first, checked, price, onToggle, onDetails }: { line: Marke
 function Optional({ item, onAdd }: { item: ShoppingItem; onAdd: () => void }) {
   const p = usePalette();
   const meals = mealsOf(item.recipeIds);
+  const { buy, recipe } = buyLine({ amounts: item.amounts, edited: false });
   return (
     <Pressable onPress={onAdd} accessibilityRole="button" accessibilityLabel={`${capitalize(item.name)} listeye ekle`} style={({ pressed }) => [styles.optional, { opacity: pressed ? 0.6 : 1 }]}>
+      <Emoji size={22}>{ingredientEmoji(item.name)}</Emoji>
       <View style={{ flex: 1 }}>
-        <T style={{ fontFamily: font.semi }}>{[capitalize(item.name), item.amounts.join(' + ')].filter(Boolean).join(' · ')}</T>
+        <T style={{ fontFamily: font.semi }}>{[capitalize(item.name), buy || (recipe && `tarifte ${recipe}`)].filter(Boolean).join(' · ')}</T>
         <T v="small" color={p.inkMuted}>
           {[item.pantryNote, meals].filter(Boolean).join(' · ')}
         </T>
@@ -403,7 +428,8 @@ function History() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'stretch' },
-  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 10 },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 76, minHeight: 64, paddingRight: 12 },
+  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 10 },
   box: { width: 28, height: 28, borderRadius: radius.sm, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   side: { minWidth: 56, maxWidth: 110, paddingLeft: 8, alignItems: 'flex-end', justifyContent: 'center', gap: 2 },
   qty: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },

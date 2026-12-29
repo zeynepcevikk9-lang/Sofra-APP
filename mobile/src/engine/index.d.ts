@@ -62,7 +62,7 @@ export function buildShoppingList(input: { recipes: Recipe[]; plan: Plan; dateKe
 export type Price = { price: number; packText: string; store: string; date: string }; // kullanıcının kendi girdiği fiyat
 /** Bilinmeyen fiyat 0 sayılmaz; kaç ürünün fiyatı bilindiği ayrıca döner. 45 günden eski fiyat 'stale'. */
 export function estimateBasket(names: string[], prices: Record<string, Price>, now?: Date): { total: number; known: number; count: number; stale: string[] };
-export type MarketLine = { name: string; aisle: string; amounts: string[]; planAmounts: string[]; edited: boolean; recipeIds: string[]; extraId?: string };
+export type MarketLine = { name: string; aisle: string; amounts: string[]; planAmounts: string[]; edited: boolean; recipeIds: string[]; extraId?: string; pantryNote?: string };
 export function marketList(input: { list: ReturnType<typeof buildShoppingList>; other?: ReturnType<typeof buildShoppingList>; extras?: { id: string; name: string; note?: string }[]; checked?: string[]; amounts?: Record<string, string> }): { sections: { key: string; label: string; items: MarketLine[] }[]; have: ShoppingItem[] };
 export function suggestBuys(input: { pantry?: PantryItem[]; trips?: Trip[]; exclude?: string[]; limit?: number }): { low: string[]; frequent: string[]; recent: string[] };
 export type Trip = { id: string; date: string; items: { name: string; amount: string; price?: number }[]; total: number; known: number };
@@ -159,3 +159,18 @@ export function ownToRecipe(own: OwnRecipe): Recipe;
 export function splitIngredient(value: string): [string, string] | null;
 export type SplitRecipe = { title: string; servings: number | null; mins: number | null; ingredients: [string, string][]; instructions: string[]; skipped: string[] };
 export function splitRecipeText(value: string): SplitRecipe;
+
+export const UNITS: readonly string[];
+export function unitStep(unit: string): number;
+export function parseQty(text: string): { value: number; unit: string } | null;
+export function formatNumber(value: number): string;
+export function formatQty(value: number, unit: string): string;
+export function parseNumber(text: string): number | null;
+export function normalizeQuantity(text: string): string;
+export function convertQty(value: number, from: string, to: string): number | null;
+export function stepQty(text: string, direction: 1 | -1, unit: string): string;
+/** Eldeki miktar aynı ölçüde kesin olarak az mı? Birim uymuyorsa false. */
+export function isShort(have: string, needs: string[]): boolean;
+export function isBuyAmount(text: string): boolean;
+export function buyLine(line: { amounts: string[]; edited: boolean }): { buy: string; recipe: string };
+export function defaultUnit(name: string): string;

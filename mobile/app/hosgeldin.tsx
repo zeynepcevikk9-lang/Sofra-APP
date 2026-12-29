@@ -7,8 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Intro } from '@/src/components/Intro';
 
-import { Button, Chip, IconButton, selectedProps, Skeleton, Stepper, SwitchRow, T } from '@/src/components/ui';
-import { findIngredient } from '@/src/engine';
+import { Button, Chip, IconButton, Skeleton, Stepper, SwitchRow, T } from '@/src/components/ui';
 import type { Prefs } from '@/src/engine';
 import { cloudConfigured } from '@/src/lib/cloud';
 import { capitalize } from '@/src/lib/recipes';
@@ -112,17 +111,17 @@ function Flow() {
           {step === 0 ? (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, paddingBottom: 24 }}>
               {/* Logo kahverengi yazılı; koyu temada da okunsun diye hep krem zeminde. */}
-              <Animated.View entering={FadeInDown.duration(420)} style={{ width: 264, height: 264, borderRadius: 132, backgroundColor: '#FFFDF8', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+              <Animated.View entering={FadeInDown.duration(420)} style={{ width: 248, height: 248, borderRadius: 124, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
                 <Image source={require('../assets/images/logo.png')} accessibilityLabel="Sofra" resizeMode="contain" style={{ width: 214, height: 214 }} />
               </Animated.View>
               <Animated.View entering={FadeInDown.duration(420).delay(120)}>
                 <T v="title" accessibilityRole="header" style={{ textAlign: 'center' }}>
-                  Akşama ne pişsin derdi bitsin
+                  Sofra’ya hoş geldin
                 </T>
               </Animated.View>
               <Animated.View entering={FadeInDown.duration(420).delay(240)}>
                 <T muted style={{ textAlign: 'center', fontSize: 17, lineHeight: 26, maxWidth: 330 }}>
-                  Evdekine, vaktine ve damak zevkine göre sofranı kuralım; eksikleri de listeleyelim.
+                  Birkaç kısa soruyla akşam yemeğini, listeni ve dolabını hazırlayalım.
                 </T>
               </Animated.View>
             </View>
@@ -150,7 +149,7 @@ function Flow() {
 
           {step === 2 ? (
             <>
-              <Question title="Hafta içi yemeğe ne kadar vakit var?" sub="Hafta sonu bu sınırı uygulamayız." />
+              <Question title="Hafta içi yemeğe ne kadar vakit var?" sub="Hafta sonu sınır yok." />
               <Chips>
                 {TIMES.map((time) => (
                   <Chip key={time.value} label={time.label} selected={prefs.weekdayMinutes === time.value} onPress={() => patch({ weekdayMinutes: time.value })} />
@@ -167,7 +166,7 @@ function Flow() {
                   <Chip key={value} label={label} selected={prefs.dislikes.includes(value)} onPress={() => patch({ dislikes: toggle(prefs.dislikes, value) })} />
                 ))}
               </Chips>
-              <View style={{ marginTop: 24, padding: 16, borderRadius: radius.lg, backgroundColor: p.accentSoft }}>
+              <View style={{ marginTop: 24, padding: 16, borderRadius: radius.lg, backgroundColor: p.surfaceAlt }}>
                 <T style={{ fontSize: 15, lineHeight: 22 }}>Bu bir alerji filtresi değil. Alerjisi olan varsa sonra Profil’den ayrıca seç.</T>
               </View>
             </>
@@ -175,27 +174,12 @@ function Flow() {
 
           {step === 3 ? (
             <>
-              <Question title="Evde ne var?" sub="Gördüklerine dokun, önce onları değerlendirelim. Sonra da ekleyebilirsin." />
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 }}>
-                {COMMON.map((name) => {
-                  const on = home.includes(name);
-                  return (
-                    <View key={name} style={{ width: '25%', padding: 5 }}>
-                      <Pressable
-                        onPress={() => setHome(toggle(home, name))}
-                        accessibilityRole="button"
-                        accessibilityLabel={capitalize(name)}
-                        {...selectedProps(on)}
-                        style={({ pressed }) => ({ minHeight: 88, borderRadius: radius.lg, paddingVertical: 10, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: on ? p.brandSoft : p.surface, borderWidth: 2, borderColor: on ? p.brand : p.surface, opacity: pressed ? 0.8 : 1 })}>
-                        <T style={{ fontSize: 26, lineHeight: 34 }}>{findIngredient(name)?.emoji ?? ''}</T>
-                        <T v="tiny" style={{ textAlign: 'center' }}>
-                          {capitalize(name)}
-                        </T>
-                      </Pressable>
-                    </View>
-                  );
-                })}
-              </View>
+              <Question title="Evde ne var?" sub="Evde olanlara dokun." />
+              <Chips>
+                {COMMON.map((name) => (
+                  <Chip key={name} label={capitalize(name)} selected={home.includes(name)} onPress={() => setHome(toggle(home, name))} />
+                ))}
+              </Chips>
               <View style={{ marginTop: 24 }}>
                 <SwitchRow title="Kalorileri de göster" sub="Yaklaşık değerlerdir. İstediğin zaman Profil’den kapatırsın." value={prefs.fitOn} onChange={(fitOn) => patch({ fitOn })} />
               </View>

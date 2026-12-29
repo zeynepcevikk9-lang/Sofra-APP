@@ -3,45 +3,33 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { STATE_LABEL } from '@/src/components/pantry/ItemSheet';
 import { T } from '@/src/components/ui';
-import type { IconName } from '@/src/components/ui';
 import { daysLeft, SHELVES, shelfOf } from '@/src/engine';
-import type { PantryItem, Rescue, Shelf } from '@/src/engine';
+import type { PantryItem, Rescue } from '@/src/engine';
 import { capitalize } from '@/src/lib/recipes';
-import { font, type Palette, usePalette } from '@/src/theme/tokens';
+import { font, usePalette } from '@/src/theme/tokens';
 
 export function dayBadge(days: number) {
   return days < 0 ? 'Tarihi geçti' : days === 0 ? 'Son gün' : days === 1 ? 'Yarın' : `${days} gün`;
 }
 
-const SHELF_LOOK = (p: Palette): Record<Shelf, { icon: IconName; bg: string; fg: string }> => ({
-  buzdolabi: { icon: 'snow-outline', bg: p.plumSoft, fg: p.plum },
-  sebzelik: { icon: 'leaf-outline', bg: p.brandSoft, fg: p.brandDark },
-  kiler: { icon: 'cube-outline', bg: p.saffronSoft, fg: p.saffronInk },
-  dondurucu: { icon: 'thermometer-outline', bg: p.surfaceAlt, fg: p.ink },
-});
-
 /** Dört raf; her ürün iki sütunlu bir satır. Seçim kipinde dokunmak ürünü işaretler. */
 export function Shelves({ pantry, picking, picked, onPress }: { pantry: PantryItem[]; picking: boolean; picked: string[]; onPress: (item: PantryItem) => void }) {
-  const p = usePalette();
-  const look = SHELF_LOOK(p);
   return (
     <View style={{ gap: 14 }}>
       {SHELVES.map((shelf) => {
         const items = pantry.filter((item) => shelfOf(item) === shelf.key).sort((a, b) => Number(a.state === 'finished') - Number(b.state === 'finished') || a.name.localeCompare(b.name, 'tr'));
         if (!items.length) return null;
-        const { icon, bg, fg } = look[shelf.key];
         return (
-          <View key={shelf.key} style={[styles.shelf, { backgroundColor: p.surface, borderColor: p.line }]}>
-            <View style={[styles.shelfHead, { backgroundColor: bg }]}>
-              <Ionicons name={icon} size={18} color={fg} />
-              <T v="h3" color={fg} accessibilityRole="header" style={{ flex: 1 }}>
+          <View key={shelf.key}>
+            <View style={styles.shelfHead}>
+              <T v="h3" accessibilityRole="header" style={{ flex: 1 }}>
                 {shelf.label}
               </T>
-              <T v="small" color={fg}>
+              <T v="small" muted>
                 {items.length} ürün
               </T>
             </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', padding: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 }}>
               {items.map((item) => (
                 <Tile key={item.id} item={item} picking={picking} on={picked.includes(item.name)} onPress={() => onPress(item)} />
               ))}
@@ -67,7 +55,7 @@ function Tile({ item, picking, on, onPress }: { item: PantryItem; picking: boole
         accessibilityRole={picking ? 'checkbox' : 'button'}
         {...(picking ? { 'aria-checked': on } : null)}
         accessibilityLabel={[capitalize(item.name), item.quantity, badge].filter(Boolean).join(', ')}
-        style={({ pressed }) => [styles.tile, { backgroundColor: on ? p.brandSoft : urgent ? p.accentSoft : p.bg, borderColor: on ? p.brand : urgent ? p.accent : p.line, opacity: off ? 0.55 : pressed ? 0.7 : 1 }]}>
+        style={({ pressed }) => [styles.tile, { backgroundColor: on ? p.brandSoft : p.surface, borderColor: on ? p.brand : urgent ? p.accent : p.line, opacity: off ? 0.55 : pressed ? 0.7 : 1 }]}>
         <View style={{ flex: 1 }}>
           <T numberOfLines={2} style={styles.name}>
             {capitalize(item.name)}
@@ -93,8 +81,8 @@ export function RescueStrip({ list, onItem, onRecipe }: { list: Rescue[]; onItem
         <View key={item.id} style={[styles.rescue, { backgroundColor: p.accentSoft }]}>
           <Pressable onPress={() => onItem(item)} accessibilityRole="button" accessibilityHint="Ürünü düzenle" style={({ pressed }) => [styles.rescueHead, { opacity: pressed ? 0.6 : 1 }]}>
             <View style={[styles.days, { backgroundColor: p.accentInk }]}>
-              {days === null || days < 0 ? <Ionicons name="alert" size={18} color={p.brandInk} /> : <T style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 20, color: p.brandInk }}>{days}</T>}
-              <T style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 14, color: p.brandInk }}>{days === null || days < 0 ? 'bak' : 'gün'}</T>
+              {days === null || days < 0 ? <Ionicons name="alert" size={24} color={p.brandInk} /> : <T style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 20, color: p.brandInk }}>{days}</T>}
+              {days === null || days < 0 ? null : <T style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 14, color: p.brandInk }}>gün</T>}
             </View>
             <View style={{ flex: 1 }}>
               <T style={{ fontFamily: font.bold, fontSize: 15, lineHeight: 20 }}>{capitalize(item.name)}</T>
@@ -125,8 +113,7 @@ export function RescueStrip({ list, onItem, onRecipe }: { list: Rescue[]; onItem
 }
 
 const styles = StyleSheet.create({
-  shelf: { borderRadius: 22, borderWidth: 1, overflow: 'hidden' },
-  shelfHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 10 },
+  shelfHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 4 },
   tile: { minHeight: 56, flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   name: { fontFamily: font.semi, fontSize: 14, lineHeight: 18 },
   qty: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },

@@ -1,5 +1,5 @@
-// Sofra tasarım belirteçleri: sıcak krem zemin, yaprak yeşili, domates, safran, patlıcan moru; Fraunces başlık + DM Sans metin.
-// Yazı renkleri (ink*, subtitle, eyebrow, brand, accentInk, saffronInk, plum, danger, chipText) kendi zeminlerinde en az 4.5:1.
+// Sofra tasarım belirteçleri: beyaza yakın zemin, tek ana renk (yaprak yeşili), tek vurgu (domates), gerisi nötr.
+// Yazı renkleri (ink*, subtitle, eyebrow, brand, accentInk, danger, chipText) kendi zeminlerinde en az 4.5:1.
 import { useContext, useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
 
@@ -24,12 +24,6 @@ export type Palette = {
   accent: string; // domates, yalnız süs: üstüne/içine yazı gelmez
   accentInk: string; // domates renkli yazı ve dolgu düğme
   accentSoft: string;
-  saffron: string; // dolgu; üstüne yalnız saffronOn gelir
-  saffronOn: string;
-  saffronInk: string; // safran renkli yazı
-  saffronSoft: string;
-  plum: string; // patlıcan moru: yazı ve dolgu
-  plumSoft: string;
   danger: string;
   ok: string;
   shadow: string;
@@ -40,78 +34,65 @@ export type Palette = {
 };
 
 export const light: Palette = {
-  bg: '#FFF6E8',
-  surface: '#FFFDF8',
-  surfaceAlt: '#F9EBD6',
-  ink: '#2B2017',
-  inkMuted: '#6B5848',
-  subtitle: '#655243',
-  eyebrow: '#1F6B41',
-  line: '#EFE0C8',
-  brand: '#1F6B41',
-  brandDark: '#14492C',
+  bg: '#FFFFFF',
+  surface: '#FFFFFF',
+  surfaceAlt: '#F3F3F1',
+  ink: '#1B1B19',
+  inkMuted: '#5E5D58',
+  subtitle: '#5E5D58',
+  eyebrow: '#5E5D58',
+  line: '#E7E6E2',
+  brand: '#1D5C3D',
+  brandDark: '#14422C',
   brandInk: '#FFFFFF',
-  brandSoft: '#E3F0D8',
-  brandBorder: '#C9E0BA',
-  chipBorder: '#EAD7BA',
-  chipText: '#37521F',
-  accent: '#E4573B',
-  accentInk: '#B5371F',
-  accentSoft: '#FCE2D6',
-  saffron: '#F4B53F',
-  saffronOn: '#2B2017',
-  saffronInk: '#7D5100',
-  saffronSoft: '#FDEBC0',
-  plum: '#672E5C',
-  plumSoft: '#F3E0ED',
-  danger: '#AD2E1F',
-  ok: '#2C7A45',
-  shadow: '#4A3522',
-  navActive: '#1F6B41',
-  navInactive: '#6B5848',
-  navBg: '#FFFDF8',
-  scrim: 'rgba(43,32,23,0.45)',
+  brandSoft: '#EEF3F0',
+  brandBorder: '#D5E2DA',
+  chipBorder: '#DEDDD8',
+  chipText: '#1B1B19',
+  accent: '#C8452C',
+  accentInk: '#B03A22',
+  accentSoft: '#FBEFEC',
+  danger: '#A52A1C',
+  ok: '#1D5C3D',
+  shadow: '#000000',
+  navActive: '#1D5C3D',
+  navInactive: '#5E5D58',
+  navBg: '#FFFFFF',
+  scrim: 'rgba(20,20,18,0.45)',
 };
 
 export const dark: Palette = {
-  bg: '#1A1410',
-  surface: '#2A211A',
-  surfaceAlt: '#332820',
-  ink: '#FBF1E0',
-  inkMuted: '#CDBBA6',
-  subtitle: '#CDBBA6',
-  eyebrow: '#8FD3A0',
-  line: '#46372B',
-  brand: '#8FD3A0',
-  brandDark: '#BFE8C6',
-  brandInk: '#122116',
-  brandSoft: '#22392A',
-  brandBorder: '#35533C',
-  chipBorder: '#4A3B2F',
-  chipText: '#DCE9C4',
+  bg: '#121211',
+  surface: '#1B1B19',
+  surfaceAlt: '#262623',
+  ink: '#F3F2EE',
+  inkMuted: '#B3B1AA',
+  subtitle: '#B3B1AA',
+  eyebrow: '#B3B1AA',
+  line: '#32312D',
+  brand: '#8FCBA8',
+  brandDark: '#B5DEC6',
+  brandInk: '#0F1F17',
+  brandSoft: '#1D2A23',
+  brandBorder: '#2F473A',
+  chipBorder: '#3A3934',
+  chipText: '#F3F2EE',
   accent: '#F27A5E',
   accentInk: '#FF9F85',
-  accentSoft: '#46241B',
-  saffron: '#F4B53F',
-  saffronOn: '#2B2017',
-  saffronInk: '#F7C766',
-  saffronSoft: '#43330F',
-  plum: '#E2A8D4',
-  plumSoft: '#412439',
+  accentSoft: '#35211C',
   danger: '#FF9A8C',
-  ok: '#8FD3A0',
+  ok: '#8FCBA8',
   shadow: '#000000',
-  navActive: '#8FD3A0',
-  navInactive: '#C2AF9A',
-  navBg: '#231B15',
-  scrim: 'rgba(0,0,0,0.62)',
+  navActive: '#8FCBA8',
+  navInactive: '#A5A39C',
+  navBg: '#121211',
+  scrim: 'rgba(0,0,0,0.65)',
 };
 
-/** Fotoğraf üstündeki yazılar iki temada da aynı: sıcak krem ve safran, arkasında koyu kestane geçiş. */
-export const onPhoto = '#FFF8EC';
-export const onPhotoSoft = '#F6E8D2';
-export const onPhotoAccent = '#FFD27A';
-export const shade = (alpha: number) => `rgba(33,18,10,${alpha})`;
+/** Fotoğraf üstündeki yazılar iki temada da aynı: beyaz, arkasında koyu geçiş. */
+export const onPhoto = '#FFFFFF';
+export const onPhotoSoft = '#EDEBE6';
+export const shade = (alpha: number) => `rgba(16,14,12,${alpha})`;
 
 export const font = {
   display: 'Fraunces_600SemiBold',
@@ -123,7 +104,7 @@ export const font = {
   heavy: 'DMSans_800ExtraBold',
 } as const;
 
-export const radius = { sm: 10, md: 14, lg: 18, xl: 21, pill: 999 } as const;
+export const radius = { sm: 8, md: 10, lg: 12, xl: 16, pill: 999 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 const never = () => () => {};

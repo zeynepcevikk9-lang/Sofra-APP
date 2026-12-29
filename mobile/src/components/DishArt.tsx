@@ -6,9 +6,8 @@ import type { Recipe } from '@/src/engine';
 import { useOwnPhoto } from '@/src/lib/ownPhotos';
 import { usePalette } from '@/src/theme/tokens';
 
-/** `strong`: üstüne açık renkli yazı gelen büyük alanlar için koyu zemin. */
-const STRONG: Record<Recipe['role'], string> = { ana: '#7A3322', corba: '#7D5100', yan: '#37521F', salata: '#14492C', kahvalti: '#7D5100', tatli: '#672E5C', icecek: '#14492C' };
-const ICON: Record<Recipe['role'], keyof typeof Ionicons.glyphMap> = { ana: 'restaurant-outline', corba: 'restaurant-outline', yan: 'restaurant-outline', salata: 'leaf-outline', kahvalti: 'cafe-outline', tatli: 'ice-cream-outline', icecek: 'cafe-outline' };
+/** `strong`: üstüne açık renkli yazı gelen alanlar için koyu nötr zemin. */
+const STRONG = '#2A2926';
 
 /** Fotoğrafı (kullanıcının kendi fotoğrafı ya da uygulamadaki) olan tarif mi? */
 export const hasPhoto = (id: string) => !!RECIPE_PHOTOS[id];
@@ -20,18 +19,18 @@ export function photoFirst<R>(list: R[], id: (item: R) => string, enough = Infin
 
 /**
  * `size` yer tutucu simgesinin ölçeğidir; kap alanı `style` ile verilir. Fotoğraf varsa kabı tamamen kaplar.
- * Fotoğraf yoksa sade bir renk zemini ve küçük bir simge: fotoğraf yerine geçiyormuş gibi durmaz.
+ * Fotoğraf yoksa her yerde aynı sessiz yer tutucu: nötr zemin, küçük simge.
  */
 export function DishArt({ recipe, size = 92, style, strong }: { recipe: Pick<Recipe, 'id' | 'role'>; size?: number; style?: StyleProp<ViewStyle>; strong?: boolean }) {
   const p = usePalette();
   const own = useOwnPhoto(recipe.id);
   const photo = own ? { source: { uri: own } } : RECIPE_PHOTOS[recipe.id];
   return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" style={[styles.box, { backgroundColor: strong ? STRONG[recipe.role] : p.surfaceAlt }, style]}>
+    <View accessible={false} importantForAccessibility="no-hide-descendants" style={[styles.box, { backgroundColor: strong ? STRONG : p.surfaceAlt }, style]}>
       {photo ? (
         <Image source={photo.source} style={[StyleSheet.absoluteFill, styles.image]} resizeMode="cover" />
       ) : strong ? null : (
-        <Ionicons name={ICON[recipe.role]} size={Math.round(Math.max(18, Math.min(34, size * 0.4)))} color={p.inkMuted} />
+        <Ionicons name="restaurant-outline" size={Math.round(Math.max(18, Math.min(28, size * 0.35)))} color={p.inkMuted} />
       )}
     </View>
   );

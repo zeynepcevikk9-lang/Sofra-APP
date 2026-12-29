@@ -35,6 +35,13 @@ export function possessive(n: number): string {
   return `${n}’${ones || tens || 'ü'}`;
 }
 
+/** "19 üründen 2’sinin fiyatı yazılı": sepet tahmininin neye dayandığı. */
+export function pricedNote(known: number, count: number): string {
+  if (known === count) return count === 1 ? 'Ürünün fiyatı yazılı' : `${count} ürünün hepsinin fiyatı yazılı`;
+  const owner = possessive(known);
+  return `${count} üründen ${owner}n${owner.slice(-1)}n fiyatı yazılı`;
+}
+
 /** Ortalama boyla bir kiloya giren adet; yalnız yaklaşık tartı ipucu içindir. */
 const PER_KILO: Record<string, number> = { domates: 8, soğan: 8, patates: 6, havuç: 12, salatalık: 7, limon: 8 };
 

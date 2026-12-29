@@ -15,6 +15,6 @@ Kullanıcıya görünen her şey Türkçe. Dosya düzeni:
 - Kalori yalnız `engine/data/nutrients.mjs` içindeki kaynaklı değerlerden hesaplanır, hep "~" ile yaklaşık gösterilir; eksikse "hesaplanamadı" denir, tahmin uydurulmaz.
 - Market fiyatı yalnız kullanıcının girdiği fiyattır. Canlı fiyat, "en ucuz market" iddiası ve site kazıma yok.
 - Dolapta olmayan ürün "yok" sayılmaz; miktar uydurulmaz.
-- Telifli siteden tarif/fotoğraf alınmaz. Fotoğraf yoksa `DishArt` sade yer tutucusu kullanılır; ana ekranlar fotoğraflı tarifi öne alır. `assets/banners/` bölüm görselidir, belli bir tarifin fotoğrafı gibi sunulmaz.
+- Telifli siteden tarif/fotoğraf alınmaz. Fotoğraf yoksa `DishArt` sade yer tutucusu kullanılır; ana ekranlar fotoğraflı tarifi öne alır.
 - Web varsayılanı noindex; yalnız `mobile/src/seo/verified-ids.json` indekslenebilir.
-- Renkler (`mobile/src/theme/tokens.ts`): sıcak krem zemin, koyu yaprak yeşili (ana), domates kırmızısı (eylem), safran sarısı ve az patlıcan moru (vurgu); koyu temada sıcak kestane zemin. Yazı kontrastı iki temada en az 4.5:1. Fraunces başlık, DM Sans metin. Yazı 12'den küçük olmaz, dokunma alanı en az 44.
+- Renkler (`mobile/src/theme/tokens.ts`): beyaza yakın zemin, yaprak yeşili (ana), domates kırmızısı (tek vurgu), nötrler; koyu temada nötr koyu zemin. Arayüzde emoji yok. Yazı kontrastı iki temada en az 4.5:1. Fraunces başlık, DM Sans metin. Yazı 12'den küçük olmaz, dokunma alanı en az 44.

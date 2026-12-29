@@ -113,3 +113,111 @@ export function estimateBasket(names, prices, now = new Date()) {
   }
   return { total: kurus / 100, known, count: unique.length, stale };
 }
+
+/*
+ * Market ekranının listesi, hızlı ekleme önerileri ve alışveriş geçmişi.
+ * Miktar yalnız tariften ya da kullanıcıdan gelir; tutar yalnız kullanıcının yazdığı fiyatlardan.
+ */
+const TRIPS_MAX = 30;
+const ITEM_MAX = 60;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+const clip = (value) => value.trim().slice(0, ITEM_MAX);
+const aisleOf = (name) => findIngredient(name)?.aisle ?? 'diger';
+
+/**
+ * Plan listesi + elle eklenenler, reyon reyon. `amounts` kullanıcının değiştirdiği miktardır.
+ * `have`: dolapta görünen ya da evde olabilecek temel ürünler; listeye kendiliğinden girmez.
+ * `other`: öteki haftanın listesi; orada görünen işaretli ürün "daha önce alınan" sayılmaz.
+ */
+export function marketList({ list, other, extras = [], checked = [], amounts = {} }) {
+  const optional = [...list.maybeHave, ...list.staples];
+  const needed = list.sections.flatMap((section) => section.items);
+  const names = new Set(needed.map((item) => item.name));
+  const line = (name, base, recipeIds, extra) => ({
+    name,
+    aisle: aisleOf(name),
+    amounts: amounts[name] ? [amounts[name]] : base,
+    planAmounts: base,
+    edited: Boolean(amounts[name]),
+    recipeIds,
+    ...(extra ? { extraId: extra.id } : null),
+  });
+  // Plandan gelen satır silinemez; `extraId` yalnız elle eklenende vardır.
+  const lines = needed.map((item) => line(item.name, item.amounts, item.recipeIds));
+  for (const extra of extras) {
+    const name = canonical(extra.name);
+    if (names.has(name)) continue;
+    names.add(name);
+    const item = optional.find((entry) => entry.name === name);
+    lines.push(line(extra.name, extra.note ? [extra.note] : item?.amounts ?? [], item?.recipeIds ?? [], extra));
+  }
+  lines.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  const sections = AISLES.map(({ key, label }) => ({ key, label, items: lines.filter((entry) => entry.aisle === key) })).filter((section) => section.items.length);
+  // Alınan ürün, plan değişse de listeden kaybolmaz.
+  const elsewhere = new Set([...names, ...(other?.sections ?? []).flatMap((section) => section.items.map((item) => item.name))]);
+  const orphans = checked.filter((name) => !elsewhere.has(name));
+  if (orphans.length) sections.push({ key: 'alinan', label: 'Daha önce aldıkların', items: orphans.map((name) => line(name, [], [])) });
+  const added = new Set(extras.map((extra) => canonical(extra.name)));
+  return { sections, have: optional.filter((item) => !added.has(item.name) && !names.has(item.name)) };
+}
+
+/** Hızlı ekleme: dolapta azalan/biten, geçmişte sık alınan ve son alışverişte alınan ürünler. Listede olan önerilmez. */
+export function suggestBuys({ pantry = [], trips = [], exclude = [], limit = 8 }) {
+  const taken = new Set(exclude.map(canonical));
+  const pick = (names) => {
+    const out = [];
+    for (const raw of names) {
+      const name = canonical(raw);
+      if (out.length >= limit) break;
+      if (!name || taken.has(name)) continue;
+      taken.add(name);
+      out.push(name);
+    }
+    return out;
+  };
+  const low = pick(pantry.filter((item) => item.state === 'low' || item.state === 'finished').map((item) => item.name));
+  const count = new Map();
+  for (const trip of trips) for (const item of trip.items) count.set(item.name, (count.get(item.name) ?? 0) + 1);
+  const frequent = pick([...count].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr')).map(([name]) => name));
+  const recent = pick([...trips].sort((a, b) => b.date.localeCompare(a.date)).flatMap((trip) => trip.items.map((item) => item.name)));
+  return { low, frequent, recent };
+}
+
+/** Biten alışverişin kaydı. Fiyatı yazılmamış üründe tutar yoktur; hiçbirinde yoksa toplam 0 ve `known` 0. */
+export function makeTrip({ id, date, items, prices = {}, now }) {
+  const entries = items.map(({ name, amount }) => {
+    const price = prices[name]?.price;
+    return { name, amount: amount ?? '', ...(Number.isFinite(price) && price > 0 ? { price } : null) };
+  });
+  const { total, known } = estimateBasket(entries.map((item) => item.name), prices, now);
+  return { id, date, items: entries, total, known };
+}
+
+/** Bozuk ya da yabancı kayıt ekranları çökertmesin. En yeni başta, en çok 30 alışveriş. */
+export function readTrips(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .flatMap((trip) => {
+      if (!trip || !isText(trip.id) || !DAY.test(trip.date) || !Array.isArray(trip.items)) return [];
+      const items = trip.items.slice(0, 200).flatMap((item) =>
+        item && isText(item.name) ? [{ name: clip(item.name), amount: isText(item.amount) ? clip(item.amount) : '', ...(Number.isFinite(item.price) && item.price > 0 ? { price: item.price } : null) }] : [],
+      );
+      if (!items.length) return [];
+      const total = Number.isFinite(trip.total) && trip.total > 0 ? trip.total : 0;
+      const known = Number.isInteger(trip.known) && trip.known > 0 ? Math.min(trip.known, items.length) : 0;
+      return [{ id: trip.id, date: trip.date, items, total, known }];
+    })
+    .slice(0, TRIPS_MAX);
+}
+
+/** Elle yazılmış miktarlar: ürün adı → yazı. */
+export function readAmounts(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).filter(([name, value]) => isText(name) && isText(value)).map(([name, value]) => [name, clip(value)]));
+}
+
+export const readBudget = (raw) => (Number.isFinite(raw) && raw > 0 && raw <= 1_000_000 ? raw : 0);
+
+/** Verilen günlerdeki alışverişlerin kayıtlı toplamı. */
+export const spentOn = (trips, dateKeys) => trips.filter((trip) => dateKeys.includes(trip.date)).reduce((sum, trip) => sum + Math.round(trip.total * 100), 0) / 100;

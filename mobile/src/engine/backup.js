@@ -9,7 +9,7 @@ export function hasUserData(state) {
   const fit = state.fit ?? {};
   // Kurulumu bitirmemiş cihazda da elle girilen alerji, tercih ve Fit bilgisi sormadan ezilmez.
   if (prefs.allergies?.length || prefs.dislikes?.length || prefs.kidAge || fit.age || fit.heightCm || fit.weightKg || state.profile?.name) return true;
-  return !!(state.onboarded || state.pantry?.length || state.saved?.length || state.cookLog?.length || Object.keys(state.plan ?? {}).length || state.extras?.length || state.gatherings?.length || state.ownRecipes?.length || state.collections?.length || Object.keys(state.prices ?? {}).length);
+  return !!(state.onboarded || state.pantry?.length || state.saved?.length || state.cookLog?.length || Object.keys(state.plan ?? {}).length || state.extras?.length || state.gatherings?.length || state.ownRecipes?.length || state.collections?.length || state.trips?.length || state.budget || Object.keys(state.prices ?? {}).length);
 }
 
 /** 'upload' | 'restore' | 'none' | 'ask' | 'paused' (yedek başka yerden silinmiş: kendiliğinden geri yüklenmez) */

@@ -9,7 +9,7 @@ import { CollectionBar } from '@/src/components/CollectionBar';
 import { hasPhoto } from '@/src/components/DishArt';
 import { RecipeCard } from '@/src/components/RecipeCard';
 import { PhotoCard, Rail } from '@/src/components/Rail';
-import { Button, Chip, Empty, T } from '@/src/components/ui';
+import { Button, Chip, Empty, IconButton, T } from '@/src/components/ui';
 import { allowedRecipes, cookFromPantry, searchRecipes } from '@/src/engine';
 import type { Recipe } from '@/src/engine';
 import { CUISINES, CuisineKey, inCuisine } from '@/src/lib/cuisine';
@@ -109,10 +109,12 @@ export default function Recipes() {
 
   const header = (
     <View style={{ paddingBottom: 20 }}>
-      <T v="headline" accessibilityRole="header" style={{ marginBottom: 16 }}>
-        Tarifler
-      </T>
-      <Button label="Kendi tarifini ekle" icon="add" kind="soft" onPress={() => router.push('/tarif-yaz')} style={{ marginBottom: 12 }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+        <T v="title" accessibilityRole="header" style={{ flex: 1 }}>
+          Tarifler
+        </T>
+        <IconButton icon="add" tone="soft" label="Kendi tarifini ekle" onPress={() => router.push('/tarif-yaz')} />
+      </View>
       <SearchField value={query} onChangeText={setQuery} placeholder="Yemek ya da malzeme ara" returnKeyType="search" />
       <T v="h3" accessibilityRole="header" style={{ marginTop: 18, marginBottom: 8 }}>
         Dünya mutfağı
@@ -149,7 +151,7 @@ export default function Recipes() {
       ) : null}
       {rows.length ? (
         <T style={{ fontSize: 14, lineHeight: 20, color: p.inkMuted, marginTop: 14 }}>
-          {rows.length} tarif. “Taslak” yazanlar henüz mutfakta denenmedi; miktar ve süre değişebilir.
+          {rows.length} tarif · “Taslak” olanlar henüz denenmedi.
         </T>
       ) : null}
     </View>
@@ -159,7 +161,7 @@ export default function Recipes() {
     <Empty
       icon="shield-outline"
       title="Şimdilik önerebileceğimiz tarif yok"
-      text="Alerji seçtin. Seçili alerjide yalnızca malzemesi ve üretim bilgisi doğrulanmış tarifleri gösteririz; bugün doğrulanmış tarifimiz yok. Güvenli olmayabilecek bir listeyi önüne koymak yerine boş bırakıyoruz.">
+      text="Alerji seçiliyken yalnız malzemesi ve üretim bilgisi doğrulanmış tarifler gösterilir; henüz yok.">
       <Button label="Alerji seçimine bak" kind="ghost" onPress={() => router.push('/profil')} />
     </Empty>
   ) : byPantry && ready && !pantry.some((item) => item.state !== 'finished') ? (

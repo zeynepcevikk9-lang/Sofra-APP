@@ -64,14 +64,14 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
   const over = live?.phase === 'done'; // yemek saati geçti: geçmiş saatleri listeleme
 
   return (
-    <View style={{ gap: 14, padding: 16, borderRadius: 24, backgroundColor: p.surface, borderWidth: 1, borderColor: p.line }}>
+    <View style={{ gap: 12, padding: 14, borderRadius: radius.xl, borderWidth: 1, borderColor: p.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <T v="h2" accessibilityRole="header">
+          <T v="h3" accessibilityRole="header">
             Sofra Saati
           </T>
           <T v="small" muted>
-            Kaçta yiyeceksiniz?
+            Yemek saati
           </T>
         </View>
         <IconButton icon="remove" tone="soft" label="Yemek saatini 15 dakika erkene al" onPress={() => step(-15)} />
@@ -84,8 +84,8 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
       {live ? (
         <NowLine schedule={schedule} live={live} now={now} />
       ) : (
-        <View style={{ padding: 14, borderRadius: radius.lg, backgroundColor: p.brandSoft }}>
-          <T color={p.brandDark} style={{ fontFamily: font.semi }}>{`${dayName(day)} ${at(schedule.start)} gibi başla (yaklaşık ${span(schedule.serve - schedule.start)}).`}</T>
+        <View>
+          <T v="small">{`${dayName(day)} ${at(schedule.start)} gibi başla (yaklaşık ${span(schedule.serve - schedule.start)}).`}</T>
         </View>
       )}
 
@@ -109,18 +109,18 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
         </Notice>
       ) : null}
 
-      {over ? null : (
+      {over || !open ? null : (
       <View style={{ gap: 4 }}>
         {[...schedule.dishes].sort((a, b) => a.start - b.start).map((dish) => (
           <View key={dish.recipeId} style={{ flexDirection: 'row', gap: 12 }}>
-            <T v="small" color={p.brandDark} style={{ width: 44, fontFamily: font.bold }}>
+            <T v="small" color={p.inkMuted} style={{ width: 44, fontFamily: font.bold }}>
               {formatClock(dish.start)}
             </T>
             <T v="small" style={{ flex: 1 }}>{`${dish.title}: başla`}</T>
           </View>
         ))}
         <View style={{ flexDirection: 'row', gap: 12 }}>
-          <T v="small" color={p.brandDark} style={{ width: 44, fontFamily: font.bold }}>
+          <T v="small" color={p.inkMuted} style={{ width: 44, fontFamily: font.bold }}>
             {time}
           </T>
           <T v="small" style={{ flex: 1, fontFamily: font.semi }}>
@@ -136,18 +136,19 @@ export function SofraSaati({ day, today, menu, collapsed = false, onLeave }: { d
         </Notice>
       ))}
 
-      {day === today && !over ? <Button label={live?.phase === 'cooking' ? 'Pişirme ekranında aç' : 'Pişirmeye başla'} icon="flame-outline" onPress={() => cook(target)} /> : null}
+      {day === today && !over && open ? <Button label={live?.phase === 'cooking' ? 'Pişirme ekranında aç' : 'Pişirmeye başla'} icon="flame-outline" onPress={() => cook(target)} /> : null}
       {collapsed && !over ? <TextButton icon={open ? 'chevron-up' : 'chevron-down'} label={open ? 'Akışı gizle' : 'Adım adım akışı gör'} onPress={() => setOpen(!open)} style={{ alignSelf: 'center' }} /> : null}
       {open && !over ? <StepList schedule={schedule} now={live ? now : null} onPress={cook} /> : null}
-      <T v="tiny" muted>
-        Saatler yaklaşık: tarifler henüz taslak. Tek kişi pişiriyor diye hesapladık; ocakta ya da fırında bekleyen işlerin arasına başka iş koyduk.
-      </T>
+      {open ? (
+        <T v="tiny" muted>
+          Saatler yaklaşık (taslak tarif, tek kişi).
+        </T>
+      ) : null}
     </View>
   );
 }
 
 function NowLine({ schedule, live, now }: { schedule: CookSchedule; live: ReturnType<typeof scheduleNow>; now: number }) {
-  const p = usePalette();
   const { current, waiting, next, phase } = live;
   const upcoming = next ? `Sıradaki ${formatClock(next.start)} (${span(next.start - now)} sonra): ${next.title}.` : `Sofra ${formatClock(schedule.serve)}.`;
   const [title, text] =
@@ -161,14 +162,14 @@ function NowLine({ schedule, live, now }: { schedule: CookSchedule; live: Return
             ? [`Şimdi: bekle · ${waiting.map((step) => step.title).join(', ')}`, `${waiting[0].text} ${upcoming}`]
             : ['Şimdi: kısa bir ara', upcoming];
   return (
-    <View accessibilityLiveRegion="polite" style={{ padding: 14, gap: 4, borderRadius: radius.lg, backgroundColor: p.brandSoft }}>
-      <T color={p.brandDark} style={{ fontFamily: font.bold }}>
+    <View accessibilityLiveRegion="polite" style={{ gap: 2 }}>
+      <T v="small" style={{ fontFamily: font.bold }}>
         {title}
       </T>
-      <T color={p.brandDark} style={{ fontSize: 15, lineHeight: 22 }}>
+      <T v="small" muted>
         {text}
       </T>
-      {current && waiting.length ? <T v="small" color={p.brandDark}>{`Bu arada kendi pişen: ${waiting.map((step) => step.title).join(', ')}.`}</T> : null}
+      {current && waiting.length ? <T v="small" muted>{`Bu arada kendi pişen: ${waiting.map((step) => step.title).join(', ')}.`}</T> : null}
     </View>
   );
 }
@@ -190,7 +191,7 @@ export function StepList({ schedule, now, onPress }: { schedule: CookSchedule; n
             accessibilityRole="button"
             accessibilityHint="Pişirme ekranında bu adımı açar"
             style={({ pressed }) => ({ flexDirection: 'row', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: 1, borderTopColor: p.line, opacity: pressed ? 0.6 : 1 })}>
-            <T v="small" color={running ? p.accentInk : past ? p.inkMuted : p.brandDark} style={{ width: 44, fontFamily: font.bold }}>
+            <T v="small" color={running ? p.accentInk : past ? p.inkMuted : p.ink} style={{ width: 44, fontFamily: font.bold }}>
               {formatClock(step.start)}
             </T>
             <View style={{ flex: 1, gap: 2 }}>

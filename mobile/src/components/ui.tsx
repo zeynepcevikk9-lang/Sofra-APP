@@ -7,15 +7,15 @@ import { font, radius, usePalette } from '@/src/theme/tokens';
 export type IconName = keyof typeof Ionicons.glyphMap;
 type Variant = 'headline' | 'title' | 'h2' | 'h3' | 'body' | 'small' | 'tiny' | 'label' | 'num';
 const sizes: Record<Variant, TextStyle> = {
-  headline: { fontFamily: font.display, fontSize: 38, lineHeight: 43, letterSpacing: -1.1 },
-  title: { fontFamily: font.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.8 },
-  h2: { fontFamily: font.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
-  h3: { fontFamily: font.display, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
+  headline: { fontFamily: font.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
+  title: { fontFamily: font.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  h2: { fontFamily: font.bold, fontSize: 19, lineHeight: 25, letterSpacing: -0.3 },
+  h3: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, letterSpacing: -0.1 },
   body: { fontFamily: font.regular, fontSize: 16, lineHeight: 24 },
-  small: { fontFamily: font.medium, fontSize: 14, lineHeight: 20 },
-  tiny: { fontFamily: font.semi, fontSize: 12, lineHeight: 16 },
-  label: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
-  num: { fontFamily: font.display, fontSize: 38, lineHeight: 42, letterSpacing: -1 },
+  small: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  tiny: { fontFamily: font.medium, fontSize: 12, lineHeight: 16 },
+  label: { fontFamily: font.semi, fontSize: 13, lineHeight: 18 },
+  num: { fontFamily: font.bold, fontSize: 32, lineHeight: 38, letterSpacing: -1 },
 };
 const LEVEL: Partial<Record<Variant, number>> = { headline: 1, title: 1, h2: 2, h3: 3 };
 
@@ -29,27 +29,15 @@ export function T({ v = 'body', muted, color, style, ...rest }: TextProps & { v?
 /** Seçili/açık durumunu hem telefonda hem web'de okutur (react-native-web `accessibilityState`i yok sayar). */
 export const selectedProps = (selected: boolean) => (Platform.OS === 'web' ? ({ 'aria-pressed': selected } as object) : { accessibilityState: { selected } });
 
-export function Eyebrow({ children, color }: { children: string; color?: string }) {
-  const p = usePalette();
-  return (
-    <T v="label" color={color ?? p.eyebrow} style={{ marginBottom: 9 }}>
-      {children}
-    </T>
-  );
-}
-
-/** Ekran başlığı: eyebrow + büyük başlık + alt metin. `accent` başlığın adaçayı renkli son kelimesidir. */
-export function ScreenHead({ eyebrow, title, accent, sub }: { eyebrow?: string; title: string; accent?: string; sub?: string }) {
-  const p = usePalette();
+/** Ekran başlığı: büyük başlık + isteğe bağlı kısa alt metin. */
+export function ScreenHead({ title, sub }: { title: string; sub?: string }) {
   return (
     <View style={{ marginBottom: 20 }}>
-      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <T v="title" accessibilityRole="header">
         {title}
-        {accent ? <T v="title" color={p.brand}>{` ${accent}`}</T> : null}
       </T>
       {sub ? (
-        <T muted style={{ marginTop: 6 }}>
+        <T muted style={{ marginTop: 4 }}>
           {sub}
         </T>
       ) : null}
@@ -70,7 +58,7 @@ export function Card({
 }) {
   const p = usePalette();
   const base: ViewStyle = {
-    backgroundColor: tone === 'soft' ? p.brandSoft : tone === 'terra' ? p.accentSoft : p.surface,
+    backgroundColor: tone === 'soft' ? p.surfaceAlt : tone === 'terra' ? p.accentSoft : p.surface,
     borderRadius: radius.lg,
     borderWidth: tone === 'soft' || tone === 'terra' ? 0 : 1,
     borderStyle: tone === 'dashed' ? 'dashed' : 'solid',
@@ -101,13 +89,13 @@ export function Chip({
   tone?: 'neutral' | 'ok' | 'warn' | 'clay';
 }) {
   const p = usePalette();
-  const bg = selected ? p.brand : tone === 'ok' ? p.brandSoft : tone === 'warn' ? p.accentSoft : tone === 'clay' ? p.accentInk : p.surfaceAlt;
+  const bg = selected ? p.brand : tone === 'ok' ? p.brandSoft : tone === 'warn' ? p.accentSoft : tone === 'clay' ? p.accentInk : p.surface;
   const fg = selected ? p.brandInk : tone === 'ok' ? p.brandDark : tone === 'warn' ? p.accentInk : tone === 'clay' ? p.brandInk : p.chipText;
   const border = selected ? p.brand : tone === 'warn' ? p.accentSoft : p.chipBorder;
   const body = (
     <View style={[styles.chip, onPress && styles.chipTap, { backgroundColor: bg, borderColor: border }]}>
       {icon ? <Ionicons name={icon} size={onPress ? 17 : 14} color={fg} style={{ marginRight: 6 }} /> : null}
-      <Text style={{ fontFamily: font.semi, fontSize: onPress ? 15 : 13, color: fg }}>{label}</Text>
+      <Text style={{ fontFamily: font.semi, fontSize: onPress ? 14 : 13, color: fg }}>{label}</Text>
     </View>
   );
   return onPress ? (
@@ -122,8 +110,8 @@ export function Chip({
 /** primary: dolu adaçayı · soft: ikincil · ghost: çerçeveli · accent: kil. Ekranda tek primary olsun. */
 export function Button({ label, onPress, icon, kind = 'primary', style, disabled, hint }: { label: string; onPress?: () => void; icon?: IconName; kind?: 'primary' | 'ghost' | 'accent' | 'soft'; style?: StyleProp<ViewStyle>; disabled?: boolean; hint?: string }) {
   const p = usePalette();
-  const bg = kind === 'primary' ? p.brand : kind === 'accent' ? p.accentInk : kind === 'soft' ? p.brandSoft : 'transparent';
-  const fg = kind === 'ghost' ? p.chipText : kind === 'soft' ? p.brandDark : p.brandInk;
+  const bg = kind === 'primary' ? p.brand : kind === 'accent' ? p.accentInk : kind === 'soft' ? p.surfaceAlt : 'transparent';
+  const fg = kind === 'ghost' || kind === 'soft' ? p.ink : p.brandInk;
   return (
     <Pressable
       onPress={onPress}
@@ -132,7 +120,7 @@ export function Button({ label, onPress, icon, kind = 'primary', style, disabled
       accessibilityHint={hint}
       style={({ pressed }) => [styles.btn, { backgroundColor: bg, borderColor: kind === 'ghost' ? p.chipBorder : bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 }, style]}>
       {icon ? <Ionicons name={icon} size={20} color={fg} style={{ marginRight: 8 }} /> : null}
-      <Text style={{ fontFamily: font.bold, fontSize: 16, color: fg, textAlign: 'center', flexShrink: 1 }}>{label}</Text>
+      <Text style={{ fontFamily: font.bold, fontSize: 15, color: fg, textAlign: 'center', flexShrink: 1 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -156,8 +144,8 @@ export function IconButton({ icon, label, onPress, tone = 'plain', color, disabl
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: tone === 'soft' ? p.brandSoft : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.6 : 1 }, style]}>
-      <Ionicons name={icon} size={22} color={color ?? p.brandDark} />
+      style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: tone === 'soft' ? p.surfaceAlt : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.6 : 1 }, style]}>
+      <Ionicons name={icon} size={22} color={color ?? p.ink} />
     </Pressable>
   );
 }
@@ -165,9 +153,9 @@ export function IconButton({ icon, label, onPress, tone = 'plain', color, disabl
 /** Eksi/artı sayaç. */
 export function Stepper({ value, onChange, min = 1, max = 12, label, unit }: { value: number; onChange: (value: number) => void; min?: number; max?: number; label: string; unit?: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <IconButton icon="remove" tone="soft" label={`${label}: azalt`} disabled={value <= min} onPress={() => onChange(value - 1)} />
-      <T v="h2" accessibilityLiveRegion="polite" accessibilityLabel={`${label}: ${value}`} style={{ minWidth: 34, textAlign: 'center' }}>
+      <T v={unit ? 'h3' : 'h2'} accessibilityLiveRegion="polite" accessibilityLabel={`${label}: ${value}`} style={{ minWidth: 34, textAlign: 'center' }}>
         {unit ? `${value} ${unit}` : value}
       </T>
       <IconButton icon="add" tone="soft" label={`${label}: artır`} disabled={value >= max} onPress={() => onChange(value + 1)} />
@@ -210,7 +198,7 @@ export function Skeleton({ heights = [220, 24, 64, 64] }: { heights?: number[] }
 export function SectionRow({ title, right, onRight }: { title: string; right?: string; onRight?: () => void }) {
   const p = usePalette();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 32, marginBottom: 12, gap: 12, minHeight: 44 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 32, marginBottom: 8, gap: 12, minHeight: 44 }}>
       <T v="h2" accessibilityRole="header" style={{ flexShrink: 1 }}>
         {title}
       </T>
@@ -238,7 +226,7 @@ export function SearchRow({ value, onChange, placeholder, onSubmit, onMic, label
   return (
     <View style={{ flexDirection: 'row', gap: 9, marginBottom: 17 }}>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, minHeight: 50, backgroundColor: p.surface, borderWidth: 1, borderColor: p.line, borderRadius: radius.md }}>
-        <Ionicons name="search" size={20} color={p.eyebrow} />
+        <Ionicons name="search" size={20} color={p.inkMuted} />
         <TextInput
           value={value}
           onChangeText={onChange}
@@ -263,8 +251,8 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
   const p = usePalette();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Geri: ${label}`} style={{ alignSelf: 'flex-start', minHeight: 44, marginBottom: 8, marginLeft: -6, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-      <Ionicons name="chevron-back" size={22} color={p.brand} />
-      <Text style={{ fontFamily: font.bold, fontSize: 15, color: p.brand }}>{label}</Text>
+      <Ionicons name="chevron-back" size={22} color={p.ink} />
+      <Text style={{ fontFamily: font.bold, fontSize: 15, color: p.ink }}>{label}</Text>
     </Pressable>
   );
 }
@@ -272,9 +260,9 @@ export function BackLink({ label, onPress }: { label: string; onPress: () => voi
 export function Empty({ icon, title, text, children }: { icon: IconName; title: string; text: string; children?: ReactNode }) {
   const p = usePalette();
   return (
-    <Card tone="soft" style={{ alignItems: 'center', paddingVertical: 26, gap: 8 }}>
-      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={24} color={p.brand} />
+    <View style={{ alignItems: 'center', paddingVertical: 28, gap: 8 }}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: p.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={24} color={p.inkMuted} />
       </View>
       <T v="h3" accessibilityRole="header" style={{ textAlign: 'center' }}>
         {title}
@@ -283,12 +271,12 @@ export function Empty({ icon, title, text, children }: { icon: IconName; title: 
         {text}
       </T>
       {children}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, borderWidth: 1 },
   chipTap: { minHeight: 44, paddingHorizontal: 16 },
-  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10, minHeight: 52, borderRadius: 16, borderWidth: 1 },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10, minHeight: 48, borderRadius: radius.md, borderWidth: 1 },
 });

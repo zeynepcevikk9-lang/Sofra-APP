@@ -88,7 +88,7 @@ export function DatePrompt({ name, onClose }: { name: string | null; onClose: ()
   const item = s.pantry.find((entry) => entry.name === name);
   if (!item) return null;
   return (
-    <View style={{ gap: 10, padding: 14, borderRadius: radius.xl, backgroundColor: p.surface, borderWidth: 1, borderColor: p.accent }}>
+    <View style={{ gap: 10, padding: 14, borderRadius: radius.xl, backgroundColor: p.surface, borderWidth: 1, borderColor: p.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flex: 1 }}>
           <T style={{ fontFamily: font.semi }}>{`${capitalize(item.name)}: son kullanma tarihi?`}</T>
@@ -119,10 +119,10 @@ export function ExpiryReminder() {
   const passed = (item: PantryItem) => item.expiry < inDays(0);
   if (!soon.length && !editing) return null;
   return (
-    <View style={{ gap: 6, padding: 14, borderRadius: radius.xl, backgroundColor: p.accentSoft, borderWidth: 2, borderColor: p.accent, marginTop: 14 }}>
+    <View style={{ gap: 6, padding: 14, borderRadius: radius.xl, backgroundColor: p.accentSoft, marginTop: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Ionicons name="alarm" size={22} color={p.accentInk} />
-        <T v="h2" accessibilityRole="header" color={p.accentInk} style={{ flex: 1 }}>
+        <Ionicons name="alarm-outline" size={20} color={p.accentInk} />
+        <T v="h3" accessibilityRole="header" color={p.accentInk} style={{ flex: 1 }}>
           Tarihi yaklaşıyor
         </T>
       </View>
@@ -134,7 +134,7 @@ export function ExpiryReminder() {
               {expiryText(item.expiry)}
             </T>
           </View>
-          {passed(item) ? null : <Button label="Yemek bul" kind="accent" hint={`${capitalize(item.name)} kullanan tarifleri gösterir`} onPress={() => setCook(item.name)} style={{ minHeight: 44, paddingHorizontal: 14 }} />}
+          {passed(item) ? null : <Button label="Yemek bul" kind="ghost" hint={`${capitalize(item.name)} kullanan tarifleri gösterir`} onPress={() => setCook(item.name)} style={{ minHeight: 44, paddingHorizontal: 14 }} />}
           <IconButton icon="calendar-outline" color={p.accentInk} label={`${capitalize(item.name)} tarihini düzenle`} onPress={() => setEdit(item.id)} />
         </View>
       ))}

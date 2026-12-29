@@ -42,28 +42,28 @@ export default function Kids() {
   return (
     <Screen>
       <BackLink label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      <T v="headline" accessibilityRole="header">
+      <T v="title" accessibilityRole="header">
         Miniklerin sofrası
       </T>
       <T muted style={{ marginTop: 8, marginBottom: 20 }}>
-        Ayrı yemek yok: sofradaki yemeği çocuğun tabağına göre nasıl ayıracağını söyleriz.
+        Sofradaki yemeği çocuğun tabağına ayırma notları.
       </T>
       {ready ? (
         <>
           <Segmented label="Çocuğun yaşı" options={AGES} value={age ?? ('' as (typeof AGES)[number]['value'])} onChange={(kidAge) => setPrefs({ kidAge })} />
           {!age ? (
             <T muted style={{ marginTop: 16 }}>
-              Yaşı seç; notlar bütün tariflerde ve Bugün ekranında da görünür.
+              Yaş seç.
             </T>
           ) : list.length ? (
             <View style={{ marginTop: 20, gap: 20 }}>
               {list.map(({ recipe, notes }) => (
                 <Pressable key={recipe.id} onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })} accessibilityRole="link" style={({ pressed }) => ({ flexDirection: 'row', gap: 14, opacity: pressed ? 0.8 : 1 })}>
-                  <DishArt recipe={recipe} size={72} style={{ width: 96, height: 112, borderRadius: 20 }} />
+                  <DishArt recipe={recipe} size={72} style={{ width: 96, height: 112, borderRadius: 10 }} />
                   <View style={{ flex: 1, gap: 4 }}>
                     <T v="h3">{recipe.title}</T>
                     <T v="small" muted>{`${recipe.mins} dk${recipe.draft ? ' · Taslak' : ''}`}</T>
-                    <T v="small" color={p.brandDark} style={{ fontFamily: font.medium }}>
+                    <T v="small" color={p.ink} style={{ fontFamily: font.medium }}>
                       {notes[0].text}
                     </T>
                   </View>

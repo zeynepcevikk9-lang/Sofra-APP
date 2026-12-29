@@ -62,6 +62,15 @@ export function buildShoppingList(input: { recipes: Recipe[]; plan: Plan; dateKe
 export type Price = { price: number; packText: string; store: string; date: string }; // kullanıcının kendi girdiği fiyat
 /** Bilinmeyen fiyat 0 sayılmaz; kaç ürünün fiyatı bilindiği ayrıca döner. 45 günden eski fiyat 'stale'. */
 export function estimateBasket(names: string[], prices: Record<string, Price>, now?: Date): { total: number; known: number; count: number; stale: string[] };
+export type MarketLine = { name: string; aisle: string; amounts: string[]; planAmounts: string[]; edited: boolean; recipeIds: string[]; extraId?: string };
+export function marketList(input: { list: ReturnType<typeof buildShoppingList>; other?: ReturnType<typeof buildShoppingList>; extras?: { id: string; name: string; note?: string }[]; checked?: string[]; amounts?: Record<string, string> }): { sections: { key: string; label: string; items: MarketLine[] }[]; have: ShoppingItem[] };
+export function suggestBuys(input: { pantry?: PantryItem[]; trips?: Trip[]; exclude?: string[]; limit?: number }): { low: string[]; frequent: string[]; recent: string[] };
+export type Trip = { id: string; date: string; items: { name: string; amount: string; price?: number }[]; total: number; known: number };
+export function makeTrip(input: { id: string; date: string; items: { name: string; amount?: string }[]; prices?: Record<string, Price>; now?: Date }): Trip;
+export function readTrips(raw: unknown): Trip[];
+export function readAmounts(raw: unknown): Record<string, string>;
+export function readBudget(raw: unknown): number;
+export function spentOn(trips: Trip[], dateKeys: string[]): number;
 
 /** Menünün kişi başı besin toplamı. Bir yemeğin değeri yoksa complete=false ve missing dolu; toplam yalnız bilinenlerdir. */
 export function menuNutrition(recipes: Recipe[], menu: Menu): { total: Nutrition; complete: boolean; missing: string[] };

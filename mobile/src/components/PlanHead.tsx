@@ -7,12 +7,11 @@ import { T } from '@/src/components/ui';
 
 const SECTIONS = [
   { value: 'hafta', label: 'Haftam' },
-  { value: 'market', label: 'Market' },
   { value: 'gecmis', label: 'Geçmiş' },
 ] as const;
 
 /** Planım sekmesinin ortak başlığı. `right` başlık satırının sonundaki düğmedir. */
-export function PlanHead({ current, right }: { current: 'hafta' | 'market' | 'gecmis'; right?: ReactNode }) {
+export function PlanHead({ current, right }: { current: 'hafta' | 'gecmis'; right?: ReactNode }) {
   const router = useRouter();
   return (
     <View style={{ gap: 14, marginBottom: 20 }}>

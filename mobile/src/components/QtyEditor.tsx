@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Field } from '@/src/components/parts';
 import { Chip, IconButton, T } from '@/src/components/ui';
-import { convertQty, defaultUnit, formatNumber, formatQty, parseNumber, parseQty, stepQty, UNITS } from '@/src/engine';
+import { convertQty, defaultUnit, formatNumber, formatQty, parseNumber, parseQty, stepQty, unitChoices } from '@/src/engine';
 import { capitalize } from '@/src/lib/recipes';
 import { font, radius, usePalette } from '@/src/theme/tokens';
 
@@ -54,7 +54,7 @@ export function QtyEditor({ name, value, onChange }: { name: string; value: stri
         </View>
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {UNITS.map((item) => (
+        {unitChoices(name, unit).map((item) => (
           <Chip key={item} label={item} selected={!other && unit === item} onPress={() => pick(item)} />
         ))}
         <Chip label="diğer" selected={other} onPress={() => setOther(true)} />

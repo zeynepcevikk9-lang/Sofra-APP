@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
 
-import { buyLine, STORES } from '@/src/engine';
+import { buyLine, STORES, PER_KILO } from '@/src/engine';
 import type { Cheaper, ShoppingItem } from '@/src/engine';
 import { capitalize } from '@/src/lib/recipes';
 import { todayKey, weekKeys } from '@/src/lib/dates';
@@ -57,9 +57,6 @@ export function pricedNote(known: number, count: number): string {
   const owner = possessive(known);
   return `${count} üründen ${owner}n${owner.slice(-1)}n fiyatı yazılı`;
 }
-
-/** Ortalama boyla bir kiloya giren adet; yalnız yaklaşık tartı ipucu içindir. */
-const PER_KILO: Record<string, number> = { domates: 8, soğan: 8, patates: 6, havuç: 12, salatalık: 7, limon: 8 };
 
 /** Tarif ölçüsünü tezgâhta alınacak şeye çevirmeye yardım eder; emin olunmayan yerde boş kalır. */
 export function shopHint(name: string, amounts: string[]): string {
